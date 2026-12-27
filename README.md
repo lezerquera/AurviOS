@@ -1,37 +1,55 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
-# AurviOS — versioned source repository / repositorio de fuentes por versión
+# AurviOS · A living desktop
 
-**Browse the code directly / Explora el código:** [components](components/) · [configuration](configuration/) · [SHA-256 manifest of browsable files](BROWSABLE-SHA256SUMS). The initial 1,030 files in these folders are byte-identical to the reviewed public source archives. A fifth publication adds 69 checked files; see [additional manifest](FIFTH-SOURCE-SHA256SUMS). This is a progressive publication, not the complete corresponding source of the entire ISO.
+[Español](#español) · [Website](https://aurvios.org/en/) · [Browse code](components/) · [Beta 1 source index](SOURCE-INDEX.md) · [Report a problem](https://github.com/lezerquera/AurviOS-Feedback/issues)
 
-**Beta 1 — progressive source release.** Browse the [complete download index, verification and scope](SOURCE-INDEX.md) for additional reviewed archives (Mind backend and UI, Native update, Actions, Vigía/Senses, visual components, installation/welcome/recovery and third-party notices/sources), plus [Mind data and permission details](MIND-DATA-PERMISSIONS.md).
+AurviOS began as Luis Zerquera’s personal Linux project after years of trying different distributions. Built on Arch Linux and KDE Plasma, it explores whether a desktop notice a problem, explain what happened and let you decide what to do next.
 
-AurviOS is an independent Arch Linux + KDE Plasma desktop project directed by Luis Ernesto Zerquera Arcis. Its local-first assistant, Aurvi Mind, is designed to keep ordinary system operations on the machine without requiring an LLM. Connecting a model for advanced tasks is optional.
+**Beta 1 sources are being published in stages.** You can inspect the components below today. The [source index](SOURCE-INDEX.md) lists downloads, checksums and remaining gaps, including Proxy V10 and parts of the ISO build process. The published files alone cannot reproduce the full ISO.
 
-This first source selection is intended to let others inspect a real component of Beta 1. It is **not** the complete source of AurviOS, Mind, Island, or the ISO. An exact reference to the distributed release and per-file provenance is provided with each component. The accompanying license applies only to the files identified under it, not to the project as a whole or third-party materials. Commercial use is permitted according to the applicable licenses. The official name, graphics and signing credentials are handled separately; no independent build implies official endorsement.
+## Where to start
 
-## Contents / Contenido
+| What would you like to inspect? | Open the code |
+| --- | --- |
+| How the desktop checks its own health | [Senses](components/senses-vigia-services/0.1.0-13.65/payload/usr/lib/capsule/capsule_senses.py) · [Vigía](components/senses-vigia-services/0.1.0-13.65/payload/usr/lib/capsule/capsule_vigia_health.py) |
+| What Mind can do locally | [Actions](components/Mind-Backend-Native-13.65-73/payload/integration/usr/lib/capsule/actions/capsule_actions.py) · [Update workflow](components/Mind-Backend-Native-13.65-73/payload/integration/usr/lib/capsule/actions/capsule_update_workflow.py) |
+| How the desktop displays activity and opens the menu | [Island](components/visual-components/plasmoids/com.leza.capsuleisland/contents/ui/main.qml) · [Orbe](components/visual-components/plasmoids/com.leza.capsuleorbecreciente/contents/ui/main.qml) |
 
-- `Mind-HomeVoice-11.82/`: deterministic Home presentation module (GPL-3.0-or-later already declared). The original JS is byte-identical and 26 Spanish messages match the shipped catalog. The isolated tests cover English and Spanish, 8 assertions per language. This is not the complete Mind.
-- `Native-run-73/`: original native launcher and historical recipe, GPL-3.0-or-later declarations separated from original bytes; unprivileged construction previously reproduced the shipped ELF exactly. The Python executor and Polkit integration are outside this selection.
-- `Native-ALPM-73/`: original ALPM adapter, historical delta and standalone build recipe, GPL-2.0-or-later for project contributions. The exact ELF was previously reproduced independently. Requires the corresponding version of Pacman/libalpm (7.1.0.r9.g54d9411-4); the exact upstream material is distributed separately at [Pacman/libalpm corresponding sources](https://github.com/lezerquera/AurviOS/raw/refs/heads/main/pacman-7.1.0.r9.g54d9411-4-corresponding-source.tar.zst).
+**Does an update need an AI model?** No. Mind can read cached package information offline. Refreshing that information and downloading packages require a network connection. Installing an update requires authorization. Afterward, Mind can check installed versions separately from the installation itself.
 
-The three components are under file-specific licenses, not a global license. See `MAPA-ARCHIVOS.tsv`, component README files, and their license texts.
+AI tools helped build AurviOS. Connecting a language model is optional. If you choose an external provider, prompts and relevant context may reach that provider. [Review data, permissions and code paths](MIND-DATA-PERMISSIONS.md).
 
-Download the [initial source selection archive](https://github.com/lezerquera/AurviOS/raw/refs/heads/main/AurviOS-Beta1-source-initial.tar.zst) to inspect and test all listed files. The archive contains the full directory structure of this initial selection. Read the component-specific instructions before testing. Reproduce the checks in an isolated, unprivileged environment. No production installation or release signing keys are required. The versioned upstream supplement is separate from the AurviOS code. Additional component sources and notices will be published as their provenance, licenses and security are reviewed.
-
-For information about AurviOS: https://aurvios.org/ . Feedback and bug reports: https://github.com/lezerquera/AurviOS-Feedback/issues .
+**Contributing.** [Tell us what happened](https://github.com/lezerquera/AurviOS-Feedback/issues/new/choose), what you expected and how to reproduce it. Remove personal details and credentials from logs before sharing. Run build tests in an isolated environment following each component’s instructions.
 
 ## Español
 
-**Beta 1 — apertura progresiva del código.** Consulta el [índice de descargas, comprobaciones y alcance](SOURCE-INDEX.md) con los lotes revisados adicionales.
+[Web oficial](https://aurvios.org/?lang=es) · [Explorar el código](components/) · [Fuentes de Beta 1](SOURCE-INDEX.md) · [Informar de un problema](https://github.com/lezerquera/AurviOS-Feedback/issues)
 
-AurviOS es un proyecto independiente de escritorio sobre Arch Linux y KDE Plasma, dirigido por Luis Ernesto Zerquera Arcis. Aurvi Mind prioriza la asistencia local: las tareas ordinarias del sistema no requieren un LLM; la conexión a un modelo para funciones avanzadas es opcional.
+Después de años probando distribuciones de Linux, Luis Zerquera empezó AurviOS como un proyecto personal sobre Arch Linux y KDE Plasma. ¿Puede el escritorio detectar un problema, explicar qué ocurrió y dejar que tú decidas cómo actuar?
 
-Esta primera selección, deliberadamente pequeña, permite inspeccionar un componente real de Beta 1. **No** es el código completo de AurviOS, Mind, Island ni de la ISO. Cada archivo seleccionado conserva su procedencia, huella y licencia aplicable. Las licencias aquí indicadas no conceden derechos globales sobre otros componentes, marcas ni arte; permiten uso comercial según sus propios términos. El [suplemento de fuentes correspondientes Pacman/libalpm](https://github.com/lezerquera/AurviOS/raw/refs/heads/main/pacman-7.1.0.r9.g54d9411-4-corresponding-source.tar.zst) se ofrece por separado. Se irán incorporando otros componentes tras revisar procedencia, licencias y seguridad.
+**Estamos publicando las fuentes de Beta 1 por etapas.** El [índice de fuentes](SOURCE-INDEX.md) reúne las descargas, las sumas de verificación y los pendientes, entre ellos Proxy V10 y parte del proceso de construcción de la ISO. Los archivos publicados aún no permiten reconstruir la ISO completa.
 
-Consulta las instrucciones específicas y realiza los ensayos en un entorno aislado sin privilegios. No se necesita instalar el sistema ni disponer de claves oficiales.
+| ¿Qué quieres examinar? | Abrir el código |
+| --- | --- |
+| Cómo comprueba el escritorio su propio estado | [Senses](components/senses-vigia-services/0.1.0-13.65/payload/usr/lib/capsule/capsule_senses.py) · [Vigía](components/senses-vigia-services/0.1.0-13.65/payload/usr/lib/capsule/capsule_vigia_health.py) |
+| Qué puede hacer Mind en modo local | [Acciones](components/Mind-Backend-Native-13.65-73/payload/integration/usr/lib/capsule/actions/capsule_actions.py) · [Actualizaciones](components/Mind-Backend-Native-13.65-73/payload/integration/usr/lib/capsule/actions/capsule_update_workflow.py) |
+| Cómo se muestra la actividad y se abre el menú | [Island](components/visual-components/plasmoids/com.leza.capsuleisland/contents/ui/main.qml) · [Orbe](components/visual-components/plasmoids/com.leza.capsuleorbecreciente/contents/ui/main.qml) |
 
-Web: https://aurvios.org/ . Opiniones e incidencias: https://github.com/lezerquera/AurviOS-Feedback/issues .
+**¿Hace falta un modelo de IA para actualizar?** No. Mind puede consultar sin conexión la información de paquetes guardada en el equipo. Para refrescar esa información y descargar paquetes necesita red. La instalación requiere autorización. Después, Mind puede comprobar las versiones instaladas sin repetir la instalación.
+
+Usamos herramientas de IA durante el desarrollo. Conectar un modelo de lenguaje es opcional. Si eliges un proveedor externo, puede recibir tu consulta y parte del contexto. [Consulta los datos, los permisos y las rutas del código](MIND-DATA-PERMISSIONS.md).
+
+**Cómo participar.** [Cuéntanos qué ocurrió](https://github.com/lezerquera/AurviOS-Feedback/issues/new/choose), qué esperabas y cómo reproducirlo. Retira datos personales y credenciales de los registros antes de compartirlos. Haz las pruebas de compilación en un entorno aislado siguiendo las instrucciones de cada componente.
+
+## Sources and licenses · Fuentes y licencias
+
+[Configuration / Configuración](configuration/) · [Initial archive / Archivo inicial](https://github.com/lezerquera/AurviOS/raw/refs/heads/main/AurviOS-Beta1-source-initial.tar.zst) · [Pacman/libalpm](https://github.com/lezerquera/AurviOS/raw/refs/heads/main/pacman-7.1.0.r9.g54d9411-4-corresponding-source.tar.zst) · [Manifests / Manifiestos](BROWSABLE-SHA256SUMS) · [Supplement / Suplemento](FIFTH-SOURCE-SHA256SUMS)
+
+[Initial release notes / Notas de la primera entrega](https://github.com/lezerquera/AurviOS/blob/6d2d9556bb3847e5654fe3448b00fc99112f32ae/README.md)
+
+Licenses vary by file. See each component’s notices and license texts. The project name, artwork and official signing keys are separate. Independent builds do not imply endorsement.
+
+Las licencias varían según el archivo. Consulta los avisos y licencias de cada componente. La marca, los recursos gráficos y las claves de firma se gestionan por separado. Una compilación independiente no implica respaldo oficial.
 
 ---
 Text attribution / Atribución del texto: AurviOS project, directed by Luis Ernesto Zerquera Arcis; prepared with AI assistance, 27 December 2026. Original introductory text only: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This statement does not relicense any other file.
