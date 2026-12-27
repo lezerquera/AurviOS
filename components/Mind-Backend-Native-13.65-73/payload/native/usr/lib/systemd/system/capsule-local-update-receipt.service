@@ -1,0 +1,12 @@
+[Unit]
+Description=Capsule Local · recuperar la vista del comprobante persistente
+ConditionPathExists=/var/lib/capsule/local-update/active.json
+Before=display-manager.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python -I -B /usr/lib/capsule/update/executor.py --recover
+TimeoutStartSec=10
+
+[Install]
+WantedBy=multi-user.target

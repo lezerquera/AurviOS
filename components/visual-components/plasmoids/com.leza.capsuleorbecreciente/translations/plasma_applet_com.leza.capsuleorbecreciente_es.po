@@ -1,0 +1,149 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "QUICK ACCESS"
+msgstr "ACCESOS RÁPIDOS"
+
+msgid "APPLICATIONS"
+msgstr "APLICACIONES"
+
+msgid "Open Orbe"
+msgstr "Abrir el Orbe"
+
+msgid "About this system"
+msgstr "Acerca de este sistema"
+
+msgid "System settings"
+msgstr "Ajustes del sistema"
+
+msgid "Shut down the device"
+msgstr "Apaga el equipo"
+
+msgid "Shut down"
+msgstr "Apagar"
+
+msgid "Applications"
+msgstr "Aplicaciones"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "Assign"
+msgstr "Asignar"
+
+msgid "Lock the screen"
+msgstr "Bloquea la pantalla"
+
+msgid "Lock"
+msgstr "Bloquear"
+
+msgid "Search installed applications"
+msgstr "Buscar aplicaciones instaladas"
+
+msgid "Search apps, files, actions…"
+msgstr "Buscar aplicaciones, archivos, acciones…"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Log out"
+msgstr "Cerrar sesión"
+
+msgid "Right-click to edit"
+msgstr "Clic derecho para editar"
+
+msgid "Settings"
+msgstr "Configuración"
+
+msgid "System Settings"
+msgstr "Configuración del sistema"
+
+msgid "Account"
+msgstr "Cuenta"
+
+msgid "Edit quick access "
+msgstr "Editar acceso rápido "
+
+msgid "Orbe opens as a curtain, not a popup."
+msgstr "El Orbe se abre como cortina, no como popup."
+
+msgid "The menu that grows with your search"
+msgstr "El menú que crece con la búsqueda"
+
+msgid "Choose an application"
+msgstr "Elegir aplicación"
+
+msgid "Device information"
+msgstr "Información del equipo"
+
+msgid "THE LATEST"
+msgstr "LO ÚLTIMO"
+
+msgid "PLACES"
+msgstr "LUGARES"
+
+msgid "Shift+F10 to edit the shortcut"
+msgstr "Mayús+F10 para editar el acceso"
+
+msgid "No applications available"
+msgstr "No hay aplicaciones disponibles"
+
+msgid "No matches"
+msgstr "No hay coincidencias"
+
+msgid "Could not open this shortcut's application."
+msgstr "No se pudo abrir la aplicación de este acceso."
+
+msgid "Office · assign"
+msgstr "Office · asignar"
+
+msgid "Remove"
+msgstr "Quitar"
+
+msgid "RECENT"
+msgstr "RECIENTES"
+
+msgid "Recent"
+msgstr "Recientes"
+
+msgid "Restart the system"
+msgstr "Reinicia el sistema"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Restore"
+msgstr "Restaurar"
+
+msgid "SESSION"
+msgstr "SESIÓN"
+
+msgid "SYSTEM"
+msgstr "SISTEMA"
+
+msgid "Session"
+msgstr "Sesión"
+
+msgid "No document"
+msgstr "Sin documento"
+
+msgid "No second recent item"
+msgstr "Sin segundo reciente"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Request to log out of the current session"
+msgstr "Solicita cerrar la sesión actual"
+
+msgid "Suspend the device"
+msgstr "Suspende el equipo"
+
+msgid "Suspend"
+msgstr "Suspender"
+
+msgid "← Back"
+msgstr "← Volver"

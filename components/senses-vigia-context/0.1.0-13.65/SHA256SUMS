@@ -1,0 +1,7 @@
+fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0  ./LICENSES/GPL-3.0-or-later.txt
+4c21fec4bd34c4523da78f09c867dbd736618ac343bd92dd6841f0a6e4eba72a  ./MANIFEST.tsv
+32850c940a0e9eaaadbc7d64acd14f7a4c2c4a26b030d077386615e30fd0460a  ./README.md
+e2a4d6bce2dc2b94125fa12e547e13a00065b4cf487e1df79760e5bb22579578  ./REUSE.toml
+e1a2eedc805a8e06af146bc2cebab9a8e4fbc04708e0bf160222b578cb18bf74  ./TEST-RESULTS.txt
+4f609be23610d2f0eb95bee3170a5933b6fa909ff65ae60b6799d86e89a2d2a0  ./payload/usr/lib/capsule/capsule_vigia_context.py
+71b1349e1dd702e51d835f389d5cd1464661932cda1458b3d3d628ef32f999a8  ./tests/test_context_projection.py

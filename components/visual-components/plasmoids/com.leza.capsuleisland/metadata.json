@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Leza"
+      }
+    ],
+    "Category": "Utilities",
+    "Description": "A living dynamic island for Plasma: notifications, windows, media, timer and system senses with morphing and Aurora.",
+    "EnabledByDefault": true,
+    "Icon": "audio-x-generic",
+    "Id": "com.leza.capsuleisland",
+    "License": "GPL-3.0+",
+    "Name": "Island",
+    "Version": "2.0.1",
+    "Website": "",
+    "Description[es]": "Isla dinámica viva para Plasma: notificaciones, ventanas, multimedia, temporizador y sentidos del sistema con morphing y aurora."
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

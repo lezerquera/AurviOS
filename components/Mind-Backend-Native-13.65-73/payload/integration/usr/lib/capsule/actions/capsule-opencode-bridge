@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+"""Capsule's OpenCode adapter. Final text on stdout; control commands use JSON."""
+import argparse, base64, concurrent.futures, contextlib, fcntl, hashlib, json
+import os, re, signal, subprocess, sys, tempfile, threading, time, uuid
+import urllib.request, urllib.error
+from pathlib import Path
+
+BASE = Path(os.environ.get('CAPSULE_BRIDGE_HOME', str(Path.home()/'.config/capsule-opencode')))
+URL = 'http://127.0.0.1:4096'
+MODEL = {'providerID': 'freellmapi', 'id': 'auto:fast'}
+BUDGET = 210
+CONTEXT = ('Contexto de Aurvi Mind: responde en español, claro y conciso. '
+           'Resuelve la conversación y la memoria de este chat sin herramientas; '
+           'solo guarda memoria en archivos si se solicita persistirla fuera del chat. '
+           'Para consultar o cambiar el sistema usa herramientas reales y no inventes resultados. '
+           'Si un permiso es rechazado, informa y no busques rutas alternativas. '
+           'No repitas una operación que pudo ejecutarse sin comprobar antes su estado.\n\nPetición del usuario: ')
+
+HEADERS = None
+STOP = threading.Event()
+
+# Capsule 1.0, fase 1: el router instantáneo resuelve lo conocido sin tocar OpenCode.
+# Un fallo de importación bloquea peticiones; nunca permite saltarse el Router.
+try:
+    from capsule_router import route as _capsule_route
+except Exception:
+    _capsule_route = None
+
+def _router_pulse(label):
+    """Pulso best-effort a Core para que Island muestre la respuesta instantánea."""
+    try:
+        core = '/usr/bin/capsule-core'
+        subprocess.run([core, '--ai', 'completed', str(label or '')],
+                       capture_output=True, timeout=1)
+    except Exception:
+        pass
+
+class Failure(Exception): pass
+class Cancelled(Failure): pass
+
+def read(path, default=None):
+    try: return json.loads(path.read_text())
+    except (OSError, ValueError): return default
+
+def write(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    fd, temp = tempfile.mkstemp(dir=path.parent)
+    try:
+        with os.fdopen(fd, 'w') as f: json.dump(data, f, ensure_ascii=False)
+        os.replace(temp, path)
+    finally:
+        if os.path.exists(temp): os.unlink(temp)
+
+def auth():
+    global HEADERS
+    if HEADERS: return HEADERS
+    # Read credentials locally; never include them in diagnostics or history.
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit(): continue
+        try:
+            args=(proc/'cmdline').read_bytes().split(b'\0')
+            if not args or Path(os.fsdecode(args[0])).name != 'opencode' or b'serve' not in args: continue
+            if b'4096' not in args: continue
+            env=dict(x.split(b'=',1) for x in (proc/'environ').read_bytes().split(b'\0') if b'=' in x)
+            pwd=env.get(b'OPENCODE_SERVER_PASSWORD')
+            if not pwd: continue
+            user=env.get(b'OPENCODE_SERVER_USERNAME',b'opencode')
+            token=base64.b64encode(user+b':'+pwd).decode()
+            HEADERS={'Authorization':'Basic '+token,'Content-Type':'application/json'}
+            return HEADERS
+        except (OSError, ValueError): continue
+    raise Failure('No encuentro el servidor OpenCode autenticado en el puerto 4096.')
+
+def api(method, path, body=None, timeout=12):
+    req=urllib.request.Request(URL+path, headers=auth(), method=method,
+        data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            raw=r.read();return json.loads(raw) if raw else None
+    except urllib.error.HTTPError as e:
+        raise Failure('OpenCode devolvió HTTP '+str(e.code)) from e
+    except (OSError, ValueError) as e:
+        raise Failure('No se pudo completar la conexión con OpenCode ('+type(e).__name__+').') from e
+
+@contextlib.contextmanager
+def exclusive():
+    BASE.mkdir(parents=True, exist_ok=True, mode=0o700)
+    with (BASE/'turn.lock').open('a') as lock:
+        try: fcntl.flock(lock, fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError: raise Failure('Ya hay una petición en marcha. Espera o pulsa Detener.')
+        abandoned=read(BASE/'active.json',{})
+        if abandoned.get('session'):
+            interrupt(abandoned['session'])
+            task=abandoned.get('task','')
+            if re.fullmatch('[a-f0-9]{8}',task):
+                record=read(BASE/'history'/f'{task}.json',{})
+                if record and record.get('state')=='running':
+                    record.update(state='failed',answer='La conexión anterior se interrumpió. Se solicitó detener su ejecución; verifica el sistema antes de repetirla.',updated=time.time())
+                    write(BASE/'history'/f'{task}.json',record)
+            (BASE/'active.json').unlink(missing_ok=True)
+        yield
+
+def new_session():
+    rules=[{'action':'*','resource':'*','effect':'ask'}]
+    rules += [{'action':a,'resource':'*','effect':'allow'} for a in ['read','glob','grep','list','skill']]
+    rules += [{'action':'external_directory','resource':p,'effect':'allow'} for p in ['/proc/*','/sys/*','/etc/os-release']]
+    d=api('POST','/api/session',{'title':'Aurvi Mind · Auto Fast','model':MODEL,'permissions':rules})['data']
+    info={'sessionId':d['id'],'model':MODEL,'adapter':2}
+    write(BASE/'session.json',info);return d['id']
+
+def session():
+    saved=read(BASE/'session.json',{})
+    if saved.get('model')==MODEL and saved.get('adapter')==2:
+        try: api('GET','/api/session/'+saved['sessionId']);return saved['sessionId']
+        except Failure as e:
+            if not isinstance(e.__cause__,urllib.error.HTTPError) or e.__cause__.code!=404: raise
+    return new_session()
+
+def status(rid, state, detail, **extra):
+    write(BASE/'status.json',dict(request_id=rid,state=state,detail=detail,updated=time.time(),**extra))
+
+def messages(sid): return api('GET','/api/session/'+sid+'/message')['data']
+
+def text_of(message):
+    return '\n'.join(p.get('text','') for p in message.get('content',[]) if p.get('type')=='text').strip()
+
+def final_message(items, previous):
+    fresh=[m for m in items if m.get('type')=='assistant' and m['id'] not in previous]
+    if not fresh: raise Failure('OpenCode terminó sin generar un mensaje de respuesta.')
+    last=max(fresh,key=lambda m:(m.get('time',{}).get('created',0),m['id']))
+    if last.get('error'): raise Failure('El modelo terminó con un error; la tarea no está completada.')
+    if not last.get('time',{}).get('completed') or last.get('finish') != 'stop':
+        raise Failure('OpenCode quedó inactivo sin una respuesta final completa.')
+    result=text_of(last)
+    if re.search(r'</?atem:(?:function_calls|invoke|parameter)\b|<tool_call>',result):
+        raise Failure('El modelo devolvió instrucciones internas en vez de una respuesta válida. Esa salida no confirma una operación realizada.')
+    if not result: raise Failure('El modelo terminó sin texto final. No se ha marcado la tarea como completada.')
+    return result
+
+def interrupt(sid): return api('POST','/api/session/'+sid+'/interrupt',{})
+
+def permissions(sid):
+    pending=api('GET','/api/session/'+sid+'/permission')['data'];ids=[]
+    for p in pending:
+        short=hashlib.sha256((sid+p['id']).encode()).hexdigest()[:8]
+        operation=p['action']+'\n'+'\n'.join(p.get('resources',[]))
+        if p.get('metadata'): operation+='\n'+json.dumps(p['metadata'],ensure_ascii=False,indent=2)
+        write(BASE/'permissions'/f'{short}.json',{'ok':True,'id':short,'state':'pending','session':sid,'permission':p['id'],'operation':operation})
+        ids.append(short)
+    return ids
+
+def wait_answer(sid, rid, previous):
+    started=time.time()
+    deadline=time.monotonic()+BUDGET
+    # One blocking wait for loop completion; polling is only for progress/permissions.
+    pool=concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    waiter=pool.submit(api,'POST','/api/experimental/session/'+sid+'/wait',{},BUDGET+10)
+    try:
+        while True:
+            if STOP.is_set() or (BASE/'cancel'/rid).exists(): raise Cancelled('Petición cancelada.')
+            if time.monotonic()>=deadline: raise Failure('Se agotó el tiempo de la petición; se ha solicitado detener OpenCode.')
+            if read(BASE/'rejections'/sid,{}).get('time',0)>=started:
+                raise Cancelled('Permiso rechazado. Se ha solicitado detener la tarea.')
+            pending=permissions(sid)
+            items=messages(sid)
+            fresh=[m for m in items if m.get('type')=='assistant' and m['id'] not in previous]
+            latest=max(fresh,key=lambda m:(m.get('time',{}).get('created',0),m['id'])) if fresh else {}
+            tools=[p for p in latest.get('content',[]) if p.get('type')=='tool']
+            if pending: status(rid,'waiting_approval','Necesito tu autorización',pending_actions=pending)
+            elif tools: status(rid,'executing','Usando herramienta: '+str(tools[-1].get('name','')))
+            else: status(rid,'thinking','Auto Fast está preparando la respuesta')
+            if waiter.done():
+                if read(BASE/'rejections'/sid,{}).get('time',0)>=started:
+                    raise Cancelled('Permiso rechazado. Se ha solicitado detener la tarea.')
+                uncertain = ('No pude confirmar el resultado de la operación. '
+                             'Verifica el estado antes de repetirla.')
+                try:
+                    waiter.result()
+                    if permissions(sid):
+                        raise Failure('Quedan permisos pendientes.')
+                    answer=final_message(messages(sid),previous)
+                except (Failure, KeyError, TypeError, AttributeError) as exc:
+                    if isinstance(exc, Cancelled): raise
+                    raise Failure(uncertain) from exc
+                finally:
+                    if read(BASE/'rejections'/sid,{}).get('time',0)>=started:
+                        raise Cancelled('Permiso rechazado. Se ha solicitado detener la tarea.')
+                    if STOP.is_set() or (BASE/'cancel'/rid).exists():
+                        raise Cancelled('Petición cancelada.')
+                return answer
+            STOP.wait(0.6)
+    except BaseException:
+        try: interrupt(sid)
+        except Failure: pass
+        raise
+    finally:
+        pool.shutdown(wait=False,cancel_futures=True)
+
+def turn(prompt, rid):
+    # Fail closed: only explicit delegation statuses can reach OpenCode.
+    if _capsule_route is None:
+        raise Failure('Router no disponible. No se ha enviado la petición a OpenCode.')
+    try:
+        routed = _capsule_route(prompt)
+    except Exception as exc:
+        raise Failure('Fallo interno del Router. No se ha enviado la petición a OpenCode.') from exc
+    if not isinstance(routed, dict) or routed.get('status') not in {
+        'HANDLED', 'FAILED', 'UNSUPPORTED', 'NEEDS_AGENT', 'NEEDS_PERMISSION'
+    }:
+        raise Failure('Resultado inválido del Router. No se ha enviado la petición a OpenCode.')
+    if routed['status'] == 'FAILED':
+        status(rid, 'failed', 'Falló la consulta local: ' + routed.get('label', ''))
+        raise Failure(routed.get('answer') or 'Falló la consulta local; no se ha enviado a OpenCode.')
+    if routed['status'] == 'HANDLED':
+        status(rid, 'completed', 'Respuesta local: ' + routed.get('label', ''))
+        _router_pulse(routed.get('label', ''))
+        return routed['answer']
+    with exclusive():
+        sid=session();task_id=uuid.uuid4().hex[:8]
+        record={'id':task_id,'request_id':rid,'session':sid,'prompt':prompt,'answer':'','state':'running','created':time.time()}
+        path=BASE/'history'/f'{task_id}.json'
+        write(path,record);write(BASE/'active.json',{'request_id':rid,'session':sid,'task':task_id})
+        status(rid,'thinking','Conectando con Auto Fast')
+        try:
+            previous={m['id'] for m in messages(sid)}
+            if STOP.is_set() or (BASE/'cancel'/rid).exists(): raise Cancelled('Petición cancelada.')
+            api('POST','/api/session/'+sid+'/prompt',{'text':CONTEXT+prompt},timeout=20)
+            answer=wait_answer(sid,rid,previous)
+            record.update(state='completed',answer=answer)
+            status(rid,'completed','Respuesta completa')
+            return answer
+        except (Failure,KeyboardInterrupt) as e:
+            state='cancelled' if isinstance(e,(Cancelled,KeyboardInterrupt)) else 'failed'
+            record.update(state=state,answer=str(e) or 'Petición cancelada.')
+            status(rid,state,record['answer'])
+            # Covers prompt-acceptance timeout too: server may have admitted it.
+            try: interrupt(sid)
+            except Failure: pass
+            raise
+        finally:
+            record['updated']=time.time();write(path,record)
+            if read(BASE/'active.json',{}).get('request_id')==rid: (BASE/'active.json').unlink(missing_ok=True)
+            (BASE/'cancel'/rid).unlink(missing_ok=True)
+
+def history(offset=0):
+    tasks=sorted((read(p,{}) for p in (BASE/'history').glob('*.json')),key=lambda t:t.get('created',0),reverse=True)
+    return {'ok':True,'tasks':tasks[offset:offset+20],'next_offset':offset+20 if offset+20<len(tasks) else None}
+
+def action(short):
+    if not re.fullmatch('[a-f0-9]{8}',short): raise Failure('Identificador de acción no válido.')
+    p=read(BASE/'permissions'/f'{short}.json')
+    if not p: raise Failure('No se encontró esa solicitud de permiso.')
+    if p['state']=='pending':
+        current=api('GET','/api/session/'+p['session']+'/permission')['data']
+        if not any(a['id']==p['permission'] for a in current):
+            p['state']='expired';write(BASE/'permissions'/f'{short}.json',p)
+    return p
+
+def reply(short, decision):
+    p=action(short)
+    if p['state']!='pending': raise Failure('Este permiso ya no está pendiente.')
+    if decision=='reject': write(BASE/'rejections'/p['session'],{'time':time.time()})
+    api('POST','/api/session/'+p['session']+'/permission/'+p['permission']+'/reply',{'decision':decision})
+    p['state']='approved' if decision=='once' else 'cancelled'
+    p['receipt']='Permiso autorizado una vez; la ejecución se informa en la conversación.' if decision=='once' else 'Permiso rechazado.'
+    write(BASE/'permissions'/f'{short}.json',p)
+    return {'ok':True,'id':short,'state':p['state']}
+
+def cancel(rid):
+    active=read(BASE/'active.json',{})
+    if active.get('request_id')!=rid: raise Failure('La petición ya no está activa.')
+    write(BASE/'cancel'/rid,{'cancel':True})
+    interrupt(active['session'])
+    return {'ok':True}
+
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--new-chat',action='store_true');parser.add_argument('--status',action='store_true')
+    parser.add_argument('--ui-history',nargs='?',const=0,type=int);parser.add_argument('--ui-action')
+    parser.add_argument('--cancel-request');parser.add_argument('--permission',nargs=2)
+    parser.add_argument('prompt',nargs='*');args=parser.parse_args()
+    control=args.new_chat or args.status or args.ui_history is not None or args.ui_action or args.cancel_request or args.permission
+    try:
+        if args.status: result=read(BASE/'status.json',{'state':'idle'})
+        elif args.new_chat:
+            with exclusive(): sid=new_session()
+            result={'ok':True,'session':sid}
+        elif args.ui_history is not None: result=history(max(0,args.ui_history))
+        elif args.ui_action: result=action(args.ui_action)
+        elif args.cancel_request:
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',args.cancel_request): raise Failure('Identificador no válido.')
+            result=cancel(args.cancel_request)
+        elif args.permission:
+            if args.permission[1] not in ['once','reject']: raise Failure('Decisión de permiso no válida.')
+            result=reply(*args.permission)
+        else:
+            prompt=' '.join(args.prompt).strip()
+            if not prompt: raise Failure('Escribe una petición.')
+            if prompt=='/tareas':
+                print('\n'.join(t['id']+' · '+t['state']+' · '+t['prompt'][:120] for t in history()['tasks']) or 'Todavía no hay tareas guardadas.');return 0
+            if prompt.startswith('/continuar '):
+                short=prompt.split()[-1]
+                if not re.fullmatch('[a-f0-9]{8}',short): raise Failure('Identificador no válido.')
+                prior=read(BASE/'history'/f'{short}.json')
+                if not prior: raise Failure('No se encontró esa tarea.')
+                prompt='Retoma esta tarea, revisando su estado actual antes de actuar. Petición anterior: '+prior['prompt']+'\nResultado anterior: '+prior['answer']
+            rid=os.environ.get('CAPSULE_REQUEST_ID',uuid.uuid4().hex)
+            if not re.fullmatch(r'[A-Za-z0-9_-]{1,100}',rid): raise Failure('Identificador de petición no válido.')
+            print(turn(prompt,rid));return 0
+        print(json.dumps(result,ensure_ascii=False));return 0
+    except (Failure,KeyboardInterrupt) as e:
+        message=str(e) or 'Petición cancelada.'
+        if control: print(json.dumps({'ok':False,'error':message},ensure_ascii=False))
+        else: print(message)
+        print(message,file=sys.stderr)
+        return 130 if isinstance(e,(Cancelled,KeyboardInterrupt)) else 1
+
+if __name__=='__main__':
+    os.umask(0o077)
+    signal.signal(signal.SIGTERM,lambda *_:STOP.set())
+    signal.signal(signal.SIGINT,lambda *_:STOP.set())
+    sys.exit(main())

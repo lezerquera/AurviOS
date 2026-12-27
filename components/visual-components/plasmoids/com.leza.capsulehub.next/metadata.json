@@ -1,0 +1,22 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Leza"
+      }
+    ],
+    "Category": "System Information",
+    "Description": "Compact panel strip: clock, weather and system. Click for details.",
+    "EnabledByDefault": true,
+    "Icon": "utilities-system-monitor",
+    "Id": "com.leza.capsulehub.next",
+    "License": "GPL-3.0+",
+    "Name": "Hub Next",
+    "Version": "1.4.0",
+    "Website": "",
+    "Description[es]": "Tira compacta para el panel: hora, clima Fort Myers y sistema. Clic para detalle."
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "X-Plasma-Provides": "org.kde.plasma.time",
+  "KPackageStructure": "Plasma/Applet"
+}

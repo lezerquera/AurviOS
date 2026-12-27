@@ -1,0 +1,109 @@
+--- native/main.qml
++++ candidate/main.qml
+@@ -8,6 +8,7 @@
+ 
+ import QtQuick
+ import QtQuick.Layouts
++import QtQuick.Window
+ import org.kde.plasma.plasmoid
+ 
+ import org.kde.plasma.core as PlasmaCore
+@@ -275,13 +276,17 @@
+                 function findPositive(first, second) {return first > 0 ? first : second}
+ 
+     // BEGIN BUG 454095: do not combine these expressions to a function or the bindings won't work
+-                Layout.minimumWidth: root.isHorizontal ? findPositive(applet?.Layout.minimumWidth, availHeight) : availWidth
++                readonly property int centerColumn: currentLayout.centerPlan?.columns.get(container) ?? -1
++                readonly property var centerWidth: currentLayout.centerPlan?.widths.get(container)
++                Layout.row: centerColumn >= 0 ? 0 : -1
++                Layout.column: centerColumn
++                Layout.minimumWidth: centerWidth ?? (root.isHorizontal ? findPositive(applet?.Layout.minimumWidth, availHeight) : availWidth)
+                 Layout.minimumHeight: !root.isHorizontal ? findPositive(applet?.Layout.minimumHeight, availWidth) : availHeight
+ 
+-                Layout.preferredWidth: root.isHorizontal ? findPositive(applet?.Layout.preferredWidth, Layout.minimumWidth) : availWidth
++                Layout.preferredWidth: centerWidth ?? (root.isHorizontal ? findPositive(applet?.Layout.preferredWidth, Layout.minimumWidth) : availWidth)
+                 Layout.preferredHeight: !root.isHorizontal ? findPositive(applet?.Layout.preferredHeight, Layout.minimumHeight) : availHeight
+ 
+-                Layout.maximumWidth: root.isHorizontal ? (wantsToFillWidth ? findPositive(applet?.Layout.maximumWidth, root.width) : Math.min(applet?.Layout.maximumWidth, Layout.preferredWidth)) : availWidth
++                Layout.maximumWidth: centerWidth ?? (root.isHorizontal ? (wantsToFillWidth ? findPositive(applet?.Layout.maximumWidth, root.width) : Math.min(applet?.Layout.maximumWidth, Layout.preferredWidth)) : availWidth)
+                 Layout.maximumHeight: !root.isHorizontal ? (wantsToFillHeight ? findPositive(applet?.Layout.maximumHeight, root.height) : Math.min(applet?.Layout.maximumHeight, Layout.preferredHeight)) : availHeight
+     // END BUG 454095
+ 
+@@ -405,6 +410,60 @@
+         GridLayout {
+             id: currentLayout
+ 
++            // The two native spacer containers adjacent to Island delimit the
++            // regions. Their configured lengths are used only in native mode.
++            readonly property var centerPlan: {
++                const panelWindow = root.Window.window;
++                // PanelView::FillAvailable fixes window width and origin from the output.
++                if (!panelWindow || panelWindow.lengthMode !== 0 || !root.parent
++                        || !root.isHorizontal || Plasmoid.location !== PlasmaCore.Types.TopEdge
++                        || Plasmoid.containment.corona.editMode || Plasmoid.userConfiguring
++                        || root.configOverlay || (dndSpacer.parent instanceof AppletContainer)
++                        || layoutDirection !== Qt.LeftToRight)
++                    return null;
++                const items = children.filter(child => child.applet && child.visible);
++                const id = child => child?.applet?.plasmoid?.pluginName;
++                const middle = items.findIndex(child => id(child) === "com.leza.capsuleisland");
++                if (middle < 1 || id(items[middle - 1]) !== "org.kde.plasma.panelspacer"
++                        || id(items[middle + 1]) !== "org.kde.plasma.panelspacer")
++                    return null;
++                const widths = new Map(), columns = new Map();
++                let left = 0, right = 0;
++                for (let i = 0; i < items.length; ++i) {
++                    const child = items[i];
++                    columns.set(child, i);
++                    if (i === middle - 1 || i === middle + 1)
++                        continue;
++                    const hints = child.applet.Layout;
++                    const minimum = hints.minimumWidth > 0 ? hints.minimumWidth : child.availHeight;
++                    const preferred = Math.ceil(hints.preferredWidth > 0 ? hints.preferredWidth : minimum);
++                    if (!(preferred > 0) || !Number.isFinite(preferred)
++                            || preferred < hints.minimumWidth || preferred > hints.maximumWidth
++                            || child.Layout.leftMargin !== 0 || child.Layout.rightMargin !== 0)
++                        return null;
++                    widths.set(child, preferred);
++                    if (i < middle)
++                        left += preferred;
++                    if (i > middle)
++                        right += preferred;
++                }
++                const halfCenter = widths.get(items[middle]) / 2;
++                const screenGeometry = Plasmoid.containment.screenGeometry;
++                const layoutOrigin = panelWindow.x + root.parent.x + root.x + dropArea.x + currentLayout.x;
++                const center = screenGeometry.x + screenGeometry.width / 2 - layoutOrigin;
++                const budget = root.width - dropArea.anchors.leftMargin - dropArea.anchors.rightMargin;
++                if (!(screenGeometry.width > 0 && budget > 0 && Number.isFinite(center)))
++                    return null;
++                const leftGap = center - halfCenter - left - middle * columnSpacing;
++                const rightGap = budget - center - halfCenter - right
++                    - (items.length - middle - 1) * columnSpacing;
++                if (leftGap < 1 || rightGap < 1)
++                    return null;
++                widths.set(items[middle - 1], leftGap);
++                widths.set(items[middle + 1], rightGap);
++                return {widths, columns};
++            }
++
+             Repeater {
+                 model: appletsModel
+                 delegate: appletContainerComponent
+@@ -425,7 +484,7 @@
+ 
+             Item {
+                 id: lastSpacer
+-                visible: !root.hasSpacer
++                visible: !root.hasSpacer && !currentLayout.centerPlan
+                 Layout.fillWidth: true
+                 Layout.fillHeight: true
+ 
+--- native/CMakeLists.txt
++++ candidate/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-plasma_add_applet(org.kde.panel
++plasma_add_applet(org.capsule.centeredpanel
+     QML_SOURCES
+         AppletContainer.qml
+         ConfigOverlay.qml

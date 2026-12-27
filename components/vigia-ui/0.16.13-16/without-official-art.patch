@@ -1,0 +1,48 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -4,7 +4,7 @@
+ find_package(Qt6 6.6 REQUIRED COMPONENTS Quick ShaderTools DBus)
+ qt_standard_project_setup()
+ qt_add_executable(capsule-vigia main.cpp kernelmetrics.cpp kernelmetrics.h telemetry.cpp telemetry.h processes.cpp processes.h control.cpp control.h corestatus.cpp corestatus.h)
+-qt_add_resources(capsule-vigia ui PREFIX "/" FILES qml/VigiaMap.qml qml/SensoryFlow.qml qml/OrbitalFlow.qml qml/SensoryNode.qml qml/CoreView.qml qml/DiagnosticsView.qml qml/ResourcesView.qml qml/Main.qml qml/Glass.qml qml/Aurora.qml qml/ResourceCard.qml qml/Graph.qml qml/ActivityBand.qml qml/Label.qml qml/Glyph.qml qml/ThemeIcon.qml packaging/capsule-vigia-ui.svg)
++qt_add_resources(capsule-vigia ui PREFIX "/" FILES qml/VigiaMap.qml qml/SensoryFlow.qml qml/OrbitalFlow.qml qml/SensoryNode.qml qml/CoreView.qml qml/DiagnosticsView.qml qml/ResourcesView.qml qml/Main.qml qml/Glass.qml qml/Aurora.qml qml/ResourceCard.qml qml/Graph.qml qml/ActivityBand.qml qml/Label.qml qml/Glyph.qml qml/ThemeIcon.qml)
+ qt_add_resources(capsule-vigia localized PREFIX "/" FILES i18n/aurvios-vigia_es.qm)
+ qt_add_shaders(capsule-vigia effects PREFIX "/" FILES shaders/orbitalflow.vert shaders/orbitalflow.frag shaders/sensoryflow.frag shaders/vigiacore.frag shaders/aurora.frag shaders/glass.frag shaders/ambient.frag)
+ find_package(Threads REQUIRED)
+@@ -23,5 +23,3 @@
+ set_target_properties(capsule-vigia PROPERTIES OUTPUT_NAME capsule-vigia-ui)
+ target_compile_definitions(capsule-vigia PRIVATE CAPSULE_APP_VERSION="${PROJECT_VERSION}")
+ install(TARGETS capsule-vigia RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+-install(FILES packaging/org.capsuleos.Vigia.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+-install(FILES packaging/capsule-vigia-ui.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+--- a/main.cpp
++++ b/main.cpp
+@@ -57,7 +57,7 @@
+     app.setApplicationVersion(QStringLiteral(CAPSULE_APP_VERSION));
+     app.setDesktopFileName(QStringLiteral("org.capsuleos.Vigia"));
+     app.setApplicationDisplayName(QStringLiteral("Aurvi Vigía"));
+-    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("capsule-vigia-ui")));
++    app.setWindowIcon(QIcon::fromTheme(QStringLiteral("utilities-system-monitor")));
+     Telemetry telemetry;
+     Processes processes;
+     Control control;
+--- a/qml/Main.qml
++++ b/qml/Main.qml
+@@ -113,7 +113,7 @@
+     delegate:Item {required property var modelData;width:172;height:51
+      Glass {anchors.fill:parent;visible:win.selected===modelData.t || nav.containsMouse;tint:win.cyan;strength:.75;corner:15}
+      Glyph {x:12;y:12;width:27;height:27;name:modelData.g;visible:modelData.g!=="orbita"}
+-     Image {x:10;y:10;width:31;height:31;visible:modelData.g==="orbita";source:"qrc:/packaging/capsule-vigia-ui.svg";sourceSize.width:64;sourceSize.height:64;smooth:true}
++     Image {x:10;y:10;width:31;height:31;visible:modelData.g==="orbita";source:"image://theme/utilities-system-monitor";sourceSize.width:64;sourceSize.height:64;smooth:true}
+      Label {x:47;height:parent.height;text:win.localizedPage(modelData.t);font.pixelSize:modelData.t==="Vigía del sistema"?13:15}
+      MouseArea {id:nav;anchors.fill:parent;hoverEnabled:true;onClicked:{win.selected=modelData.t;win.notice=""}}
+     }
+@@ -121,7 +121,7 @@
+   }
+   Rectangle {x:design.mainX+22;y:76;width:75;height:75;radius:38;color:"#141722";border.width:2;border.color:win.cyan
+    Glyph {anchors.centerIn:parent;width:50;height:50;name:"pulse";visible:win.selected!=="Vigía del sistema";ink:win.cyan;weight:2.2}
+-   Image {anchors.centerIn:parent;width:57;height:57;visible:win.selected==="Vigía del sistema";source:"qrc:/packaging/capsule-vigia-ui.svg";sourceSize.width:128;sourceSize.height:128;smooth:true}
++   Image {anchors.centerIn:parent;width:57;height:57;visible:win.selected==="Vigía del sistema";source:"image://theme/utilities-system-monitor";sourceSize.width:128;sourceSize.height:128;smooth:true}
+   }
+   Label {x:design.mainX+122;y:71;text:win.localizedPage(win.selected);font.pixelSize:37;font.weight:Font.Bold}
+   Label {x:design.mainX+124;y:120;text:win.selected==="Vigía del sistema"?qsTr("Live monitoring · Senses in real time"):qsTr("Aurvi Vigía · telemetry and diagnostics");font.pixelSize:21;color:"#c7d6e9"}

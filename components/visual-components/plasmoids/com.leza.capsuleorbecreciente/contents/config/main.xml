@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0">
+  <group name="General">
+    <entry name="accesoRapido1" type="String"><default>org.kde.kcalc.desktop</default></entry>
+    <entry name="accesoRapido2" type="String"><default>org.kde.kate.desktop</default></entry>
+    <entry name="accesoRapido3" type="String"><default>btop.desktop</default></entry>
+    <entry name="accesoRapido4" type="String"><default>libreoffice-startcenter.desktop</default></entry>
+  </group>
+</kcfg>

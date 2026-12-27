@@ -1,0 +1,19 @@
+[Unit]
+Description=Capsule Local · preparar un plan de actualización en custodia
+After=dbus.service
+
+[Service]
+Type=dbus
+BusName=org.capsuleos.LocalUpdatePreparation
+ExecStart=/usr/bin/python -I -B /usr/lib/capsule/update/preparer.py
+TimeoutStartSec=10
+RuntimeMaxSec=150
+TimeoutStopSec=5
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/capsule/local-update /var/lib/pacman
+ReadOnlyPaths=-/var/lib/pacman/sync /etc/pacman.d
+NoNewPrivileges=yes
+UMask=0077

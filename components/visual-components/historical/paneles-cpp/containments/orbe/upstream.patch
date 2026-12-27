@@ -1,0 +1,413 @@
+--- native/panel/main.qml
++++ experimental/panel/main.qml
+@@ -7,6 +7,8 @@
+ pragma ComponentBehavior: Bound
+ 
+ import QtQuick
++import QtQml
++import QtQuick.Window
+ import QtQuick.Layouts
+ import org.kde.plasma.plasmoid
+ 
+@@ -24,7 +26,7 @@
+     height: 48
+ 
+ //BEGIN properties
+-    Layout.preferredWidth: Math.max(addWidgetsButton.implicitWidth * addWidgetsButton.visible, fixedWidth || currentLayout.implicitWidth + currentLayout.horizontalDisplacement)
++    Layout.preferredWidth: Math.max(addWidgetsButton.implicitWidth * addWidgetsButton.visible, fixedWidth || (elasticPlan ? elasticPlan.length : currentLayout.implicitWidth + currentLayout.horizontalDisplacement))
+     Layout.preferredHeight: fixedHeight || currentLayout.implicitHeight + currentLayout.verticalDisplacement
+     Layout.fillWidth: {
+         return currentLayout.children
+@@ -32,6 +34,90 @@
+             .some(child => child.applet.plasmoid.configuration.expanding)
+     }
+     Layout.fillHeight: Layout.fillWidth
++
++    // Natural hints and static configuration only. Neither assigned geometry nor
++    // floatingness participates in this budget. Qt distributes the surplus.
++    readonly property var elasticPlan: {
++        if (!isHorizontal || reverse || Plasmoid.location !== PlasmaCore.Types.BottomEdge
++            || Plasmoid.containment.corona.editMode || Plasmoid.userConfiguring
++            || configOverlay?.dragAndDropping || dndSpacer.busy || fixedWidth
++            || appletRequestsInhibitDnD) return null;
++        const engine = currentLayout.children.find(c => c.applet?.plasmoid?.pluginName === "org.capsule.panel.engine")?.applet;
++        if (!engine || !engine.plasmoid.configuration.isEnabled) return null;
++        let cfg;
++        try {
++            cfg = JSON.parse(engine.plasmoid.configuration.globalSettings);
++            const overrides = JSON.parse(engine.plasmoid.configuration.configurationOverrides);
++            if (Object.keys(overrides.overrides ?? {}).length || (overrides.associations ?? []).length
++                || Object.keys(JSON.parse(engine.plasmoid.configuration.presetAutoloading)).length) return null;
++        } catch (e) { return null; }
++        if (!cfg?.panel?.normal?.enabled || cfg.panel.normal.padding?.enabled) return null;
++        for (const family of [cfg.panel, cfg.widgets]) {
++            if (!family) return null;
++            for (const state of ["busy", "hovered", "needsAttention", "expanded"])
++                if (family[state]?.enabled) return null;
++        }
++        const sides = cfg.panel.normal.margin;
++        const a = sides?.enabled ? sides.side?.left : 0;
++        const b = sides?.enabled ? sides.side?.right : 0;
++        if (![a,b].every(v => Number.isFinite(v) && v >= 0)) return null;
++        const widgetMargin = cfg.widgets.normal?.margin;
++        if (widgetMargin?.enabled && (widgetMargin.side?.left !== 0 || widgetMargin.side?.right !== 0)) return null;
++        const shell = root.parent?.parent;
++        const p = shell?.fixedLeftFloatingPadding;
++        const pr = shell?.fixedRightFloatingPadding;
++        if (!Number.isFinite(p) || p < 0 || p !== pr) return null;
++        const children = currentLayout.children.filter(c => c.applet && c.visible);
++        const safe = ["org.kde.plasma.icontasks", "org.capsule.audio.visualizer",
++            "com.leza.capsulepager", "com.leza.capsulehub.next",
++            "com.leza.capsuleorbecreciente", "com.leza.capsuleai"];
++        const widths = {}, columns = {};
++        let centre = -1, centreIndex = -1;
++        for (let i = 0; i < children.length; ++i) {
++            const child = children[i], applet = child.applet;
++            const plugin = applet.plasmoid.pluginName;
++            if (!safe.includes(plugin) || applet.isPlaceholder) return null;
++            if (plugin === "org.kde.plasma.icontasks" && applet.plasmoid.configuration.maxStripes !== 1) return null;
++            if (plugin === "org.capsule.audio.visualizer"
++                && (applet.plasmoid.configuration.expanding || applet.plasmoid.configuration.circleMode)) return null;
++            const min = applet.Layout.minimumWidth, pref = applet.Layout.preferredWidth, max = applet.Layout.maximumWidth;
++            if (!Number.isFinite(min) || min < 0 || !Number.isFinite(pref) || pref <= 0 || !(max >= min)) return null;
++            widths[child.index] = Math.max(min, Math.min(pref,max));
++            columns[child.index] = i + 1;
++            if (plugin === "com.leza.capsuleorbecreciente") {
++                if (centreIndex !== -1) return null;
++                centreIndex = i; centre = widths[child.index];
++            }
++        }
++        if (centreIndex < 0) return null;
++        // Visual Engine owns this spacing. It is not an output of elasticPlan.
++        const spacing = currentLayout.columnSpacing;
++        if (!Number.isFinite(spacing) || spacing < 0) return null;
++        let left = spacing, right = spacing; // the two new exterior intervals
++        for (let i=0; i<centreIndex; ++i) left += widths[children[i].index] + spacing;
++        for (let i=centreIndex+1; i<children.length; ++i) right += widths[children[i].index] + spacing;
++        const extent = Math.max(left+a, right+b);
++        const length = Math.ceil(2*extent+centre);
++        if (length+2*p > Screen.width) return null;
++        return {length:length, left:extent-left-a, right:extent-right-b,
++            widths:widths, columns:columns, count:children.length};
++    }
++
++    // Both cells use exactly the same hints. A permanent QObject mask excludes
++    // them from childAt(), without hiding them from the layout.
++    component ElasticCell: Item {
++        visible: !!root.elasticPlan
++        Layout.row: root.elasticPlan ? 0 : -1
++        Layout.minimumWidth: 0
++        Layout.preferredWidth: 0
++        Layout.maximumWidth: Infinity
++        Layout.fillWidth: true
++        Layout.horizontalStretchFactor: 1
++        Layout.fillHeight: true
++        containmentMask: QtObject {
++            function contains(p: point): bool { return false; }
++        }
++    }
+ 
+     property Item toolBox
+     property var layoutManager: LayoutManager
+@@ -159,6 +245,8 @@
+     DragDrop.DropArea {
+         id: dropArea
+         anchors.fill: parent
++        anchors.leftMargin: root.elasticPlan ? root.elasticPlan.left : 0
++        anchors.rightMargin: root.elasticPlan ? root.elasticPlan.right : 0
+ 
+         // These are invisible and only used to read panel margins
+         // Both will fallback to "standard" panel margins if the theme does not
+@@ -264,6 +352,9 @@
+                 // Always fill width/height, in order to still shrink the applet when there is not enough space.
+                 // When the applet doesn't want to expand set a Layout.maximumWidth accordingly
+                 // https://bugs.kde.org/show_bug.cgi?id=473420
++                Layout.row: root.elasticPlan ? 0 : -1
++                Layout.column: root.elasticPlan ? (root.elasticPlan.columns[container.index] ?? -1) : -1
++                Layout.horizontalStretchFactor: root.elasticPlan ? 0 : -1
+                 Layout.fillWidth: true
+                 Layout.fillHeight: true
+ 
+@@ -275,13 +366,13 @@
+                 function findPositive(first, second) {return first > 0 ? first : second}
+ 
+     // BEGIN BUG 454095: do not combine these expressions to a function or the bindings won't work
+-                Layout.minimumWidth: root.isHorizontal ? findPositive(applet?.Layout.minimumWidth, availHeight) : availWidth
++                Layout.minimumWidth: root.elasticPlan && root.elasticPlan.widths[container.index] !== undefined ? root.elasticPlan.widths[container.index] : root.isHorizontal ? findPositive(applet?.Layout.minimumWidth, availHeight) : availWidth
+                 Layout.minimumHeight: !root.isHorizontal ? findPositive(applet?.Layout.minimumHeight, availWidth) : availHeight
+ 
+-                Layout.preferredWidth: root.isHorizontal ? findPositive(applet?.Layout.preferredWidth, Layout.minimumWidth) : availWidth
++                Layout.preferredWidth: root.elasticPlan && root.elasticPlan.widths[container.index] !== undefined ? root.elasticPlan.widths[container.index] : root.isHorizontal ? findPositive(applet?.Layout.preferredWidth, Layout.minimumWidth) : availWidth
+                 Layout.preferredHeight: !root.isHorizontal ? findPositive(applet?.Layout.preferredHeight, Layout.minimumHeight) : availHeight
+ 
+-                Layout.maximumWidth: root.isHorizontal ? (wantsToFillWidth ? findPositive(applet?.Layout.maximumWidth, root.width) : Math.min(applet?.Layout.maximumWidth, Layout.preferredWidth)) : availWidth
++                Layout.maximumWidth: root.elasticPlan && root.elasticPlan.widths[container.index] !== undefined ? root.elasticPlan.widths[container.index] : root.isHorizontal ? (wantsToFillWidth ? findPositive(applet?.Layout.maximumWidth, root.width) : Math.min(applet?.Layout.maximumWidth, Layout.preferredWidth)) : availWidth
+                 Layout.maximumHeight: !root.isHorizontal ? (wantsToFillHeight ? findPositive(applet?.Layout.maximumHeight, root.height) : Math.min(applet?.Layout.maximumHeight, Layout.preferredHeight)) : availHeight
+     // END BUG 454095
+ 
+@@ -425,7 +516,7 @@
+ 
+             Item {
+                 id: lastSpacer
+-                visible: !root.hasSpacer
++                visible: !root.hasSpacer && !root.elasticPlan
+                 Layout.fillWidth: true
+                 Layout.fillHeight: true
+ 
+@@ -437,6 +528,19 @@
+                 readonly property alias index: appletsModel.count
+             }
+     // END BUG 454095
++
++            // Keep auxiliary objects after the original children. Explicit
++            // columns put them at the visual ends, without shifting model indices.
++            ElasticCell {
++                id: elasticLeft
++                objectName: "capsuleElasticLeft"
++                Layout.column: root.elasticPlan ? 0 : -1
++            }
++            ElasticCell {
++                id: elasticRight
++                objectName: "capsuleElasticRight"
++                Layout.column: root.elasticPlan ? root.elasticPlan.count + 1 : -1
++            }
+ 
+             rows: root.isHorizontal ? 1 : currentLayout.children.length
+             columns: root.isHorizontal ? currentLayout.children.length : 1
+--- native/panel/LayoutManager.js
++++ experimental/panel/LayoutManager.js
+@@ -111,40 +111,39 @@
+ }
+ 
+ function childAtCoordinates(x, y) {
+-    if (root.isHorizontal) {
+-        y = layout.height / 2;
+-    } else {
+-        x = layout.width / 2;
++    if (root.isHorizontal) y = layout.height / 2;
++    else x = layout.width / 2;
++    // A real container (including native placeholders), or the native end
++    // spacer. Auxiliary cells have no index and are additionally masked.
++    function valid(item) {
++        return item && Number.isInteger(item.index) && item.index >= 0
++            && item.index <= appletsModel.count
++            && (item.isAppletContainer || !item.applet && item.index === appletsModel.count);
+     }
+-    /*
+-     * When adding a new panel, childAt will return lastSpacer, and that's where
+-     * `index` property works.
+-     */
+-    var child = layout.childAt(x, y);
+-    while (!child) {
+-        if (root.isHorizontal) {
+-            // Only yields incorrect results for widgets smaller than the
+-            // row/column spacing, which is luckily fairly unrealistic
+-            x -= layout.rowSpacing
+-        } else {
+-            y -= layout.columnSpacing
+-        }
+-        if (x < 0 || y < 0) {
+-            return 0;
+-        }
+-        child = layout.childAt(x, y);
++    const horizontal = root.isHorizontal;
++    let child = layout.childAt(x,y);
++    if (valid(child)) return child;
++    const coordinate = horizontal ? x : y;
++    let first = null, previous = null, next = null;
++    for (const candidate of layout.children) {
++        if (!candidate.visible || !valid(candidate)) continue;
++        const start = horizontal ? candidate.x : candidate.y;
++        const end = start + (horizontal ? candidate.width : candidate.height);
++        if (!first || start < (horizontal ? first.x : first.y)) first = candidate;
++        if (end <= coordinate && (!previous || end > (horizontal ? previous.x+previous.width : previous.y+previous.height))) previous = candidate;
++        if (start >= coordinate && (!next || start < (horizontal ? next.x : next.y))) next = candidate;
+     }
+-    return child
++    // Preserve the native preference for the preceding item in an interval;
++    // the leading empty region resolves to the first real item.
++    return previous || next || first;
+ }
+ 
+ function indexAtCoordinates(x, y) {
+-    let child = childAtCoordinates(x, y)
+-    if ((root.plasmoid.formFactor === 3 && y < child.y + child.height/2) ||
+-        (root.plasmoid.formFactor !== 3 && x < child.x + child.width/2)) {
+-        return child.index;
+-    } else {
+-        return child.index+1;
+-    }
++    const child = childAtCoordinates(x,y);
++    if (!child) return 0; // empty panel: an index, never an object sentinel
++    const before = root.plasmoid.formFactor === 3
++        ? y < child.y + child.height/2 : x < child.x + child.width/2;
++    return Math.max(0, Math.min(appletsModel.count, child.index + (before ? 0 : 1)));
+ }
+ 
+ function updateMargins() {
+--- native/panel/CMakeLists.txt
++++ experimental/panel/CMakeLists.txt
+@@ -1,4 +1,4 @@
+-plasma_add_applet(org.kde.panel
++plasma_add_applet(org.capsule.orbeelasticpanel
+     QML_SOURCES
+         AppletContainer.qml
+         ConfigOverlay.qml
+--- native/panel/metadata.json
++++ experimental/panel/metadata.json
+@@ -4,7 +4,7 @@
+             {
+                 "Email": "mart@kde.org",
+                 "Name": "Marco Martin",
+-                "Name[ar]": "ماركو مارتن",
++                "Name[ar]": "\u0645\u0627\u0631\u0643\u0648 \u0645\u0627\u0631\u062a\u0646",
+                 "Name[ast]": "Marco Martin",
+                 "Name[az]": "Marco Martin",
+                 "Name[be]": "Marco Martin",
+@@ -24,7 +24,7 @@
+                 "Name[fr]": "Marco Martin",
+                 "Name[ga]": "Marco Martin",
+                 "Name[gl]": "Marco Martin",
+-                "Name[he]": "מרקו מרטין",
++                "Name[he]": "\u05de\u05e8\u05e7\u05d5 \u05de\u05e8\u05d8\u05d9\u05df",
+                 "Name[hu]": "Marco Martin",
+                 "Name[ia]": "Marco Martin",
+                 "Name[id]": "Marco Martin",
+@@ -32,7 +32,7 @@
+                 "Name[is]": "Marco Martin",
+                 "Name[it]": "Marco Martin",
+                 "Name[ja]": "Marco Martin",
+-                "Name[ka]": "მაკრო მარტინი",
++                "Name[ka]": "\u10db\u10d0\u10d9\u10e0\u10dd \u10db\u10d0\u10e0\u10e2\u10d8\u10dc\u10d8",
+                 "Name[ko]": "Marco Martin",
+                 "Name[lt]": "Marco Martin",
+                 "Name[lv]": "Marco Martin",
+@@ -45,15 +45,15 @@
+                 "Name[pt_BR]": "Marco Martin",
+                 "Name[ro]": "Marco Martin",
+                 "Name[ru]": "Marco Martin",
+-                "Name[sa]": "मार्को मार्टिन्",
++                "Name[sa]": "\u092e\u093e\u0930\u094d\u0915\u094b \u092e\u093e\u0930\u094d\u091f\u093f\u0928\u094d",
+                 "Name[sk]": "Marco Martin",
+                 "Name[sl]": "Marco Martin",
+-                "Name[sr@ijekavian]": "Марко Мартин",
++                "Name[sr@ijekavian]": "\u041c\u0430\u0440\u043a\u043e \u041c\u0430\u0440\u0442\u0438\u043d",
+                 "Name[sr@ijekavianlatin]": "Marko Martin",
+                 "Name[sr@latin]": "Marko Martin",
+-                "Name[sr]": "Марко Мартин",
++                "Name[sr]": "\u041c\u0430\u0440\u043a\u043e \u041c\u0430\u0440\u0442\u0438\u043d",
+                 "Name[sv]": "Marco Martin",
+-                "Name[ta]": "மார்க்கோ மார்ட்டின்",
++                "Name[ta]": "\u0bae\u0bbe\u0bb0\u0bcd\u0b95\u0bcd\u0b95\u0bcb \u0bae\u0bbe\u0bb0\u0bcd\u0b9f\u0bcd\u0b9f\u0bbf\u0ba9\u0bcd",
+                 "Name[tr]": "Marco Martin",
+                 "Name[ug]": "Marco Martin",
+                 "Name[uk]": "Marco Martin",
+@@ -65,77 +65,77 @@
+         "BugReportUrl": "https://bugs.kde.org/enter_bug.cgi?product=plasmashell&component=Panel",
+         "Category": "",
+         "License": "GPL-2.0+",
+-        "Name": "Panel",
+-        "Name[ar]": "لوحة",
++        "Name": "Capsule Orbe elastic experimental",
++        "Name[ar]": "\u0644\u0648\u062d\u0629",
+         "Name[ast]": "Panel",
+         "Name[az]": "Panel",
+-        "Name[be]": "Панэль",
+-        "Name[bg]": "Панел",
+-        "Name[bn]": "প্যানেল",
++        "Name[be]": "\u041f\u0430\u043d\u044d\u043b\u044c",
++        "Name[bg]": "\u041f\u0430\u043d\u0435\u043b",
++        "Name[bn]": "\u09aa\u09cd\u09af\u09be\u09a8\u09c7\u09b2",
+         "Name[br]": "Panell",
+         "Name[bs]": "Panel",
+         "Name[ca@valencia]": "Quadro",
+-        "Name[ca]": "Plafó",
++        "Name[ca]": "Plaf\u00f3",
+         "Name[cs]": "Panel",
+         "Name[cy]": "Panel",
+         "Name[da]": "Panel",
+         "Name[de]": "Kontrollleiste",
+-        "Name[el]": "Πίνακας",
++        "Name[el]": "\u03a0\u03af\u03bd\u03b1\u03ba\u03b1\u03c2",
+         "Name[en_GB]": "Panel",
+         "Name[eo]": "Panelo",
+         "Name[es]": "Panel",
+         "Name[et]": "Paneel",
+         "Name[eu]": "Panela",
+-        "Name[fa]": "تابلو",
++        "Name[fa]": "\u062a\u0627\u0628\u0644\u0648",
+         "Name[fi]": "Paneeli",
+         "Name[fr]": "Tableau de bord",
+-        "Name[ga]": "Painéal",
++        "Name[ga]": "Pain\u00e9al",
+         "Name[gl]": "Panel",
+-        "Name[he]": "לוח",
++        "Name[he]": "\u05dc\u05d5\u05d7",
+         "Name[hu]": "Panel",
+         "Name[ia]": "Pannello",
+         "Name[id]": "Panel",
+         "Name[ie]": "Panel",
+-        "Name[is]": "Skjáborðsstika",
++        "Name[is]": "Skj\u00e1bor\u00f0sstika",
+         "Name[it]": "Pannello",
+-        "Name[ja]": "パネル",
+-        "Name[ka]": "ზოლი",
+-        "Name[kk]": "Панель",
+-        "Name[kn]": "ಪುಟೀಪು (ಪಾನಲ್)",
+-        "Name[ko]": "패널",
++        "Name[ja]": "\u30d1\u30cd\u30eb",
++        "Name[ka]": "\u10d6\u10dd\u10da\u10d8",
++        "Name[kk]": "\u041f\u0430\u043d\u0435\u043b\u044c",
++        "Name[kn]": "\u0caa\u0cc1\u0c9f\u0cc0\u0caa\u0cc1 (\u0caa\u0cbe\u0ca8\u0cb2\u0ccd)",
++        "Name[ko]": "\ud328\ub110",
+         "Name[lt]": "Skydelis",
+         "Name[lv]": "Panelis",
+-        "Name[mr]": "पटल",
+-        "Name[nan_TW@latin]": "Bīn-pán",
++        "Name[mr]": "\u092a\u091f\u0932",
++        "Name[nan_TW@latin]": "B\u012bn-p\u00e1n",
+         "Name[nb]": "Panel",
+         "Name[nds]": "Paneel",
+         "Name[nl]": "Paneel",
+         "Name[nn]": "Panel",
+-        "Name[pa]": "ਪੈਨਲ",
++        "Name[pa]": "\u0a2a\u0a48\u0a28\u0a32",
+         "Name[pl]": "Panel",
+         "Name[pt]": "Painel",
+         "Name[pt_BR]": "Painel",
+         "Name[ro]": "Panou",
+-        "Name[ru]": "Панель",
+-        "Name[sa]": "पटल",
++        "Name[ru]": "\u041f\u0430\u043d\u0435\u043b\u044c",
++        "Name[sa]": "\u092a\u091f\u0932",
+         "Name[sk]": "Panel",
+         "Name[sl]": "Pult",
+-        "Name[sr@ijekavian]": "Панел",
++        "Name[sr@ijekavian]": "\u041f\u0430\u043d\u0435\u043b",
+         "Name[sr@ijekavianlatin]": "Panel",
+         "Name[sr@latin]": "Panel",
+-        "Name[sr]": "Панел",
++        "Name[sr]": "\u041f\u0430\u043d\u0435\u043b",
+         "Name[sv]": "Panel",
+-        "Name[ta]": "பலகை",
+-        "Name[tg]": "Лавҳа",
++        "Name[ta]": "\u0baa\u0bb2\u0b95\u0bc8",
++        "Name[tg]": "\u041b\u0430\u0432\u04b3\u0430",
+         "Name[tr]": "Panel",
+-        "Name[ug]": "كۆزنەكچە",
+-        "Name[uk]": "Панель",
+-        "Name[uz@cyrillic]": "Панел",
++        "Name[ug]": "\u0643\u06c6\u0632\u0646\u06d5\u0643\u0686\u06d5",
++        "Name[uk]": "\u041f\u0430\u043d\u0435\u043b\u044c",
++        "Name[uz@cyrillic]": "\u041f\u0430\u043d\u0435\u043b",
+         "Name[uz]": "Panel",
+-        "Name[vi]": "Bảng",
++        "Name[vi]": "B\u1ea3ng",
+         "Name[xh]": "Iqela lenjongo ethile",
+-        "Name[zh_CN]": "面板",
+-        "Name[zh_TW]": "面板",
++        "Name[zh_CN]": "\u9762\u677f",
++        "Name[zh_TW]": "\u9762\u677f",
+         "Website": "https://www.kde.org/plasma-desktop"
+     },
+     "Keywords": "",

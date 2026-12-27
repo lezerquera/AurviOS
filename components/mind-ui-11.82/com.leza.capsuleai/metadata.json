@@ -1,0 +1,19 @@
+{
+  "KPlugin": {
+    "Id": "com.leza.capsuleai",
+    "Name": "Aurvi Mind",
+    "Description": "Aurvi Mind system assistant: local checks, available diagnostics and optional AI mode.",
+    "Version": "1.1.1",
+    "License": "GPL-3.0+",
+    "Authors": [
+      {
+        "Name": "Leza"
+      }
+    ],
+    "Category": "Utilities",
+    "Icon": "chatgpt",
+    "Description[es]": "Asistente de sistema Aurvi Mind: comprobaciones locales, diagnóstico disponible y modo con IA opcional."
+  },
+  "KPackageStructure": "Plasma/Applet",
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

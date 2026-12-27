@@ -1,0 +1,2411 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "No pude consultar servicios "
+msgstr "Could not check services "
+
+msgid "Servicios fallidos "
+msgstr "Failed services "
+
+msgid "Fallos históricos de aplicación con una ejecución posterior comprobada"
+msgstr "Historical application failures with a verified later run"
+
+msgid "Sin servicios fallidos "
+msgstr "No failed services "
+
+msgid ". Disponibilidad funcional recuperada: "
+msgstr ". Functional availability restored: "
+
+msgid ". Canal D-Bus recuperado: "
+msgstr ". D-Bus channel restored: "
+
+msgid ". Que no figure el fallo no acredita por sí solo la recuperación de la función"
+msgstr ". The absence of the failure does not by itself prove that the function has recovered"
+
+msgid "Almacenamiento temporal Live al %.1f%%"
+msgstr "Temporary Live storage at %.1f%%"
+
+msgid "Disco raíz al %.1f%%"
+msgstr "Root disk at %.1f%%"
+
+msgid "No pude medir el disco raíz"
+msgstr "Could not measure the root disk"
+
+msgid "Carga media de 5 min %.2f"
+msgstr "5-minute load average %.2f"
+
+msgid "Carga no disponible"
+msgstr "Load unavailable"
+
+msgid " (incluye tareas esperando E/S; no es un porcentaje de CPU)."
+msgstr " (includes tasks waiting for I/O; this is not a CPU percentage)."
+
+msgid "Batería %d%%"
+msgstr "Battery %d%%"
+
+msgid "Batería no disponible"
+msgstr "Battery unavailable"
+
+msgid "%d actualizaciones pendientes"
+msgstr "%d pending updates"
+
+msgid "Snapshots consultados"
+msgstr "Snapshots checked"
+
+msgid "Snapshots sin comprobar: faltan permisos"
+msgstr "Snapshots not checked: permissions missing"
+
+msgid "Snapshots sin comprobar"
+msgstr "Snapshots not checked"
+
+msgid "Memoria utilizada %.1f%%; %.1f GiB disponibles (incluye memoria recuperable)"
+msgstr "Memory used %.1f%%; %.1f GiB available (includes reclaimable memory)"
+
+msgid "; todavía no hay una comprobación comparable de recuperación"
+msgstr "; a comparable recovery check is not yet available"
+
+msgid "Memoria no disponible"
+msgstr "Memory unavailable"
+
+msgid "Seguimiento de procesos desactivado"
+msgstr "Process tracking disabled"
+
+msgid "Comprobación parcial: "
+msgstr "Partial check: "
+
+msgid "Comprobaciones del sistema correctas."
+msgstr "System checks completed successfully."
+
+msgid "Vigía todavía no ha guardado una comprobación de actualizaciones."
+msgstr "Vigía has not yet saved an update check."
+
+msgid "La comprobación guardada de actualizaciones ha caducado."
+msgstr "The saved update check has expired."
+
+msgid "La comprobación guardada de actualizaciones es ilegible."
+msgstr "The saved update check is unreadable."
+
+msgid "La última comprobación de actualizaciones falló."
+msgstr "The last update check failed."
+
+msgid "Pulso de Plasma observado"
+msgstr "Plasma responsiveness observed"
+
+msgid "Interrupción del pulso de Plasma observada"
+msgstr "Plasma responsiveness interruption observed"
+
+msgid "Cobertura del pulso de Plasma desconocida"
+msgstr "Plasma responsiveness coverage unknown"
+
+msgid "al menos una tarea esperó por E/S, con cola de dispositivo observada"
+msgstr "at least one task waited for I/O, with an observed device queue"
+
+msgid "todas las tareas no ociosas esperaron por E/S"
+msgstr "all non-idle tasks waited for I/O"
+
+msgid "No se pudo medir la espera de E/S."
+msgstr "Could not measure I/O wait."
+
+msgid "Una cola de almacenamiento no mostró operaciones de datos completadas en dos ventanas consecutivas. Comprueba si la operación sigue avanzando; no implica avería del disco."
+msgstr "A storage queue showed no completed data operations in two consecutive windows. Check whether the operation is still progressing; this does not imply drive failure."
+
+msgid "La espera global de E/S es intensa y persistente. Comprueba si las aplicaciones responden; no cierres una operación que sigue avanzando."
+msgstr "Global I/O wait is intense and persistent. Check whether applications respond; do not close an operation that is still progressing."
+
+msgid "Ya comparé la actividad de los dispositivos y los procesos visibles. Si tu operación sigue avanzando, déjala terminar y luego pulsa Comprobar recuperación. No cierres una aplicación basándote solo en que aparece en la muestra."
+msgstr "I've compared device activity with visible processes. If your operation is still progressing, let it finish and then select Check recovery. Don't close an application merely because it appears in the sample."
+
+msgid "Si tu operación sigue avanzando, déjala terminar. Vigía seguirá midiendo. Esta ventana no basta para identificar qué debes interrumpir."
+msgstr "If your operation is still progressing, let it finish. Vigía will keep measuring. This window is not enough to identify what to interrupt."
+
+msgid "Los dispositivos y los procesos observados coinciden en la ventana; no demuestran que un proceso accediera a un dispositivo concreto ni que haya avería."
+msgstr "The observed devices and processes coincide in the measurement window; this does not prove that a process accessed a particular device or that there is a fault."
+
+msgid "La medición es global: no identifica el dispositivo o proceso responsable, ni demuestra daño del disco."
+msgstr "The measurement is global: it does not identify the device or process responsible, or prove drive damage."
+
+msgid "Crecimiento sostenido de memoria observado en procesos de la sesión"
+msgstr "Sustained memory growth observed in session processes"
+
+msgid "El seguimiento terminó: al menos una ejecución salió"
+msgstr "Tracking ended: at least one process instance exited"
+
+msgid "Sin incidencias de memoria confirmadas en la muestra"
+msgstr "No confirmed memory issues in the sample"
+
+msgid "; presión sostenida: {percent:.1f} % del intervalo"
+msgstr "; sustained pressure: {percent:.1f}% of the interval"
+
+msgid "Presión de E/S sostenida: {percent:.1f} % del intervalo de {seconds:.0f} s: {qualifier}."
+msgstr "Sustained I/O pressure: {percent:.1f}% of the {seconds:.0f} s interval: {qualifier}."
+
+msgid "Espera de E/S sostenida: {value:.1f} % del último minuto con todas las tareas no ociosas bloqueadas por E/S."
+msgstr "Sustained I/O wait: {value:.1f}% of the last minute with all non-idle tasks blocked by I/O."
+
+msgid "Espera de E/S baja en el intervalo comprobado ({percent:.1f} %)."
+msgstr "Low I/O wait in the checked interval ({percent:.1f}%)."
+
+msgid "Espera de E/S baja en dos muestras comparables ({value:.1f} % en la última)."
+msgstr "Low I/O wait in two comparable samples ({value:.1f}% in the latest)."
+
+msgid "Espera de E/S en la última muestra: {value:.1f} % (PSI full, un minuto). No confirma por sí sola un episodio ni su recuperación."
+msgstr "I/O wait in the latest sample: {value:.1f}% (PSI full, one minute). This alone does not confirm an episode or its recovery."
+
+msgid "Servicios fallidos system:"
+msgstr "Failed system services:"
+
+msgid "Servicios fallidos user:"
+msgstr "Failed user services:"
+
+msgid "Cuantificar CPU de procesos de tu sesión"
+msgstr "Measure CPU usage of your session processes"
+
+msgid "Revisar la actividad de almacenamiento"
+msgstr "Review storage activity"
+
+msgid "Comprobar margen de memoria e intercambio"
+msgstr "Check available memory and swap"
+
+msgid "Ver memoria residente por proceso"
+msgstr "View resident memory by process"
+
+msgid "Comprobar la siguiente ventana de E/S"
+msgstr "Check the next I/O window"
+
+msgid "Explorar el espacio del sistema, con límites"
+msgstr "Explore system space within bounds"
+
+msgid "Ver vigencia y alcance de las actualizaciones"
+msgstr "Check update freshness and scope"
+
+msgid "Separar fallos del sistema y de tu sesión"
+msgstr "Distinguish system and session failures"
+
+msgid "Volver a comprobar el enlace local"
+msgstr "Check the local link again"
+
+msgid "Abrir Aurvi Vigía"
+msgstr "Open Aurvi Vigía"
+
+msgid "Revisar el procedimiento de actualización integral"
+msgstr "Review the full update procedure"
+
+msgid "Memoria residente de la sesión"
+msgstr "Session resident memory"
+
+msgid "Tipo de enlace observado"
+msgstr "Observed link type"
+
+msgid "Evolución registrada por Vigía"
+msgstr "Trend recorded by Vigía"
+
+msgid "Correlación con procesos"
+msgstr "Correlation with processes"
+
+msgid "Presión medida"
+msgstr "Measured pressure"
+
+msgid "Espera de CPU"
+msgstr "CPU wait"
+
+msgid "Espera de E/S"
+msgstr "I/O wait"
+
+msgid "Espera de memoria"
+msgstr "Memory wait"
+
+msgid "Memoria en uso"
+msgstr "Memory in use"
+
+msgid "Procesos de esta sesión"
+msgstr "Processes in this session"
+
+msgid "Revisión de actualizaciones"
+msgstr "Update review"
+
+msgid "Servicios de tu sesión"
+msgstr "Your session services"
+
+msgid "Comprobación de recuperación"
+msgstr "Recovery check"
+
+msgid "Intervalo de E/S"
+msgstr "I/O interval"
+
+msgid "Actividad en procesos de tu sesión"
+msgstr "Activity in your session processes"
+
+msgid "Alcance de la lectura"
+msgstr "Scope of the reading"
+
+msgid "Memoria disponible"
+msgstr "Available memory"
+
+msgid "Evolución de la espera según Vigía"
+msgstr "Wait trend according to Vigía"
+
+msgid "Avance de una copia observada"
+msgstr "Progress of an observed copy"
+
+msgid "Salida de red IPv4"
+msgstr "IPv4 network route"
+
+msgid "sin cobertura"
+msgstr "no coverage"
+
+msgid "observación sin alerta"
+msgstr "observation without alert"
+
+msgid "Vigía calificó la espera como sostenida en el tramo cubierto."
+msgstr "Vigía qualified the wait as sustained in the covered interval."
+
+msgid "Vigía reconoció una recaída o recurrencia; no implica espera continua entre episodios."
+msgstr "Vigía identified a relapse or recurrence; this does not imply continuous waiting between episodes."
+
+msgid "Vigía confirmó la recuperación de ese episodio; no atribuye su causa."
+msgstr "Vigía confirmed recovery of that episode; it does not establish the cause."
+
+msgid "El historial no confirma persistencia, recaída ni recuperación."
+msgstr "The history does not confirm persistence, recurrence or recovery."
+
+msgid "Últimas observaciones guardadas: "
+msgstr "Latest saved observations: "
+
+msgid "Este historial es distinto de la ventana reciente de Senses; no prueba impacto en el escritorio."
+msgstr "This history is distinct from the recent Senses window; it does not prove desktop impact."
+
+msgid "Una brecha no equivale a recuperación ni acredita continuidad."
+msgstr "A gap is not equivalent to recovery and does not establish continuity."
+
+msgid "al menos una tarea esperó, con cola corroborada"
+msgstr "at least one task waited, with a corroborated queue"
+
+msgid "todas las tareas no ociosas estuvieron detenidas por E/S"
+msgstr "all non-idle tasks were blocked by I/O"
+
+msgid "No dispongo de contadores comparables por dispositivo y proceso en este intervalo."
+msgstr "I have no comparable device and process counters in this interval."
+
+msgid "dispositivo; sin procesos comparables de tu sesión"
+msgstr "device; no comparable session processes"
+
+msgid "proceso; sin dispositivos comparables"
+msgstr "process; no comparable devices"
+
+msgid "ninguno con actividad registrada"
+msgstr "none with recorded activity"
+
+msgid " La lista de procesos está recortada."
+msgstr " The process list is truncated."
+
+msgid "Vigía registró una interrupción del pulso de plasmashell que coincidió con la espera alta. No demuestra que la E/S provocara el fallo ni que se congelara todo el escritorio."
+msgstr "Vigía recorded a plasmashell responsiveness interruption that coincided with high wait. This does not prove I/O caused the failure or the entire desktop froze."
+
+msgid "No se acreditó impacto en el escritorio en esta ventana. La espera por sí sola no demuestra un bloqueo ni una avería."
+msgstr "Desktop impact was not established in this window. Wait alone does not prove a freeze or a fault."
+
+msgid "El destino se vincula en el sistema de archivos al dispositivo "
+msgstr "The destination is linked in the filesystem to device "
+
+msgid "El destino no se pudo vincular a un dispositivo de bloques único."
+msgstr "The destination could not be linked to a single block device."
+
+msgid "Las posiciones no prueban finalización, datos persistidos ni que esta copia causó la presión."
+msgstr "The positions do not prove completion, persisted data or that this copy caused the pressure."
+
+msgid "Pude ver más de una copia; no elegí una como responsable."
+msgstr "I saw more than one copy; I did not select one as responsible."
+
+msgid "La copia o sus descriptores cambiaron entre lecturas; no se verificó avance."
+msgstr "The copy or its descriptors changed between readings; progress was not verified."
+
+msgid "La lectura acotada de esta sesión no identificó una copia regular inequívoca."
+msgstr "The bounded reading of this session did not identify an unambiguous regular file copy."
+
+msgid "Aún no hay una ventana válida de Senses. No se puede atribuir la espera ni confirmar que haya pasado."
+msgstr "There is no valid Senses window yet. The wait cannot be attributed or confirmed to have passed."
+
+msgid "La copia avanzó durante la comprobación. "
+msgstr "The copy progressed during the check. "
+
+msgid "La copia no avanzó en la comprobación breve; eso no demuestra un bloqueo. "
+msgstr "The copy did not progress during the brief check; this does not prove a stall. "
+
+msgid "No pude comprobar una copia concreta. "
+msgstr "I could not check a specific copy. "
+
+msgid "Vigía registró una interrupción del pulso de plasmashell durante la espera alta. "
+msgstr "Vigía recorded a plasmashell responsiveness interruption during high wait. "
+
+msgid "Investiga el hallazgo del pulso en Vigía antes de decidir qué hacer. No identifiqué la causa."
+msgstr "Investigate the responsiveness finding in Vigía before deciding what to do. I did not identify the cause."
+
+msgid "Senses registró espera alta. "
+msgstr "Senses recorded high wait. "
+
+msgid "La ventana reciente no muestra espera alta. "
+msgstr "The recent window does not show high wait. "
+
+msgid "Si el equipo responde y no hay un aviso crítico, deja que siga y vuelve a medir si continúa la lentitud. No identifiqué la causa."
+msgstr "If the device responds and there is no critical notice, let it continue and measure again if slowness persists. I did not identify the cause."
+
+msgid "No vi avance en esta comprobación breve. Eso no demuestra un bloqueo. Vuelve a medir si la tarea sigue sin responder."
+msgstr "I saw no progress during this brief check. This does not prove a stall. Measure again if the task remains unresponsive."
+
+msgid "Hay actividad de disco para acotar la investigación, pero no una causa demostrada. "
+msgstr "Disk activity can help narrow the investigation, but no cause has been established. "
+
+msgid "Si reconoces una tarea que sigue avanzando, déjala terminar y comprueba la siguiente ventana."
+msgstr "If you recognize a task that is still progressing, let it finish and check the next window."
+
+msgid "Si el equipo sigue lento, comprueba si la espera persiste; esta lectura no justifica cerrar aplicaciones."
+msgstr "If the device is still slow, check whether the wait persists; this reading does not justify closing applications."
+
+msgid "Faltan datos para señalar un disco o proceso. Contrasta la siguiente ventana antes de intervenir."
+msgstr "There is insufficient data to identify a disk or process. Compare the next window before intervening."
+
+msgid "La ventana reciente no muestra espera alta. Esto no confirma la causa ni el cierre del episodio anterior."
+msgstr "The recent window does not show high wait. This does not confirm the cause or closure of the previous episode."
+
+msgid " No pude verificar el avance de una copia concreta."
+msgstr " I could not verify the progress of a specific copy."
+
+msgid "Hace falta una ventana de referencia válida."
+msgstr "A valid reference window is required."
+
+msgid "Observación reciente"
+msgstr "Recent observation"
+
+msgid "Condición sostenida"
+msgstr "Sustained condition"
+
+msgid "Condición estable en la ventana calificada"
+msgstr "Stable condition in the qualified window"
+
+msgid "En recuperación, todavía sin cierre"
+msgstr "Recovering, not yet closed"
+
+msgid "Continuidad sin confirmar"
+msgstr "Continuity unconfirmed"
+
+msgid "señal de memoria"
+msgstr "memory signal"
+
+msgid "sin señal"
+msgstr "no signal"
+
+msgid "intervalo sin cobertura"
+msgstr "uncovered interval"
+
+msgid "El aumento de RAM coincide con crecimiento observado en procesos muestreados."
+msgstr "The increase in RAM coincides with observed growth in sampled processes."
+
+msgid "Se observó crecimiento en procesos, sin aumento de RAM coincidente en esa medición."
+msgstr "Process growth was observed without a coincident RAM increase in that measurement."
+
+msgid "Vigía registró crecimiento en varios procesos muestreados."
+msgstr "Vigía recorded growth in several sampled processes."
+
+msgid "Vigía registró ocupación elevada o ascendente del sistema."
+msgstr "Vigía recorded high or rising system usage."
+
+msgid "No se observó crecimiento sostenido en las ventanas calificadas."
+msgstr "No sustained growth was observed in the qualified windows."
+
+msgid "Vigía calificó una tendencia ascendente."
+msgstr "Vigía qualified an upward trend."
+
+msgid "Vigía calificó episodios recurrentes."
+msgstr "Vigía qualified recurrent episodes."
+
+msgid "Vigía confirmó la recuperación de ese episodio; no confirma su causa."
+msgstr "Vigía confirmed recovery of that episode; it does not confirm the cause."
+
+msgid "Hay observaciones guardadas, pero su continuidad no está calificada."
+msgstr "There are saved observations, but their continuity is not qualified."
+
+msgid "Observaciones de memoria"
+msgstr "Memory observations"
+
+msgid "Señales de procesos"
+msgstr "Process signals"
+
+msgid "No se infiere continuidad a través de una ventana sin cobertura."
+msgstr "Continuity is not inferred across an uncovered window."
+
+msgid " Es una relación en la muestra, no prueba qué aplicación causa la presión."
+msgstr " This is a relationship in the sample, not proof of which application causes pressure."
+
+msgid "No hay intercambio configurado."
+msgstr "No swap is configured."
+
+msgid "No pude medir el margen de RAM. "
+msgstr "I could not measure available RAM. "
+
+msgid "Sin una ventana vigente de espera no puedo distinguir uso normal de presión. No cierres aplicaciones solo por su consumo."
+msgstr "Without a current wait window, I cannot distinguish normal use from pressure. Do not close applications solely because of their consumption."
+
+msgid "Hay tareas que esperan memoria. Si notas lentitud, revisa la evolución y los procesos del hallazgo de Vigía antes de intervenir."
+msgstr "Some tasks are waiting for memory. If you notice slowness, review the trend and processes in Vigía's finding before intervening."
+
+msgid "La espera fue baja. La memoria ocupada o el intercambio no justifican cerrar aplicaciones en esta ventana."
+msgstr "Wait was low. Used memory or swap does not justify closing applications in this window."
+
+msgid "La espera tiene nivel intermedio; observa la evolución antes de intervenir."
+msgstr "Wait is at an intermediate level; observe the trend before intervening."
+
+msgid "tareas bloqueadas simultáneamente"
+msgstr "tasks blocked simultaneously"
+
+msgid "al menos una tarea en espera"
+msgstr "at least one task waiting"
+
+msgid " Guarda el trabajo; si la lentitud continúa, evita abrir tareas pesadas y comprueba la siguiente ventana antes de intervenir."
+msgstr " Save your work; if slowness continues, avoid starting heavy tasks and check the next window before intervening."
+
+msgid " Vigía registró un aumento, pero la espera actual fue baja. Posponer una intervención y volver a comprobar si notas lentitud es más proporcionado."
+msgstr " Vigía recorded an increase, but current wait was low. Deferring intervention and checking again if you notice slowness is more proportionate."
+
+msgid " Vigía confirmó el cierre del episodio anterior. No hace falta actuar por ese episodio."
+msgstr " Vigía confirmed closure of the previous episode. No action is needed for that episode."
+
+msgid " La evolución guardada no sustituye una lectura de presión actual."
+msgstr " The saved trend does not replace a current pressure reading."
+
+msgid "Qué cambió: faltan observaciones comparables para establecerlo. "
+msgstr "What changed: comparable observations are missing. "
+
+msgid "Qué cambió: "
+msgstr "What changed: "
+
+msgid "Hasta cinco procesos visibles de tu sesión."
+msgstr "Up to five visible processes in your session."
+
+msgid "No obtuve una lista comparable."
+msgstr "I did not obtain a comparable list."
+
+msgid "La lectura RSS incluye memoria compartida: no la sumes como consumo exclusivo ni la uses para identificar qué aplicación causa presión. Si Vigía detectó un crecimiento, abre ese hallazgo para revisar su evolución y su cobertura."
+msgstr "The RSS reading includes shared memory: do not add it up as exclusive consumption or use it to identify which application causes pressure. If Vigía detected growth, open that finding to review its trend and coverage."
+
+msgid "La espera fue baja en una ventana posterior sin solapamiento. Eso no confirma el cierre del episodio."
+msgstr "Wait was low in a later non-overlapping window. This does not confirm episode closure."
+
+msgid "La espera sigue alta en una ventana posterior comparable. Revisa si la tarea afectada avanza antes de intervenir."
+msgstr "Wait remains high in a comparable later window. Check whether the affected task is progressing before intervening."
+
+msgid "Todavía no hay un intervalo posterior sin solapamiento. Puedes comprobar de nuevo tras el muestreo normal."
+msgstr "There is no later non-overlapping interval yet. Check again after the normal sampling cycle."
+
+msgid "Cambió la generación de Senses. Hace falta tomar otra referencia, no insistir con esta."
+msgstr "The Senses generation changed. Take a new reference instead of retrying this one."
+
+msgid "No hay una ventana reciente de Senses; la recuperación sigue sin comprobar."
+msgstr "There is no recent Senses window; recovery remains unverified."
+
+msgid "La ventana posterior no permite confirmar recuperación."
+msgstr "The later window does not confirm recovery."
+
+msgid "al menos una tarea esperó"
+msgstr "at least one task waited"
+
+msgid "todas las tareas no ociosas esperaron"
+msgstr "all non-idle tasks waited"
+
+msgid "Toma una referencia nueva."
+msgstr "Take a new reference."
+
+msgid "No hay espera alta en las señales medidas. Un uso alto de RAM no demuestra presión."
+msgstr "There is no high wait in measured signals. High RAM use does not demonstrate pressure."
+
+msgid "Tengo datos parciales de recursos. No puedo concluir cómo está la presión sin una ventana comparable."
+msgstr "I have partial resource data. I cannot conclude pressure status without a comparable window."
+
+msgid "No dispongo de evidencia local suficiente sobre rendimiento."
+msgstr "I do not have enough local performance evidence."
+
+msgid "Medí actividad en tu sesión. Los procesos activos son pistas, no atribución causal."
+msgstr "I measured activity in your session. Active processes are clues, not causal attribution."
+
+msgid "No hay procesos de tu sesión comparables en esta muestra. No atribuí la causa."
+msgstr "There are no comparable session processes in this sample. I did not attribute the cause."
+
+msgid "Hace falta una primera ventana reciente."
+msgstr "A first recent window is required."
+
+msgid "No pude determinar el espacio del sistema. No se recomienda borrar nada con esa evidencia."
+msgstr "I could not determine system space. Deleting anything is not recommended based on that evidence."
+
+msgid "El inventario limitado no pudo recorrer este sistema de archivos; no entré en otra unidad ni propongo borrar archivos."
+msgstr "The bounded inventory could not scan this filesystem; I did not enter another drive or propose deleting files."
+
+msgid "Inventario local acotado. No incluye otros montajes."
+msgstr "Bounded local inventory. Other mounts are excluded."
+
+msgid "Inspeccioné el espacio sin borrar nada. El resultado es una cobertura acotada y no recomienda una limpieza automática."
+msgstr "I inspected space without deleting anything. The result has bounded coverage and does not recommend automatic cleanup."
+
+msgid "Hace falta identificar el sistema de archivos."
+msgstr "The filesystem must be identified."
+
+msgid "Índice local vigente"
+msgstr "Current local index"
+
+msgid "Índice ausente, desactualizado o sin cobertura"
+msgstr "Index missing, outdated or uncovered"
+
+msgid "No tengo una revisión vigente de actualizaciones. No puedo afirmar que el equipo esté al día ni que no haya riesgos."
+msgstr "I have no current update review. I cannot claim the device is up to date or risk-free."
+
+msgid "No hay fallos en los ámbitos observados; los ámbitos sin cobertura siguen sin comprobar."
+msgstr "There are no failures in the observed scopes; uncovered scopes remain unchecked."
+
+msgid "No pude consultar los servicios del sistema ni de la sesión. No puedo concluir que estén sanos."
+msgstr "I could not check system or session services. I cannot conclude they are healthy."
+
+msgid "Señal de enlace"
+msgstr "Link signal"
+
+msgid "Negociación de IPv4"
+msgstr "IPv4 negotiation"
+
+msgid "red móvil"
+msgstr "mobile network"
+
+msgid "El controlador confirma portadora."
+msgstr "The driver confirms carrier."
+
+msgid "No se obtuvo una confirmación de portadora."
+msgstr "Carrier confirmation was not obtained."
+
+msgid "DHCP concedió la dirección IPv4 del enlace con la ruta."
+msgstr "DHCP granted the IPv4 address for the link with the route."
+
+msgid "No se acreditó una concesión DHCP asociada a la ruta. IPv4 podría ser manual."
+msgstr "No DHCP lease associated with the route was established. IPv4 may be manual."
+
+msgid "El núcleo y NetworkManager coinciden en la ruta IPv4 predeterminada del enlace."
+msgstr "The kernel and NetworkManager agree on the link's default IPv4 route."
+
+msgid "Hay una puerta de enlace IPv4 registrada, sin vincular al enlace."
+msgstr "An IPv4 gateway is recorded but not linked to the connection."
+
+msgid "No se confirmó una puerta de enlace IPv4; IPv6 no se comprobó."
+msgstr "An IPv4 gateway was not confirmed; IPv6 was not checked."
+
+msgid "DNS configurado para esa salida; no se consultó ningún nombre."
+msgstr "DNS is configured for that route; no names were queried."
+
+msgid " Internet no probado."
+msgstr " Internet not tested."
+
+msgid "No se acreditó la configuración DNS de esa salida."
+msgstr "DNS configuration for that route was not established."
+
+msgid "El enlace está activo y el controlador confirma portadora. "
+msgstr "The link is active and the driver confirms carrier. "
+
+msgid "La ruta IPv4 coincide en el núcleo y NetworkManager. "
+msgstr "The IPv4 route matches in the kernel and NetworkManager. "
+
+msgid "También consta una salida IPv4, sin vincular al enlace. "
+msgstr "An IPv4 route is also recorded but not linked to the connection. "
+
+msgid "No confirmé una salida IPv4. "
+msgstr "I did not confirm an IPv4 route. "
+
+msgid "Hay DNS configurado, sin probar resolución ni Internet."
+msgstr "DNS is configured, without testing name resolution or Internet access."
+
+msgid "Esto no verifica Internet ni DNS."
+msgstr "This does not verify Internet access or DNS."
+
+msgid "NetworkManager está cambiando el estado del enlace. Vuelve a comprobarlo antes de intervenir."
+msgstr "NetworkManager is changing the link state. Check again before intervening."
+
+msgid "NetworkManager informa que la red está inactiva. Comprueba si la dejaste desactivada; no hay evidencia sobre Internet ni el proveedor."
+msgstr "NetworkManager reports the network is inactive. Check whether you disabled it; there is no evidence about Internet access or your provider."
+
+msgid "NetworkManager no ve un enlace local activo. Comprueba cable o Wi-Fi antes de investigar el proveedor."
+msgstr "NetworkManager sees no active local link. Check the cable or Wi-Fi before investigating the provider."
+
+msgid "No pude comprobar el estado de NetworkManager. No puedo decir que la red esté caída ni que funcione; esta lectura no cambia la conexión."
+msgstr "I could not check NetworkManager status. I cannot say the network is down or working; this reading does not change the connection."
+
+msgid "Guía solo puede evaluar estos procedimientos."
+msgstr "Guide can only assess these procedures."
+
+msgid "La solicitud no corresponde a un procedimiento disponible."
+msgstr "The request does not match an available procedure."
+
+msgid "La opción o la referencia no son válidas. No se ejecutó ninguna operación."
+msgstr "The option or reference is invalid. No operation was executed."
+
+msgid "Contadores útiles: {p0}. Los procesos visibles y los dispositivos se midieron en paralelo. No puedo vincular un proceso con un disco."
+msgstr "Useful counters: {p0}. Visible processes and devices were measured in parallel. I cannot link a process to a drive."
+
+msgid "Hay {p0:.1f} GiB de RAM disponible. "
+msgstr "There are {p0:.1f} GiB of available RAM. "
+
+msgid "{p0}: hay espera alta medida. Esto no atribuye la causa a una aplicación ni prueba que el escritorio se haya degradado."
+msgstr "{p0}: high wait was measured. This does not attribute the cause to an application or prove desktop degradation."
+
+msgid "El sistema tiene {p0:.1f} GiB disponibles ({p1:.0f} % utilizado). El espacio no explica por sí solo una espera de disco."
+msgstr "The system has {p0:.1f} GiB available ({p1:.0f}% used). Space alone does not explain disk wait."
+
+msgid "La revisión local ve {p0} actualizaciones pendientes. Esto no equivale a una auditoría de vulnerabilidades, ni prueba compatibilidad, firma o instalación."
+msgstr "The local review sees {p0} pending updates. This is not a vulnerability audit, nor proof of compatibility, signature or installation."
+
+msgid "Observé {p0} servicios fallidos en {p1} de 2 ámbitos. Falta comprobar su impacto; no los reinicié."
+msgstr "I observed {p0} failed services in {p1} of 2 scopes. Their impact still needs checking; I did not restart them."
+
+msgid " Lecturas de procesos denegadas: {p0}."
+msgstr " Denied process readings: {p0}."
+
+msgid " En {p0:.0f} segundos, {p1} durante el {p2:.2f} % del intervalo."
+msgstr " In {p0:.0f} seconds, {p1} for {p2:.2f}% of the interval."
+
+msgid " Ocupación: {p0:.0f} %."
+msgstr " Usage: {p0:.0f}%."
+
+msgid "{p0}: {p1:.1f} MiB leídos, {p2:.1f} MiB de escritura contabilizada."
+msgstr "{p0}: {p1:.1f} MiB read, {p2:.1f} MiB written recorded."
+
+msgid "Presión medida: {p0:.2f} % de la ventana"
+msgstr "Measured pressure: {p0:.2f}% of the window"
+
+msgid "{p0}: {p1:.1f} MiB leídos, {p2:.1f} MiB escritos; cola media {p3:.2f}."
+msgstr "{p0}: {p1:.1f} MiB read, {p2:.1f} MiB written; mean queue {p3:.2f}."
+
+msgid "En {p0:.0f} segundos, {p1} durante el {p2:.2f} % del intervalo."
+msgstr "In {p0:.0f} seconds, {p1} for {p2:.2f}% of the interval."
+
+msgid "Copia local, PID {p0}: destino en {p1:.2f} de {p2:.2f} MiB. Avanzó {p3:.2f} MiB en {p4:.2f} s."
+msgstr "Local copy, PID {p0}: destination at {p1:.2f} of {p2:.2f} MiB. Advanced {p3:.2f} MiB in {p4:.2f} s."
+
+msgid "Copia local, PID {p0}: el destino no avanzó en {p1:.2f} s."
+msgstr "Local copy, PID {p0}: destination did not advance in {p1:.2f} s."
+
+msgid "{p0}: {p1:.1f} % de un núcleo"
+msgstr "{p0}: {p1:.1f}% of one core"
+
+msgid "La copia avanzó: la posición del destino aumentó {p0:.2f} MiB en {p1:.2f} s. "
+msgstr "The copy progressed: the destination position increased {p0:.2f} MiB in {p1:.2f} s. "
+
+msgid "Senses registró espera alta: {p0:.2f} % en {p1:.0f} s. "
+msgstr "Senses recorded high wait: {p0:.2f}% in {p1:.0f} s. "
+
+msgid "{p0:.2f} GiB de {p1:.2f} GiB. Intercambio en uso no implica actividad de paginación."
+msgstr "{p0:.2f} GiB of {p1:.2f} GiB. Swap used does not imply paging activity."
+
+msgid "Almacenamiento del sistema"
+msgstr "System storage"
+
+msgid "Espacio disponible"
+msgstr "Available space"
+
+msgid "Uso por carpetas"
+msgstr "Usage by folder"
+
+msgid "Servicios fallidos observados"
+msgstr "Observed failed services"
+
+msgid "Servicios del sistema"
+msgstr "System services"
+
+msgid "Enlace local"
+msgstr "Local link"
+
+msgid "Interfaces activas"
+msgstr "Active interfaces"
+
+msgid "Actividad en dispositivos"
+msgstr "Device activity"
+
+msgid "Intercambio ocupado"
+msgstr "Used swap"
+
+msgid "Impacto y avance"
+msgstr "Impact and progress"
+
+msgid "espera alta"
+msgstr "high wait"
+
+msgid "dispositivo y proceso"
+msgstr "device and process"
+
+msgid "Tramo calificado: "
+msgstr "Qualified interval: "
+
+msgid "DNS e Internet"
+msgstr "DNS and Internet"
+
+msgid "NetworkManager ve un enlace local activo. "
+msgstr "NetworkManager sees an active local link. "
+
+msgid "Obtuvo IPv4 por DHCP. "
+msgstr "It obtained IPv4 through DHCP. "
+
+msgid " · silenciado"
+msgstr " · muted"
+
+msgid " · principal"
+msgstr " · main"
+
+msgid "Flujos activos: "
+msgstr "Active streams: "
+
+msgid "; salidas observadas: "
+msgstr "; observed outputs: "
+
+msgid ". No he cambiado nada. La audición no se puede confirmar por esta lectura."
+msgstr ". I haven't changed anything. This reading cannot confirm audible sound."
+
+msgid "No observé una reproducción activa"
+msgstr "I did not observe active playback"
+
+msgid "Reproduce un sonido y vuelve a comprobar."
+msgstr "Play a sound and check again."
+
+msgid "Inicia la reproducción en la aplicación que quieres escuchar."
+msgstr "Start playback in the application you want to hear."
+
+msgid "Comprueba que haya una aplicación reproduciendo sonido."
+msgstr "Make sure an application is playing sound."
+
+msgid "Reproducción"
+msgstr "Playback"
+
+msgid "No observada"
+msgstr "Not observed"
+
+msgid "Audición"
+msgstr "Audibility"
+
+msgid "Sin confirmar"
+msgstr "Unconfirmed"
+
+msgid "La aplicación cambió o dejó de reproducir"
+msgstr "The application changed or stopped playing"
+
+msgid "Selecciona de nuevo la aplicación."
+msgstr "Select the application again."
+
+msgid "Si no aparece, inicia la reproducción y vuelve a comprobar."
+msgstr "If it does not appear, start playback and check again."
+
+msgid "Hay aplicaciones reproduciendo sonido"
+msgstr "Applications are playing sound"
+
+msgid "¿Cuál aplicación no tiene sonido?"
+msgstr "Which application has no sound?"
+
+msgid "¿De qué aplicación quieres cambiar la salida?"
+msgstr "Which application's output do you want to change?"
+
+msgid "Si no ves la aplicación, reproduce algo en ella y vuelve a comprobar."
+msgstr "If you don't see the application, play something in it and check again."
+
+msgid "Activa"
+msgstr "Active"
+
+msgid "Hay varias rutas de reproducción"
+msgstr "There are several playback routes"
+
+msgid "¿Cuál quieres comprobar?"
+msgstr "Which one do you want to check?"
+
+msgid "Elige la aplicación que esperabas escuchar."
+msgstr "Choose the application you expected to hear."
+
+msgid "Dispositivo de salida"
+msgstr "Output device"
+
+msgid "Silencio"
+msgstr "Mute"
+
+msgid "Sonido audible"
+msgstr "Audible sound"
+
+msgid "Aplicación silenciada"
+msgstr "Application muted"
+
+msgid "Salida silenciada"
+msgstr "Output muted"
+
+msgid "No observado"
+msgstr "Not observed"
+
+msgid " está enviando el sonido a "
+msgstr " is sending sound to "
+
+msgid "La aplicación "
+msgstr "The application "
+
+msgid " está silenciada."
+msgstr " is muted."
+
+msgid " La salida también está silenciada."
+msgstr " The output is muted too."
+
+msgid "La salida "
+msgstr "The output "
+
+msgid "Abre el control de sonido, localiza "
+msgstr "Open sound settings, locate "
+
+msgid " y comprueba su volumen y silencio. No he cambiado nada."
+msgstr " and check its volume and mute state. I haven't changed anything."
+
+msgid "El dispositivo elegido ya no está disponible"
+msgstr "The selected device is no longer available"
+
+msgid "Comprueba que esté conectado."
+msgstr "Make sure it is connected."
+
+msgid "Conecta el dispositivo que querías utilizar y vuelve a comprobar."
+msgstr "Connect the device you wanted to use and check again."
+
+msgid "Destino que elegiste: "
+msgstr "Destination you selected: "
+
+msgid "La aplicación ya está en esa salida. Comprueba volumen y conexión."
+msgstr "The application is already on that output. Check volume and connection."
+
+msgid "Abre el control de sonido y selecciona ese dispositivo para esta aplicación. La intervención automática aún no está habilitada."
+msgstr "Open sound settings and select that device for this application. Automatic intervention is not enabled yet."
+
+msgid "¿Dónde quieres escucharla?"
+msgstr "Where do you want to hear it?"
+
+msgid "Si el dispositivo no aparece, comprueba su conexión y vuelve a consultar."
+msgstr "If the device does not appear, check its connection and check again."
+
+msgid "Comprueba esta aplicación."
+msgstr "Check this application."
+
+msgid "¿Es donde esperabas escuchar?"
+msgstr "Is that where you expected to hear it?"
+
+msgid "No pude confirmar las rutas de sonido"
+msgstr "I could not confirm sound routes"
+
+msgid "Puedes volver a comprobar."
+msgstr "You can check again."
+
+msgid "Comprueba que haya reproducción y abre el control de sonido para revisar los dispositivos disponibles."
+msgstr "Make sure something is playing and open sound settings to review available devices."
+
+msgid "Lectura incompleta o cambiante. No hice cambios."
+msgstr "Incomplete or changing reading. I made no changes."
+
+msgid "Encontré el fallo, pero no tengo la identidad completa y el expediente comprobado de las dos unidades. Puedes comprobar el estado actual sin repetir la actualización."
+msgstr "I found the failure, but do not have the complete identity and verified record of both units. You can check current status without repeating the update."
+
+msgid "Encontré el fallo. Aún no puedo relacionarlo con una actualización. Puedes revisar qué está afectando ahora."
+msgstr "I found the failure. I cannot yet link it to an update. You can review what it is affecting now."
+
+msgid "Hay más de un expediente posible. No voy a elegir uno por proximidad; vuelve a comprobar el estado actual."
+msgstr "There is more than one possible record. I will not choose by proximity; check current status again."
+
+msgid "Cambió la observación o el expediente mientras lo consultaba. Vuelve a comprobar el estado actual."
+msgstr "The observation or record changed while I was checking it. Check current status again."
+
+msgid "Los registros protegidos no coinciden. Conserva el diagnóstico; no haré ningún cambio."
+msgstr "The protected records do not match. Keep the diagnosis; I will not make any changes."
+
+msgid "No hay una transacción nativa verificada que acredite este fallo. Puedes revisar sus detalles sin intervención."
+msgstr "There is no verified native transaction establishing this failure. You can review its details without intervention."
+
+msgid "La actualización terminó y este par sigue fallando. Coinciden la última transacción comprobada y el fallo de ejecución del trabajador."
+msgstr "The update finished and this pair is still failing. The latest verified transaction and the worker execution failure coincide."
+
+msgid "No encontré un episodio de actualización comprobado para estas unidades. No voy a reiniciarlas por tanteo."
+msgstr "I did not find a verified update episode for these units. I will not restart them by trial and error."
+
+msgid "La evidencia de la actualización ya no es vigente. Conserva el diagnóstico; no corresponde una recuperación automática."
+msgstr "The update evidence is no longer current. Keep the diagnosis; automatic recovery is not appropriate."
+
+msgid "Hay una transacción de paquetes en curso. No interfiero con Pacman; vuelve a comprobar después de que termine."
+msgstr "A package transaction is in progress. I will not interfere with Pacman; check again after it finishes."
+
+msgid "No se pudo acreditar el estado sano anterior a la actualización."
+msgstr "The healthy state before the update could not be established."
+
+msgid "No pude acreditar las definiciones originales de las unidades; no modificaré una personalización desconocida."
+msgstr "I could not establish the original unit definitions; I will not change an unknown customization."
+
+msgid "Cambió el estado de las unidades o la evidencia del episodio. Vuelve a comprobar antes de decidir."
+msgstr "The unit state or episode evidence changed. Check again before deciding."
+
+msgid "Falta la coincidencia entre el error concreto y la transacción comprobada."
+msgstr "The specific error has not been matched to the verified transaction."
+
+msgid "La habilitación o configuración de estas unidades no coincide con su estado anterior. No las habilitaré ni modificaré su política."
+msgstr "The enablement or configuration of these units does not match their prior state. I will not enable them or change their policy."
+
+msgid "Los archivos o las versiones del paquete no coinciden con los esperados. No iniciaré el servicio con integridad incierta."
+msgstr "The package files or versions do not match expectations. I will not start the service with uncertain integrity."
+
+msgid "No puedo confirmar que no haya otra operación actuando sobre estas unidades."
+msgstr "I cannot confirm that no other operation is acting on these units."
+
+msgid "Las unidades figuran activas. No hice cambios ni abrí el socket; una consulta de la función actual no está comprobada."
+msgstr "The units appear active. I made no changes and did not open the socket; a check of the current function is unverified."
+
+msgid "La intervención quedó registrada con dos observaciones directas y estables. Las unidades siguen activas en la lectura actual."
+msgstr "The intervention was recorded with two direct and stable observations. The units remain active in the current reading."
+
+msgid "Se había registrado recuperación, pero el estado actual ya no coincide. No repetiré el intento."
+msgstr "Recovery was recorded, but the current state no longer matches. I will not repeat the attempt."
+
+msgid "Hay un intento registrado sin comprobante final. No repetiré una acción de resultado incierto."
+msgstr "An attempt is recorded without a final receipt. I will not repeat an action with an uncertain result."
+
+msgid "El intento previo no comprobó la recuperación. Puedes revisar los detalles; no repetiré la acción."
+msgstr "The previous attempt did not verify recovery. You can review the details; I will not repeat the action."
+
+msgid "El intento ya quedó registrado y puede estar en curso. Vuelve a comprobar sin repetir."
+msgstr "The attempt has been recorded and may be in progress. Check again without repeating."
+
+msgid "No pude acreditar la sesión gráfica local o el usuario actual."
+msgstr "I could not establish the local graphical session or current user."
+
+msgid "El plan caducó antes de la intervención. No se ejecutó; vuelve a comprobar."
+msgstr "The plan expired before intervention. It was not executed; check again."
+
+msgid "El plan ya no coincide con la evidencia actual. No se ejecutó."
+msgstr "The plan no longer matches current evidence. It was not executed."
+
+msgid "No autorizaste el intento. No se ejecutó."
+msgstr "You did not authorize the attempt. It was not executed."
+
+msgid "No se concedieron los permisos necesarios. No se ejecutó."
+msgstr "The required permissions were not granted. It was not executed."
+
+msgid "No puedo confirmar el resultado del ejecutor; no volveré a enviarlo."
+msgstr "I cannot confirm the executor's result; I will not send it again."
+
+msgid "No pude comprobar todas las condiciones. No hice cambios."
+msgstr "I could not check all conditions. I made no changes."
+
+msgid "Intentar recuperar "
+msgstr "Attempt to recover "
+
+msgid " exclusivamente: restablecer el límite de arranque de este par fallido e iniciar su socket y servicio. Después comprobaré dos veces su consulta directa, con al menos dos segundos entre ambas. No se repetirán actualizaciones."
+msgstr " only: reset the start limit of this failed pair and start its socket and service. I will then check its direct query twice, at least two seconds apart. No updates will be repeated."
+
+msgid " Puedes volver a comprobar el estado o abrir los detalles de diagnóstico. No modificaré paquetes, políticas ni otras unidades."
+msgstr " You can check status again or open the diagnostic details. I will not change packages, policies or other units."
+
+msgid "Episodio acotado a la actualización comprobada de systemd "
+msgstr "Episode bounded to the verified systemd update "
+
+msgid "Error de ejecución del trabajador en la ventana de la transacción ALPM."
+msgstr "Worker execution error in the ALPM transaction window."
+
+msgid "Observación "
+msgstr "Observation "
+
+msgid "sin nuevos errores"
+msgstr "no new errors"
+
+msgid "Solo las unidades "
+msgstr "Only the units "
+
+msgid "La consulta puede activar el servicio; queda dentro de la autorización."
+msgstr "The query may activate the service; this is within the authorization."
+
+msgid "par de unidades fallido"
+msgstr "failed unit pair"
+
+msgid "un único intento acotado y comprobación directa"
+msgstr "one bounded attempt and direct verification"
+
+msgid "La consulta e inicio pueden activar estas unidades; no se cambian archivos ni políticas."
+msgstr "The query and start may activate these units; no files or policies are changed."
+
+msgid "No se ofrece restitución de una avería; una nueva intervención requiere una decisión propia."
+msgstr "Restoring a failure is not offered; a new intervention requires its own decision."
+
+msgid "La petición no corresponde a un objetivo registrado."
+msgstr "The request does not match a registered target."
+
+msgid "Pacman rechazó la actualización integral. No se ha instalado nada."
+msgstr "Pacman rejected the full update. Nothing has been installed."
+
+msgid "No se obtuvo un estado local estable."
+msgstr "A stable local state was not obtained."
+
+msgid "Pacman no pudo preparar la transacción con los índices disponibles."
+msgstr "Pacman could not prepare the transaction with the available indexes."
+
+msgid "No se pudo comprobar la compatibilidad con Pacman."
+msgstr "Compatibility with Pacman could not be checked."
+
+msgid "La solicitud no corresponde al procedimiento de actualización."
+msgstr "The request does not match the update procedure."
+
+msgid "Los datos del procedimiento no son válidos."
+msgstr "The procedure data is invalid."
+
+msgid "Guía puede comprobar y proponer; solo la persona puede autorizar."
+msgstr "Guide can check and propose; only the user can authorize."
+
+msgid "La actualización integral no está disponible con estos índices."
+msgstr "The full update is unavailable with these indexes."
+
+msgid "Conservar la combinación instalada."
+msgstr "Keep the installed combination."
+
+msgid "Volver a comprobar cuando exista una combinación íntegra y acreditada."
+msgstr "Check again when a complete, verified combination is available."
+
+msgid "No retirar la protección ni actualizar solo una parte del sistema."
+msgstr "Do not remove protection or update only part of the system."
+
+msgid "Los índices locales no ofrecen cambios para la actualización integral."
+msgstr "The local indexes offer no changes for the full update."
+
+msgid "El plan es compatible según los índices locales. Aún no se ha aplicado."
+msgstr "The plan is compatible according to local indexes. It has not been applied yet."
+
+msgid "La comprobación es compatible según los índices locales. La ejecución en el equipo no está habilitada."
+msgstr "The check is compatible according to local indexes. Execution on this device is not enabled."
+
+msgid "Conservar este resultado como comprobación, no como autorización."
+msgstr "Keep this result as a check, not as authorization."
+
+msgid "Identidad de plan inválida."
+msgstr "Invalid plan identity."
+
+msgid "No hay una operación autorizada y comprobable para este plan."
+msgstr "There is no authorized, verifiable operation for this plan."
+
+msgid "La solicitud no se repitió. Comprueba el resultado del plan anterior."
+msgstr "The request was not repeated. Check the result of the previous plan."
+
+msgid "Se requiere una autorización humana válida y vinculada a este plan."
+msgstr "Valid human authorization bound to this plan is required."
+
+msgid "Operación denegada. No se ejecutó ningún cambio."
+msgstr "Operation denied. No change was executed."
+
+msgid "El plan cambió. No se ejecutó; prepara otro y vuelve a decidir."
+msgstr "The plan changed. It was not executed; prepare another and decide again."
+
+msgid "La ejecución no quedó acreditada. Comprueba el estado sin repetirla."
+msgstr "Execution was not established. Check the status without repeating it."
+
+msgid "Pacman terminó. Falta cotejar las versiones realmente instaladas."
+msgstr "Pacman finished. The versions actually installed still need comparison."
+
+msgid "La recuperación no ejecuta ni revierte por sí sola. Primero comprueba el estado."
+msgstr "Recovery does not execute or undo anything by itself. Check current status first."
+
+msgid "Conservar el recibo y contrastar con la instantánea verificada antes de decidir una restauración."
+msgstr "Keep the receipt and compare it with the verified snapshot before deciding on restoration."
+
+msgid "Las versiones instaladas coinciden con el plan."
+msgstr "Installed versions match the plan."
+
+msgid "El efecto no se pudo comprobar; no se repitió la operación."
+msgstr "The effect could not be verified; the operation was not repeated."
+
+msgid "Ese plan no ha producido una ejecución que se pueda verificar."
+msgstr "That plan has not produced a verifiable execution."
+
+msgid "La aceptación en la interfaz no concede por sí sola autorización al sistema."
+msgstr "Acceptance in the interface does not by itself grant system authorization."
+
+msgid "recuperado y comprobado"
+msgstr "recovered and verified"
+
+msgid "fallo pendiente"
+msgstr "failure pending"
+
+msgid "recuperación no confirmada"
+msgstr "recovery unconfirmed"
+
+msgid "sin comprobar"
+msgstr "unverified"
+
+msgid "sin intervención necesaria"
+msgstr "no intervention needed"
+
+msgid "sin prueba funcional"
+msgstr "no functional proof"
+
+msgid " (unidades activas; sin fallo registrado)"
+msgstr " (units active; no recorded failure)"
+
+msgid "\nServicios: "
+msgstr "\nServices: "
+
+msgid "\nDiscrepancias (muestra): "
+msgstr "\nMismatches (sample): "
+
+msgid "El inventario está bloqueado por una operación activa."
+msgstr "The inventory is locked by an active operation."
+
+msgid "Vuelve a comprobar cuando termine; no se instalará nada."
+msgstr "Check again when it finishes; nothing will be installed."
+
+msgid "Se agotó el tiempo para leer el inventario."
+msgstr "The inventory read timed out."
+
+msgid "Volver a comprobar solo consulta las versiones."
+msgstr "Checking again only reads versions."
+
+msgid "No pude acceder al inventario instalado."
+msgstr "I could not access the installed inventory."
+
+msgid "Vuelve a comprobar el inventario o guarda el resumen."
+msgstr "Check inventory again or save the summary."
+
+msgid "El inventario contiene un dato que no puedo interpretar."
+msgstr "The inventory contains data I cannot interpret."
+
+msgid "Guarda el resumen para revisar el inventario; no se reinstalará nada."
+msgstr "Save the summary to review the inventory; nothing will be reinstalled."
+
+msgid "No consta el resultado de salida de Pacman."
+msgstr "Pacman's exit result is not recorded."
+
+msgid "Volver a comprobar contrastará las versiones y buscará un recibo válido."
+msgstr "Checking again compares versions and looks for a valid receipt."
+
+msgid "El registro contiene otra operación y no puedo atribuirla a este caso."
+msgstr "The log contains another operation and I cannot attribute it to this case."
+
+msgid "Guarda el resumen; no se reenviará la instalación."
+msgstr "Save the summary; the installation will not be sent again."
+
+msgid "El registro original cambió o ya no está disponible."
+msgstr "The original log changed or is no longer available."
+
+msgid "Guarda el resumen de lo comprobado."
+msgstr "Save the summary of what has been checked."
+
+msgid "El registro de la operación todavía está incompleto."
+msgstr "The operation log is still incomplete."
+
+msgid "Vuelve a comprobar al terminar las tareas finales."
+msgstr "Check again when the final tasks finish."
+
+msgid "No hay registro de cierre de esta operación."
+msgstr "There is no closing record for this operation."
+
+msgid "Volver a comprobar buscará el cierre sin instalar nada."
+msgstr "Checking again looks for the closing record without installing anything."
+
+msgid "La evidencia del registro supera el límite de lectura segura."
+msgstr "The log evidence exceeds the safe reading limit."
+
+msgid "Guarda un resumen y revisa las evidencias."
+msgstr "Save a summary and review the evidence."
+
+msgid "No se puede leer el registro de esta operación."
+msgstr "The operation log cannot be read."
+
+msgid "Vuelve a comprobar o guarda el resumen."
+msgstr "Check again or save the summary."
+
+msgid "El registro no cumple el formato comprobable del lote."
+msgstr "The log does not meet the batch's verifiable format."
+
+msgid "Guarda el resumen; no se asumirá éxito."
+msgstr "Save the summary; success will not be assumed."
+
+msgid "Falta el inventario previo de esta operación."
+msgstr "The pre-operation inventory is missing."
+
+msgid "Guarda el resumen para investigar."
+msgstr "Save the summary for investigation."
+
+msgid "El registro no coincide con el inventario previo."
+msgstr "The log does not match the previous inventory."
+
+msgid "Guarda el resumen de la discrepancia."
+msgstr "Save the summary of the discrepancy."
+
+msgid "El contador observado y el registro de cambios no coinciden."
+msgstr "The observed counter and the change log do not match."
+
+msgid "Revisa el resumen; el contador no acredita un resultado correcto."
+msgstr "Review the summary; the counter does not establish a correct result."
+
+msgid "Se observaron versiones distintas a los cambios registrados."
+msgstr "Observed versions differ from the recorded changes."
+
+msgid "Consulta las discrepancias; no se repetirán instalaciones."
+msgstr "Review the mismatches; installations will not be repeated."
+
+msgid "Cambió el inventario de paquetes fuera del conjunto registrado."
+msgstr "Package inventory changed outside the recorded set."
+
+msgid "Guarda el resumen antes de decidir otra intervención."
+msgstr "Save the summary before deciding on another intervention."
+
+msgid "Pacman terminó con una salida de error."
+msgstr "Pacman exited with an error."
+
+msgid "Revisa las versiones comprobadas y los detalles; no se repetirá la instalación."
+msgstr "Review verified versions and details; the installation will not be repeated."
+
+msgid "No consta un cierre completo de la transacción."
+msgstr "A complete transaction closure is not recorded."
+
+msgid "Volver a comprobar buscará el cierre; no instala nada."
+msgstr "Checking again looks for closure; it installs nothing."
+
+msgid "Pacman sigue trabajando."
+msgstr "Pacman is still working."
+
+msgid "Espera a que termine o vuelve a comprobar después, sin repetir."
+msgstr "Wait until it finishes or check again later, without repeating."
+
+msgid "El registro y el inventario completo coinciden."
+msgstr "The log and the complete inventory match."
+
+msgid "Consulta por separado el estado de los servicios."
+msgstr "Check service status separately."
+
+msgid "Pacman no encontró paquetes para modificar."
+msgstr "Pacman found no packages to change."
+
+msgid "No se instaló nada."
+msgstr "Nothing was installed."
+
+msgid "La propuesta se canceló sin cambios registrados."
+msgstr "The proposal was canceled without recorded changes."
+
+msgid "Puedes volver a consultar el estado del sistema."
+msgstr "You can check system status again."
+
+msgid "No se pudo obtener la evidencia previa; no se inició Pacman."
+msgstr "The prior evidence could not be obtained; Pacman did not start."
+
+msgid "Consulta la causa y vuelve a comprobar sin instalar nada."
+msgstr "Review the cause and check again without installing anything."
+
+msgid "Falta evidencia suficiente para confirmar esta operación."
+msgstr "There is insufficient evidence to confirm this operation."
+
+msgid "Vuelve a comprobar sin repetir la instalación o guarda el resumen."
+msgstr "Check again without repeating the installation, or save the summary."
+
+msgid "sin confirmar"
+msgstr "unconfirmed"
+
+msgid " de "
+msgstr " of "
+
+msgid "Aurvi Mind Local — comprobación de la operación\n"
+msgstr "Aurvi Mind Local — operation verification\n"
+
+msgid "\nOperaciones: "
+msgstr "\nOperations: "
+
+msgid "\nVersiones: "
+msgstr "\nVersions: "
+
+msgid "No se inició Pacman. "
+msgstr "Pacman was not started. "
+
+msgid "Válido"
+msgstr "Valid"
+
+msgid "No disponible"
+msgstr "Unavailable"
+
+msgid "No coincide"
+msgstr "Mismatch"
+
+msgid "\nComprobante: "
+msgstr "\nReceipt: "
+
+msgid " Puedes volver a comprobar sin reinstalar."
+msgstr " You can check again without reinstalling."
+
+msgid "La transacción y las versiones están comprobadas. "
+msgstr "The transaction and versions are verified. "
+
+msgid "No se encontró el comprobante de esta sesión."
+msgstr "The receipt for this session was not found."
+
+msgid "El comprobante no coincide o sigue sin confirmar."
+msgstr "The receipt does not match or remains unconfirmed."
+
+msgid " está activo; no se observó un fallo, falta la prueba funcional. No hay reparación que autorizar."
+msgstr " is active; no failure was observed, but functional proof is missing. There is no repair to authorize."
+
+msgid "Primero selecciona el dispositivo que quieres usar."
+msgstr "First select the device you want to use."
+
+msgid "No hay un cambio anterior comprobado que se pueda deshacer."
+msgstr "There is no verified previous change to undo."
+
+msgid "Restituir silencio"
+msgstr "Restore mute"
+
+msgid "Activar sonido"
+msgstr "Unmute"
+
+msgid "Solo esta aplicación; no cambia la salida, el volumen ni las demás aplicaciones."
+msgstr "Only this application; output, volume and other applications are unchanged."
+
+msgid "Reproduce sonido en esa aplicación y vuelve a comprobar su salida y volumen."
+msgstr "Play sound in that application and check its output and volume again."
+
+msgid "Aplicación"
+msgstr "Application"
+
+msgid "Cambió el servidor de sonido. Inicia una nueva consulta; no reutilizaré el permiso."
+msgstr "The sound server changed. Start a new check; I will not reuse the permission."
+
+msgid "La aplicación dejó de reproducir o desapareció. Reproduce sonido y vuelve a comprobar."
+msgstr "The application stopped playing or disappeared. Play sound and check again."
+
+msgid "El dispositivo de salida ya no está disponible. Comprueba la conexión o elige otra salida."
+msgstr "The output device is no longer available. Check its connection or choose another output."
+
+msgid "Cambió la salida. Comprueba si ahora quieres escuchar por "
+msgstr "The output changed. Check whether you now want to listen through "
+
+msgid "La salida está silenciada. Abre el control de sonido y revisa su silencio; no he cambiado el volumen global."
+msgstr "The output is muted. Open sound settings and check its mute state; I have not changed global volume."
+
+msgid "La aplicación volvió a estar silenciada. No repetiré la orden anterior; puedes abrir una consulta nueva."
+msgstr "The application is muted again. I will not repeat the previous command; you can start a new check."
+
+msgid "La aplicación ya no está silenciada. Comprueba que "
+msgstr "The application is no longer muted. Check that "
+
+msgid " sea el dispositivo esperado y que su volumen físico esté activo."
+msgstr " is the expected device and its physical volume is on."
+
+msgid "Cancelaste la propuesta. No hice cambios."
+msgstr "You canceled the proposal. I made no changes."
+
+msgid "El objetivo cambió antes de actuar. No hice cambios."
+msgstr "The target changed before acting. I made no changes."
+
+msgid "La propuesta venció. Vuelve a consultar."
+msgstr "The proposal expired. Check again."
+
+msgid "Confirmaste que ya lo escuchas."
+msgstr "You confirmed that you can hear it now."
+
+msgid "Me indicaste que sigues sin escuchar."
+msgstr "You told me you still cannot hear it."
+
+msgid " vuelve a estar silenciada."
+msgstr " is muted again."
+
+msgid "He activado el sonido de "
+msgstr "I unmuted "
+
+msgid "El estado coincide, pero no hay recibo que acredite quién lo cambió. No repetiré la orden."
+msgstr "The state matches, but there is no receipt establishing who changed it. I will not repeat the command."
+
+msgid "El caso conserva su estado; puedes comprobarlo sin repetir la acción."
+msgstr "The case retains its state; you can check it without repeating the action."
+
+msgid "Salida sin nombre"
+msgstr "Unnamed output"
+
+msgid "Aplicación sin nombre"
+msgstr "Unnamed application"
+
+msgid "Salida principal: "
+msgstr "Main output: "
+
+msgid "Aplicaciones con reproducción activa:"
+msgstr "Applications with active playback:"
+
+msgid " flujos"
+msgstr " streams"
+
+msgid " · otra salida"
+msgstr " · other output"
+
+msgid "Hay más rutas activas; la lista está acotada."
+msgstr "There are more active routes; the list is bounded."
+
+msgid "Qué puedes comprobar ahora:"
+msgstr "What you can check now:"
+
+msgid "Hay una ruta silenciada. Abre el control de sonido y comprueba el silencio de esa aplicación o salida."
+msgstr "A route is muted. Open sound settings and check the application's or output's mute state."
+
+msgid "Hay reproducción en una salida distinta de la principal. Comprueba que sea el altavoz o auricular que quieres usar."
+msgstr "Playback is on an output other than the main one. Check that it is the speaker or headphones you want to use."
+
+msgid "La reproducción está dirigida a la salida principal. Comprueba el volumen de la aplicación y que el altavoz o los auriculares estén conectados."
+msgstr "Playback is routed to the main output. Check application volume and that the speaker or headphones are connected."
+
+msgid "Pude identificar las rutas, pero no confirmar que se oigan. No he cambiado nada. La reparación automática de esta sesión aún no está disponible."
+msgstr "I could identify the routes, but not confirm that they are audible. I haven't changed anything. Automatic repair for this session is not yet available."
+
+msgid "No pude comprobar las rutas de sonido de tu sesión. Reproduce un sonido y vuelve a consultar. No hice cambios."
+msgstr "I could not check your session's sound routes. Play a sound and check again. I made no changes."
+
+msgid "La salida predeterminada es "
+msgstr "The default output is "
+
+msgid ". No hay una reproducción activa comprobada. Reproduce un sonido en la aplicación y vuelve a consultar. No hice cambios."
+msgstr ". There is no verified active playback. Play a sound in the application and check again. I made no changes."
+
+msgid "Intervención guardada; efecto pendiente de comprobación."
+msgstr "Intervention saved; effect pending verification."
+
+msgid "Señal medida anteriormente; no es el estado actual."
+msgstr "Signal measured earlier; it is not the current state."
+
+msgid "Cambio rechazado; no ejecutado."
+msgstr "Change rejected; not executed."
+
+msgid "Cambió la situación; no se ejecutó."
+msgstr "The situation changed; it was not executed."
+
+msgid "La persona indicó que sigue sin oír; reparación no confirmada."
+msgstr "The user reported they still cannot hear it; repair unconfirmed."
+
+msgid "Cerrado · resultado sin confirmar"
+msgstr "Closed · result unconfirmed"
+
+msgid "Cerrado · consulta archivada"
+msgstr "Closed · check archived"
+
+msgid "Petición no válida."
+msgstr "Invalid request."
+
+msgid "Identidad no válida."
+msgstr "Invalid identity."
+
+msgid "La intervención de ruta todavía está limitada a salidas virtuales de laboratorio. No hice cambios."
+msgstr "Route intervention is still limited to virtual lab outputs. I made no changes."
+
+msgid "No hay reproducción identificada. Reproduce un sonido en la aplicación y vuelve a comprobar."
+msgstr "No identified playback. Play a sound in the application and check again."
+
+msgid "Encontré las rutas efectivas. Elige la aplicación que no oyes y la salida que quieres usar; la predeterminada no prueba dónde reproduce."
+msgstr "I found the effective routes. Choose the application you cannot hear and the output you want to use; the default does not establish where playback occurs."
+
+msgid "Historial de comprobaciones; no acredita el estado actual."
+msgstr "Check history; it does not establish current status."
+
+msgid "No encontré ese episodio."
+msgstr "I could not find that episode."
+
+msgid "No puedo probar independencia del ejecutor anterior. Puedes seguir consultando."
+msgstr "I cannot prove independence from the previous executor. You can keep checking."
+
+msgid "La aplicación ya reproduce por la salida elegida; no cambiaré nada."
+msgstr "The application already plays through the selected output; I will not change anything."
+
+msgid "Hay una intervención cuyo fin no está acreditado. Puedes seguir consultando; no haré un cambio que pueda interferir."
+msgstr "An intervention's completion is not established. You can keep checking; I will not make a change that might interfere."
+
+msgid "La propuesta anterior ya no coincide."
+msgstr "The previous proposal no longer matches."
+
+msgid "Caso cerrado. Puedes seguir usando el equipo."
+msgstr "Case closed. You can continue using the device."
+
+msgid "Cerrado · resultado sin confirmar. Consulta el historial; no repetiré el intento."
+msgstr "Closed · result unconfirmed. Check history; I will not repeat the attempt."
+
+msgid "Respuesta simulada, solo sugerencia; no autoriza acciones: "
+msgstr "Simulated response, suggestion only; does not authorize actions: "
+
+msgid "No hay respuesta de esa consulta. No se ejecutó nada."
+msgstr "There is no response to that request. Nothing was executed."
+
+msgid "No se envió nada. Puedes seguir en Local."
+msgstr "Nothing was sent. You can stay in Local mode."
+
+msgid "No hay proveedor simulado disponible. No se guardó ningún envío pendiente."
+msgstr "No simulated provider is available. No pending send was saved."
+
+msgid "Consulta recibida en el buzón simulado. Respuesta solo como sugerencia, no autoriza acciones: "
+msgstr "Request received in the simulated inbox. Response is a suggestion only and does not authorize actions: "
+
+msgid "sin respuesta."
+msgstr "no response."
+
+msgid "Cambió la revisión, proveedor o contenido. Revisa una vista nueva; no se envió nada."
+msgstr "The revision, provider or content changed. Review a new preview; nothing was sent."
+
+msgid "Revisa una nueva vista segura. Los hechos no se pueden modificar y la pregunta debe estar depurada."
+msgstr "Review a new safe preview. Facts cannot be modified and the question must be sanitized."
+
+msgid "Vista previa local: no se ha enviado nada."
+msgstr "Local preview: nothing has been sent."
+
+msgid "Plazo de decisión inválido."
+msgstr "Invalid decision deadline."
+
+msgid "Decisión no válida."
+msgstr "Invalid decision."
+
+msgid "Esta intervención ya tiene una decisión guardada. No volveré a ejecutarla; comprueba el estado actual."
+msgstr "This intervention already has a saved decision. I will not execute it again; check current status."
+
+msgid "La propuesta ya no está pendiente. No hice cambios."
+msgstr "The proposal is no longer pending. I made no changes."
+
+msgid "Aún no pude confirmar el resultado. La decisión sigue en comprobación; no se repetirá."
+msgstr "I could not confirm the result yet. The decision is still being checked; it will not be repeated."
+
+msgid "El resultado histórico no acredita el estado actual. No repetiré el cambio."
+msgstr "The historical result does not establish current status. I will not repeat the change."
+
+msgid "No hay una medición vigente para esa respuesta."
+msgstr "There is no current measurement for that response."
+
+msgid "La señal está comprobada en la salida virtual, pero no confirma audición. Si sigues sin oír, el problema queda pendiente. Puedes elegir otra salida sin repetir este intento."
+msgstr "The signal is verified on the virtual output, but this does not confirm audibility. If you still cannot hear it, the issue remains pending. You can choose another output without repeating this attempt."
+
+msgid "La ruta actual no coincide con la última intervención."
+msgstr "The current route does not match the last intervention."
+
+msgid "La situación cambió; no prepararé una restitución."
+msgstr "The situation changed; I will not prepare a restoration."
+
+msgid "No puedo probar independencia del ejecutor anterior."
+msgstr "I cannot prove independence from the previous executor."
+
+msgid "Caso cerrado; respuesta tardía guardada en Actividad."
+msgstr "Case closed; late response saved in Activity."
+
+msgid "¿Mover únicamente la aplicación y salida indicadas? No cambiaré el volumen, el silencio, la predeterminada ni otras aplicaciones."
+msgstr "Move only the specified application and output? I will not change volume, mute, default output or other applications."
+
+msgid "Moví el flujo elegido. Falta comprobar la señal exacta; no repitas el cambio."
+msgstr "I moved the selected stream. The exact signal still needs checking; do not repeat the change."
+
+msgid "Señal verificada en la salida virtual elegida. La audición física no se ha probado."
+msgstr "Signal verified on the selected virtual output. Physical audibility has not been tested."
+
+msgid "No autorizaste el cambio. No hice nada."
+msgstr "You did not authorize the change. I did nothing."
+
+msgid "Cambió la observación o el destino; no se ejecutó el plan."
+msgstr "The observation or destination changed; the plan was not executed."
+
+msgid "No pude confirmar que el sonido se quedara en la salida elegida. Puedes seguir usando el equipo."
+msgstr "I could not confirm sound remained on the selected output. You can keep using the device."
+
+msgid "No se ha acreditado un cambio. Puedes volver a comprobar sin repetir la intervención."
+msgstr "A change has not been established. You can check again without repeating the intervention."
+
+msgid "No hay cambio de ruta que ejecutar."
+msgstr "There is no route change to execute."
+
+msgid "La propuesta venció. Vuelve a comprobar."
+msgstr "The proposal expired. Check again."
+
+msgid "No hay evidencia suficiente para mover el flujo."
+msgstr "There is insufficient evidence to move the stream."
+
+msgid "La operación puede estar en curso. Comprueba sin repetir."
+msgstr "The operation may be in progress. Check without repeating."
+
+msgid "No puedo confirmar la ruta actual. Vuelve a comprobar sin repetir la intervención."
+msgstr "I cannot confirm the current route. Check again without repeating the intervention."
+
+msgid "Petición Actions inválida."
+msgstr "Invalid Actions request."
+
+msgid "Se agotó el plazo de la acción."
+msgstr "The action timed out."
+
+msgid "Acción no disponible."
+msgstr "Action unavailable."
+
+msgid "Parámetros no válidos para esta acción."
+msgstr "Invalid parameters for this action."
+
+msgid "No pude completar la acción local."
+msgstr "I could not complete the local action."
+
+msgid "No pude leer datos válidos de /proc/meminfo. La consulta termina localmente; no se ha enviado al agente."
+msgstr "I could not read valid data from /proc/meminfo. The check ends locally; nothing was sent to the agent."
+
+msgid "sistema de archivos"
+msgstr "filesystem"
+
+msgid "Espacio en disco:\n"
+msgstr "Disk space:\n"
+
+msgid "No pude consultar el disco. La consulta termina localmente."
+msgstr "I could not check the disk. The check ends locally."
+
+msgid "No pude medir los procesos. La consulta termina localmente."
+msgstr "I could not measure the processes. The check ends locally."
+
+msgid "No hay servicios fallidos en los ámbitos consultados: "
+msgstr "There are no failed services in the scopes checked: "
+
+msgid "No pude consultar todos los ámbitos de servicios solicitados. No puedo afirmar que no haya servicios fallidos."
+msgstr "I could not check every requested service scope. I cannot claim that there are no failed services."
+
+msgid "No pude verificar los montajes; no se recorrió el sistema."
+msgstr "I could not verify the mounts; the system was not scanned."
+
+msgid "La ruta indicada no es un punto de montaje actualmente registrado; no se recorrió."
+msgstr "The specified path is not a currently registered mount point; it was not scanned."
+
+msgid "sin directorios legibles"
+msgstr "no readable directories"
+
+msgid ". Las rutas anidadas se solapan y no deben sumarse entre sí. Esto no determina qué es seguro borrar."
+msgstr ". Nested paths overlap and must not be added together. This does not determine what is safe to delete."
+
+msgid "No tengo una ubicación configurada. Configúrala con capsule-router-location <ciudad>. La consulta termina localmente."
+msgstr "I have no configured location. Set it with capsule-router-location <city>. The check ends locally."
+
+msgid "No pude consultar el servicio meteorológico. La consulta termina localmente; no se ha enviado al agente."
+msgstr "I could not contact the weather service. The check ends locally; nothing was sent to the agent."
+
+msgid "El servicio meteorológico devolvió una respuesta que no pude interpretar. La consulta termina localmente."
+msgstr "The weather service returned a response I could not interpret. The check ends locally."
+
+msgid "No encontré sensores de temperatura utilizables en /sys/class/hwmon. La consulta termina localmente; no se ha enviado al agente."
+msgstr "I found no usable temperature sensors in /sys/class/hwmon. The check ends locally; nothing was sent to the agent."
+
+msgid "No pude consultar el estado de red (NetworkManager). La consulta termina localmente."
+msgstr "I could not check network status (NetworkManager). The check ends locally."
+
+msgid "No pude determinar el estado de red. La consulta termina localmente."
+msgstr "I could not determine network status. The check ends locally."
+
+msgid "sin conexión"
+msgstr "disconnected"
+
+msgid "desconectando"
+msgstr "disconnecting"
+
+msgid "conectando"
+msgstr "connecting"
+
+msgid "inactiva"
+msgstr "inactive"
+
+msgid "Conectado: "
+msgstr "Connected: "
+
+msgid "Hay conexión de red activa, pero no identifiqué la interfaz principal."
+msgstr "There is an active network connection, but I did not identify the main interface."
+
+msgid "No pude leer /proc/uptime. La consulta termina localmente; no se ha enviado al agente."
+msgstr "I could not read /proc/uptime. The check ends locally; nothing was sent to the agent."
+
+msgid "El valor de uptime no es válido. La consulta termina localmente."
+msgstr "The uptime value is invalid. The check ends locally."
+
+msgid "El nombre de la aplicación no es válido. La consulta termina localmente."
+msgstr "The application name is invalid. The check ends locally."
+
+msgid "No tengo una ventana reciente de presión de recursos para verificar."
+msgstr "I have no recent resource-pressure window to verify."
+
+msgid "Procesos de tu usuario con E/S contabilizada: "
+msgstr "Your user processes with recorded I/O: "
+
+msgid "Coinciden en el tiempo. No puedo asegurar que cada proceso acceda a ese dispositivo."
+msgstr "They coincide in time. I cannot establish that each process accessed that device."
+
+msgid "Sin un intervalo comparable; no puedo determinar la presión."
+msgstr "Without a comparable interval, I cannot determine pressure."
+
+msgid "Falta una ventana vigente de Senses. La recuperación queda sin comprobar."
+msgstr "A current Senses window is missing. Recovery remains unverified."
+
+msgid "Cambió el arranque o la generación de Senses. Hace falta una referencia nueva."
+msgstr "The boot or Senses generation changed. A new reference is required."
+
+msgid "Aún no hay una ventana posterior sin solapamiento. Puedes volver a comprobar tras el próximo muestreo normal."
+msgstr "There is no later non-overlapping window yet. Check again after the next normal sample."
+
+msgid "La espera de E/S fue baja en una ventana posterior comparable. Esto no certifica que el episodio se haya cerrado."
+msgstr "I/O wait was low in a comparable later window. This does not certify episode closure."
+
+msgid "La espera de E/S sigue alta en una ventana posterior comparable."
+msgstr "I/O wait remains high in a comparable later window."
+
+msgid "La ventana posterior sigue en nivel intermedio. No acredita recuperación."
+msgstr "The later window remains at an intermediate level. This does not establish recovery."
+
+msgid "La ventana posterior no acredita el estado de la espera de E/S."
+msgstr "The later window does not establish I/O wait status."
+
+msgid "Hay presión de memoria sostenida, medida por tiempo de espera."
+msgstr "There is sustained memory pressure, measured by wait time."
+
+msgid "Si la operación sigue avanzando, deja que termine. Al concluir, verifica si bajó la espera; no cierres procesos solo por aparecer en la muestra."
+msgstr "If the operation is still progressing, let it finish. Then check whether the wait decreased; do not close processes merely because they appear in the sample."
+
+msgid "Revisa el espacio de ese volumen y elige qué archivos puedes mover o eliminar; no he borrado nada."
+msgstr "Review the space on that volume and choose which files you can move or delete; I haven't deleted anything."
+
+msgid "Consulta el estado y los registros de las unidades indicadas antes de decidir una reparación; failed no demuestra su causa."
+msgstr "Review the status and logs of the indicated units before deciding on repair; failed does not prove its cause."
+
+msgid "Sin conexión de red activa."
+msgstr "No active network connection."
+
+msgid "Comprueba el enlace de red y su configuración antes de cambiarla."
+msgstr "Check the network link and its configuration before changing it."
+
+msgid "Actualizaciones UNKNOWN: falta una comprobación reciente de Vigía; no puedo afirmar que el sistema esté al día."
+msgstr "Updates UNKNOWN: a recent Vigía check is missing; I cannot claim the system is up to date."
+
+msgid "UNKNOWN — no obtuve información suficiente para evaluar el PC. No he ejecutado reparaciones."
+msgstr "UNKNOWN — I did not obtain enough information to assess the PC. I have not performed repairs."
+
+msgid "disco: "
+msgstr "disk: "
+
+msgid "CPU de procesos de tu usuario (muestra breve; 100 % = un núcleo): "
+msgstr "CPU of your user processes (brief sample; 100% = one core): "
+
+msgid "sin red"
+msgstr "no network"
+
+msgid "sin alertas detectadas en lo comprobado"
+msgstr "no alerts detected in checks performed"
+
+msgid "evaluación incompleta"
+msgstr "incomplete assessment"
+
+msgid "requiere atención"
+msgstr "needs attention"
+
+msgid "problema crítico observado"
+msgstr "critical issue observed"
+
+msgid "Estado observado: "
+msgstr "Observed status: "
+
+msgid "\nAtención: "
+msgstr "\nAttention: "
+
+msgid "\nLímites: una muestra de CPU no prueba presión sostenida ni la causa de lentitud; temperaturas sin límites fiables no acreditan salud térmica."
+msgstr "\nLimitations: a CPU sample does not prove sustained pressure or the cause of slowness; temperatures without reliable limits do not establish thermal health."
+
+msgid "No recomiendo intervenir a partir de estos datos; sin alertas detectadas no significa ausencia de problemas."
+msgstr "I do not recommend intervening based on this data; no detected alerts does not mean no problems exist."
+
+msgid "El sistema lleva encendido {p0}."
+msgstr "The system has been up for {p0}."
+
+msgid "RAM: {p0} GiB en uso de {p1} GiB ({p2} %); disponible {p3} GiB."
+msgstr "RAM: {p0} GiB used of {p1} GiB ({p2}%); {p3} GiB available."
+
+msgid "Procesos de tu usuario por {p0} (muestra {p1:.2f} s; 100 % CPU = un núcleo):\n"
+msgstr "Your user processes by {p0} (sample {p1:.2f} s; 100% CPU = one core):\n"
+
+msgid "Clima en {p0} (próximas {p1} h): ahora {p2}{p3}"
+msgstr "Weather in {p0} (next {p1} h): now {p2}{p3}"
+
+msgid "Clima en {p0} (próximas {p1} h):"
+msgstr "Weather in {p0} (next {p1} h):"
+
+msgid "Red: {p0}. No hay conexión activa."
+msgstr "Network: {p0}. There is no active connection."
+
+msgid " Arrancó el {p0}."
+msgstr " Booted on {p0}."
+
+msgid "No conozco la aplicación «{p0}». No la he abierto. La consulta termina localmente."
+msgstr "I don't know the application “{p0}”. I did not open it. The check ends locally."
+
+msgid "{p0} no está instalado. La consulta termina localmente."
+msgstr "{p0} is not installed. The check ends locally."
+
+msgid "El lanzamiento de {p0} falló; no hay ventana verificada."
+msgstr "Launching {p0} failed; no window was verified."
+
+msgid "Ventana de {p0} activa comprobada por KWin. Puede ser una ventana existente."
+msgstr "An active {p0} window was verified by KWin. It may be an existing window."
+
+msgid "Solicitud de apertura enviada a {p0}. No se pudo verificar una ventana activa."
+msgstr "An open request was sent to {p0}. An active window could not be verified."
+
+msgid "Actualizaciones pendientes según el último informe de Vigía: {p0}."
+msgstr "Pending updates according to the latest Vigía report: {p0}."
+
+msgid "{p0} servicios fallidos en los ámbitos consultados"
+msgstr "{p0} failed services in the scopes checked"
+
+msgid "{p0} actualizaciones pendientes según caché reciente de Vigía"
+msgstr "{p0} pending updates according to recent Vigía cache"
+
+msgid "\nSwap: {p0} GiB en uso de {p1} GiB."
+msgstr "\nSwap: {p0} GiB used of {p1} GiB."
+
+msgid "El montaje {p0} puede acceder a almacenamiento remoto o automontado ({p1}); no se recorrió."
+msgstr "Mount {p0} may access remote or automounted storage ({p1}); it was not scanned."
+
+msgid "Uso por directorio en {p0} (metadatos; bloques asignados): {p1}. Entradas no directorio directamente en el montaje: {p2} bytes en {p3} entradas. Cobertura {p4}"
+msgstr "Usage by directory in {p0} (metadata; allocated blocks): {p1}. Non-directory entries directly in the mount: {p2} bytes across {p3} entries. Coverage {p4}"
+
+msgid "{p0}: {p1:.1f} % de espera medida en el intervalo."
+msgstr "{p0}: {p1:.1f}% wait measured during the interval."
+
+msgid "Planifica revisar las {p0} actualizaciones pendientes. Su cantidad no demuestra una avería ni urgencia de seguridad."
+msgstr "Plan to review the {p0} pending updates. Their number does not prove a fault or a security emergency."
+
+msgid "temperatura máxima leída {p0} °C (sin umbral de diagnóstico)"
+msgstr "maximum temperature read {p0}°C (no diagnostic threshold)"
+
+msgid "• {p0} ({p1}): {p2} disponibles de {p3} ({p4} % usado)."
+msgstr "• {p0} ({p1}): {p2} available of {p3} ({p4}% used)."
+
+msgid "Recorrido interrumpido en {p0}; cobertura parcial, no se determina qué es seguro borrar."
+msgstr "Scan interrupted in {p0}; partial coverage, what is safe to delete is not determined."
+
+msgid "No pude abrir el punto de montaje {p0} de forma segura ({p1}); no se recorrió."
+msgstr "I could not safely open mount point {p0} ({p1}); it was not scanned."
+
+msgid "Poca RAM disponible ({p0} % en uso); ocupación por sí sola no demuestra presión."
+msgstr "Low available RAM ({p0}% used); usage alone does not show pressure."
+
+msgid "disco {p0}%"
+msgstr "disk {p0}%"
+
+msgid "Disco {p0} al {p1} % (crítico)."
+msgstr "Disk {p0} at {p1}% (critical)."
+
+msgid "Disco {p0} al {p1} %."
+msgstr "Disk {p0} at {p1}%."
+
+msgid "{days} día"
+msgstr "{days} day"
+
+msgid "{days} días"
+msgstr "{days} days"
+
+msgid "Solicitud no válida."
+msgstr "Invalid request."
+
+msgid "Pacman está ocupado. No se consultaron los repositorios."
+msgstr "Pacman is busy. Repositories were not checked."
+
+msgid "acceso denegado (HTTP 403)"
+msgstr "access denied (HTTP 403)"
+
+msgid "no se pudo validar la firma"
+msgstr "the signature could not be validated"
+
+msgid "no se pudo obtener el índice"
+msgstr "the index could not be retrieved"
+
+msgid "se agotó el tiempo de espera"
+msgstr "the request timed out"
+
+msgid "no se pudo cotejar el índice"
+msgstr "the index could not be checked"
+
+msgid "La copia del inventario no coincidió."
+msgstr "The inventory copy did not match."
+
+msgid "El inventario cambió durante la consulta. Vuelve a comprobar."
+msgstr "The inventory changed during the check. Check again."
+
+msgid "{p0}: {p1} versiones nuevas"
+msgstr "{p0}: {p1} new versions"
+
+msgid ". No se pudo comprobar la actualización integral."
+msgstr ". The full update could not be verified."
+
+msgid "Pacman no pudo resolver un lote integral."
+msgstr "Pacman could not resolve a complete update batch."
+
+msgid "Pacman resolvió {p0} paquetes desde las fuentes configuradas. La consulta no autoriza su ejecución."
+msgstr "Pacman resolved {p0} packages from the configured sources. This check does not authorize installation."
+
+msgid "Se comprobaron las fuentes configuradas y no ofrecen un lote nuevo."
+msgstr "The configured sources were checked and offer no new update batch."
+
+msgid " y {p0} más"
+msgstr " and {p0} more"
+
+msgid "El lote incluye componentes protegidos ({p0}). Aurvi Mind no va a instalar solo una parte. No se instaló nada."
+msgstr "The batch includes protected components ({p0}). Aurvi Mind will not install only part of it. Nothing was installed."
+
+msgid "Componentes protegidos: {p0}"
+msgstr "Protected components: {p0}"
+
+msgid "No pude comprobar los repositorios oficiales. No se ha instalado nada."
+msgstr "I could not check the official repositories. Nothing has been installed."
+
+msgid "Parámetros de inspección inválidos."
+msgstr "Invalid inspection parameters."
+
+msgid "UNKNOWN — la inspección no pudo completarse."
+msgstr "UNKNOWN — the inspection could not be completed."
+
+msgid "No pude iniciar {p0}."
+msgstr "I could not start {p0}."
+
+msgid "Recuperado: "
+msgstr "Recovered: "
+
+msgid "Abrir o guardar archivos compartidos desde aplicaciones aisladas"
+msgstr "Open or save shared files from isolated applications"
+
+msgid "Función del servicio "
+msgstr "Service function "
+
+msgid "No disponible de forma persistente: "
+msgstr "Persistently unavailable: "
+
+msgid "Revisa primero las unidades cuyo fallo se comprobó. No reinicies ni des por afectadas las unidades por un vínculo declarado."
+msgstr "First review the units whose failures were confirmed. Do not restart or assume units are affected merely because a dependency is declared."
+
+msgid "En las últimas tres muestras comparables, las tareas esperaron cada vez más por memoria y quedó menos RAM disponible. Vigía seguirá observando; no hace falta cerrar nada."
+msgstr "Across the last three comparable samples, tasks waited increasingly for memory and less RAM remained available. Vigía will keep monitoring; there is no need to close anything."
+
+msgid "Investiga {id} antes de modificar el sistema: {message}"
+msgstr "Investigate {id} before modifying the system: {message}"
+
+msgid "Consulta las actualizaciones y avisos oficiales antes de actualizar; hay %d paquetes pendientes."
+msgstr "Review updates and official notices before updating; %d packages are pending."
+
+msgid "Presión de {p0} {p1} en Senses: {p2:.1f} % de espera en {p3:.0f} s."
+msgstr "{p1} {p0} pressure in Senses: {p2:.1f}% wait over {p3:.0f} s."
+
+msgid "No hay actualizaciones pendientes."
+msgstr "No updates pending."
+
+msgid "Comprobación guardada de Vigía ({p0}).\n{p1}"
+msgstr "Saved Vigía check ({p0}).\n{p1}"
+
+msgid "Aumentos coincidentes de memoria"
+msgstr "Coincident memory increases"
+
+msgid "Crecimiento en varios procesos muestreados"
+msgstr "Growth in multiple sampled processes"
+
+msgid "Ocupación elevada o ascendente de RAM"
+msgstr "High or increasing RAM usage"
+
+msgid "Crecimiento sin aumento de RAM coincidente en la muestra"
+msgstr "Growth without a matching RAM increase in the sample"
+
+msgid "Sin crecimiento sostenido ni señal de ocupación en las ventanas calificadas"
+msgstr "No sustained growth or usage signal in qualified windows"
+
+msgid "Evidencia insuficiente para correlacionar"
+msgstr "Insufficient evidence for correlation"
+
+msgid "Evidencias relacionadas"
+msgstr "Related evidence"
+
+msgid "Alcance: procesos muestreados. La ocupación y la coincidencia temporal dejan sin determinar la causa, la existencia de una fuga, la presión efectiva y el impacto sobre el rendimiento."
+msgstr "Scope: sampled processes. Usage and timing overlap do not determine the cause, whether there is a leak, actual pressure, or performance impact."
+
+msgid "Presión de {p0}: no hay una ventana vigente y comparable."
+msgstr "{p0} pressure: no current comparable window is available."
+
+msgid "Senses no tiene una lectura vigente de alimentación."
+msgstr "Senses has no current power reading."
+
+msgid "La observación local no está disponible."
+msgstr "The local observation is unavailable."
+
+msgid "Carga media a 1, 5 y 15 min: {p0:.2f} / {p1:.2f} / {p2:.2f}."
+msgstr "Average load at 1, 5 and 15 min: {p0:.2f} / {p1:.2f} / {p2:.2f}."
+
+msgid "\nCPU lógicas visibles: {p0}. La carga no equivale al porcentaje de CPU."
+msgstr "\nVisible logical CPUs: {p0}. Load is not equivalent to CPU percentage."
+
+msgid "\nDispositivos gráficos visibles: {p0}. El dato no certifica aceleración ni fluidez."
+msgstr "\nVisible graphics devices: {p0}. This does not establish acceleration or smoothness."
+
+msgid "La ventana acredita espera de E/S. No mide el efecto en una aplicación concreta."
+msgstr "The window establishes I/O wait. It does not measure the effect on a specific application."
+
+msgid "Si reconoces una operación en curso y está avanzando, déjala terminar. Consulta otra ventana después para comprobar si baja la espera."
+msgstr "If you recognize an operation that is still progressing, let it finish. Check another window afterward to see whether wait decreases."
+
+msgid "La revisión del diagnóstico ya no está disponible."
+msgstr "The diagnostic review is no longer available."
+
+msgid "Vigía observó crecimiento sostenido de memoria en {p0} ejecuciones de esta sesión."
+msgstr "Vigía observed sustained memory growth in {p0} executions during this session."
+
+msgid "Crecimiento de memoria en procesos"
+msgstr "Memory growth in processes"
+
+msgid "La presión de memoria está acreditada. Si una operación que reconoces sigue avanzando, deja que termine y revisa el próximo informe de Vigía."
+msgstr "Memory pressure is established. If an operation you recognize is still progressing, let it finish and review the next Vigía report."
+
+msgid "El margen disponible bajó en ventanas comparables. Vigía seguirá observando la tendencia."
+msgstr "The available margin declined in comparable windows. Vigía will keep observing the trend."
+
+msgid "La cobertura reciente es incompleta. Consulta la siguiente ventana antes de intervenir."
+msgstr "Recent coverage is incomplete. Check the next window before intervening."
+
+msgid "Si el trabajo que reconoces sigue avanzando, deja que termine. El crecimiento por sí solo no justifica cerrar una aplicación."
+msgstr "If work you recognize is still progressing, let it finish. Growth alone does not justify closing an application."
+
+msgid "Interrupción del pulso"
+msgstr "Pulse interruption"
+
+msgid "Recuperación del mismo productor"
+msgstr "Recovery of the same producer"
+
+msgid "Continuidad de sesión desconocida"
+msgstr "Session continuity unknown"
+
+msgid "Supervisión sin cobertura"
+msgstr "Monitoring without coverage"
+
+msgid "Suspensión observada"
+msgstr "Suspend observed"
+
+msgid "Cobertura incompleta por pérdida de secuencia o cambio de observador."
+msgstr "Incomplete coverage due to sequence loss or observer change."
+
+msgid "No pude preparar el procedimiento local."
+msgstr "I could not prepare the local procedure."
+
+msgid "No pude completar la consulta local."
+msgstr "I could not complete the local check."
+
+msgid "El procedimiento local no está disponible."
+msgstr "The local procedure is unavailable."
+
+msgid "No se pudo completar el diagnóstico local."
+msgstr "The local diagnosis could not be completed."
+
+msgid "Cobertura actual: "
+msgstr "Current coverage: "
+
+msgid "Anclas: {p0}; ventanas candidatas: {p1}; omitidas por reloj: {p2}; por identidad: {p3}; inventario no disponible: {p4}; inventario truncado: {p5}; presupuesto agotado: {p6}."
+msgstr "Anchors: {p0}; candidate windows: {p1}; skipped by clock: {p2}; by identity: {p3}; inventory unavailable: {p4}; inventory truncated: {p5}; budget exhausted: {p6}."
+
+msgid "El equipo se alimenta de la batería."
+msgstr "The device is running on battery power."
+
+msgid "UPower indica que el equipo no se alimenta de la batería."
+msgstr "UPower reports that the device is not running on battery power."
+
+msgid "\nCarga informada de la batería principal: {p0:.0f} %. No estima autonomía restante."
+msgstr "\nReported main battery charge: {p0:.0f}%. This is not a remaining runtime estimate."
+
+msgid "KWin no aportó un renderizador verificable en esta consulta."
+msgstr "KWin did not report a verifiable renderer in this check."
+
+msgid "\nFalta una ventana comparable de E/S. No se comprobó recuperación."
+msgstr "\nA comparable I/O window is missing. Recovery was not verified."
+
+msgid "La espera de E/S fue baja en esta ventana. Una lectura aislada no confirma recuperación."
+msgstr "I/O wait was low in this window. An isolated reading does not confirm recovery."
+
+msgid "La ventana de E/S es inconclusa. Comprueba otra medición si el síntoma persiste."
+msgstr "The I/O window is inconclusive. Check another measurement if the symptom persists."
+
+msgid "La medición no indica qué causó la espera ni si se ralentizó una aplicación concreta. No demuestra una avería."
+msgstr "The measurement does not establish what caused the wait or whether a specific application slowed down. It does not demonstrate a fault."
+
+msgid "Ocupación de memoria del sistema"
+msgstr "System memory usage"
+
+msgid "No se solicitó la apertura. Vuelve a consultar el diagnóstico para comprobar su vigencia."
+msgstr "Opening was not requested. Check the diagnosis again to verify that it is current."
+
+msgid "No se pudo comprobar una ventana activa para esta solicitud."
+msgstr "An active window could not be verified for this request."
+
+msgid "Última transición: {p0} · {p1}"
+msgstr "Last transition: {p0} · {p1}"
+
+msgid "Última recuperación comprobada: {p0}; interrupción observada durante {p1:.1f} s."
+msgstr "Last verified recovery: {p0}; observed interruption for {p1:.1f} s."
+
+msgid "Contadores por intervalo (≤2,25 s, ≤4 s, ≤8 s, >8 s): {p0}; máximo {p1} ms."
+msgstr "Interval counters (≤2.25 s, ≤4 s, ≤8 s, >8 s): {p0}; maximum {p1} ms."
+
+msgid "El pulso por sí solo deja sin determinar el estado gráfico y la causa."
+msgstr "The pulse alone does not determine the graphics state or the cause."
+
+msgid "El lote cambió o caducó. Abre la consulta local de nuevo."
+msgstr "The batch changed or expired. Open the local check again."
+
+msgid "La consulta local solo admite la partición /"
+msgstr "The local check only supports the / partition."
+
+msgid "Espacio disponible inválido"
+msgstr "Invalid available space."
+
+msgid "Medición local · sin Codex\n%s (/): %.1f GiB disponibles (%d bytes).\nMedido: %s. No se modificaron archivos."
+msgstr "Local measurement · without Codex\n%s (/): %.1f GiB available (%d bytes).\nMeasured: %s. No files were changed."
+
+msgid "Consulta local no válida."
+msgstr "Invalid local check."
+
+msgid "Consulta local no disponible."
+msgstr "Local check unavailable."
+
+msgid "Banco local no disponible."
+msgstr "Local actions unavailable."
+
+msgid "\nEsta comprobación no mide acceso a Internet ni calidad del enlace."
+msgstr "\nThis check does not measure Internet access or link quality."
+
+msgid "\nRSS incluye memoria compartida; no sumes estas cifras como memoria exclusiva de aplicaciones. Una lista de consumo no demuestra presión ni un fallo."
+msgstr "\nRSS includes shared memory; do not add these figures as exclusive application memory. A usage list does not establish pressure or a failure."
+
+msgid "RAM del sistema, {p0} a {p1}: {p2:.1f} % de ocupación; {p3:+.2f} puntos porcentuales."
+msgstr "System RAM, {p0} to {p1}: {p2:.1f}% used; {p3:+.2f} percentage points."
+
+msgid "PID {p0}, {p1} a {p2} ({p3} muestras): PSS {p4:+.2f} MiB, memoria privada {p5:+.2f} MiB; RAM del sistema {p6:+.2f} puntos porcentuales en la ventana común."
+msgstr "PID {p0}, {p1} to {p2} ({p3} samples): PSS {p4:+.2f} MiB, private memory {p5:+.2f} MiB; system RAM {p6:+.2f} percentage points in the common window."
+
+msgid "alta"
+msgstr "high"
+
+msgid "baja"
+msgstr "low"
+
+msgid "intermedia"
+msgstr "intermediate"
+
+msgid "\nNo se detectó batería principal. No se incluyen periféricos."
+msgstr "\nNo main battery was detected. Peripherals are not included."
+
+msgid "\nFalta una lectura única y verificable de la carga principal."
+msgstr "\nA unique, verifiable main battery reading is missing."
+
+msgid "Última ventana de Senses: {p0:.1f} s."
+msgstr "Last Senses window: {p0:.1f} s."
+
+msgid "\nSin lista comparable de dispositivos y procesos en esa ventana."
+msgstr "\nNo comparable device or process list in that window."
+
+msgid "Si reconoces una operación que sigue avanzando, déjala terminar."
+msgstr "If you recognize an operation that is still progressing, let it finish."
+
+msgid "Consulta una ventana posterior y comprueba su cobertura. Si aparece actividad por dispositivo, describe esa ventana y no identifica la causa del aviso inicial."
+msgstr "Check a later window and its coverage. Per-device activity describes that window and does not identify the cause of the initial notice."
+
+msgid "Vigía registró otra ventana alta después de una baja comparable. Contrasta las ventanas guardadas y revisa si la tarea afectada sigue avanzando. Las mediciones no identifican una causa común."
+msgstr "Vigía recorded another high window after a comparable low one. Compare the saved windows and check whether the affected task is still progressing. The measurements do not establish a common cause."
+
+msgid " Después, pulsa «Comprobar recuperación» para ver si bajó la espera."
+msgstr " Then select “Check recovery” to see whether waiting has decreased."
+
+msgid " Vigía seguirá comprobándolo."
+msgstr " Vigía will keep checking."
+
+msgid "{p0}\n{p1} a {p2} · {p3} muestras\n{p4}\nÚltima lectura guardada: {p5}"
+msgstr "{p0}\n{p1} to {p2} · {p3} samples\n{p4}\nLatest saved reading: {p5}"
+
+msgid "Impacto operativo sin comprobar."
+msgstr "Operational impact unverified."
+
+msgid "No se confirmó el resultado de la apertura. Puedes comprobar la ventana."
+msgstr "The opening result was not confirmed. You can check the window."
+
+msgid "Inicio de la interrupción observada: "
+msgstr "Start of observed interruption: "
+
+msgid "Consulta el próximo informe para verificar si volvió el pulso del mismo productor."
+msgstr "Check the next report to verify whether the same producer's pulse returned."
+
+msgid "La incidencia cambió o Aurvi Mind en Island no está disponible."
+msgstr "The incident changed or Aurvi Mind in Island is unavailable."
+
+msgid "No se pudo verificar la recuperación localmente."
+msgstr "Recovery could not be verified locally."
+
+msgid "Estado del sistema"
+msgstr "System status"
+
+msgid "NetworkManager indica conexión local activa."
+msgstr "NetworkManager reports an active local connection."
+
+msgid "NetworkManager no indica conexión local activa."
+msgstr "NetworkManager does not report an active local connection."
+
+msgid "parcial"
+msgstr "partial"
+
+msgid "completa para el recorrido permitido"
+msgstr "complete for the permitted scan"
+
+msgid "Revisión de espacio en /: cobertura {p0}.\n"
+msgstr "Space review for /: {p0} coverage.\n"
+
+msgid "Consulta local no disponible. No se contactó Codex."
+msgstr "Local check unavailable. Codex was not contacted."
+
+msgid "Última correlación válida ({p0}): "
+msgstr "Last valid correlation ({p0}): "
+
+msgid "KWin informó un renderizador por software."
+msgstr "KWin reported a software renderer."
+
+msgid "KWin informó un renderizador OpenGL."
+msgstr "KWin reported an OpenGL renderer."
+
+msgid "{p0}: {p1:.1f} % en la ventana de un minuto."
+msgstr "{p0}: {p1:.1f}% in the one-minute window."
+
+msgid "limitada al UID de la sesión"
+msgstr "limited to the session UID"
+
+msgid "{p0}: cola media {p1:.2f}, {p2:.1f} MiB leídos y {p3:.1f} MiB escritos"
+msgstr "{p0}: mean queue {p1:.2f}, {p2:.1f} MiB read and {p3:.1f} MiB written"
+
+msgid "{p0} (PID {p1}): {p2:.1f} MiB leídos y {p3:.1f} MiB de escritura contabilizada"
+msgstr "{p0} (PID {p1}): {p2:.1f} MiB read and {p3:.1f} MiB of accounted writes"
+
+msgid "El equipo tuvo que esperar al leer o guardar datos"
+msgstr "The device had to wait while reading or saving data."
+
+msgid "Durante parte de la medición hubo tareas detenidas mientras esperaban datos."
+msgstr "Some tasks were stalled while waiting for data during part of the measurement."
+
+msgid "Capsule comprobó la espera localmente. Esta ficha describe el momento del aviso; aún no confirma que haya pasado."
+msgstr "Aurvi Mind checked the wait locally. This card describes the time of the notice; it does not yet confirm that it has passed."
+
+msgid "sigue disponible"
+msgstr "still available"
+
+msgid "la ejecución terminó"
+msgstr "the execution ended"
+
+msgid "disponibilidad desconocida"
+msgstr "availability unknown"
+
+msgid "crecimiento observado en el último ciclo"
+msgstr "growth observed in the latest cycle"
+
+msgid "última ventana sin crecimiento sostenido"
+msgstr "latest window without sustained growth"
+
+msgid "cobertura reciente desconocida"
+msgstr "recent coverage unknown"
+
+msgid "Swap de la ejecución sin cobertura"
+msgstr "Execution swap not covered"
+
+msgid " · Ámbito de escritorio: "
+msgstr " · Desktop scope: "
+
+msgid "Última comprobación de Vigía: "
+msgstr "Last Vigía check: "
+
+msgid "Margen disponible en tres ciclos comparables: {p0:.1f} % → {p1:.1f} %."
+msgstr "Available margin over three comparable cycles: {p0:.1f}% → {p1:.1f}%."
+
+msgid ". La coincidencia deja la causa sin determinar."
+msgstr ". The overlap does not establish the cause."
+
+msgid "Vigía tiene una ventana activa. La vista exacta no se ha comprobado."
+msgstr "Vigía has an active window. The exact view has not been verified."
+
+msgid "No se comprobó una ventana activa de Vigía. No se solicitó otra apertura."
+msgstr "An active Vigía window was not verified. No additional opening was requested."
+
+msgid "Ya hay una solicitud para esta revisión. Puedes comprobar la ventana sin volver a abrirla."
+msgstr "There is already a request for this review. You can check the window without reopening it."
+
+msgid "No se pudo medir el espacio libre local"
+msgstr "Local free space could not be measured."
+
+msgid "No se pudo completar la operación de Aurvi Mind. Consulta los detalles técnicos."
+msgstr "The Aurvi Mind operation could not be completed. See the technical details."
+
+msgid "No se pudo completar la petición nativa: "
+msgstr "The native request could not be completed: "
+
+msgid "Sistema Live"
+msgstr "Live system"
+
+msgid "Sistema instalado"
+msgstr "Installed system"
+
+msgid "memoria"
+msgstr "memory"
+
+msgid "\nProcesos visibles de tu usuario: "
+msgstr "\nVisible processes for your user: "
+
+msgid "No se pudo enviar la petición nativa: "
+msgstr "The native request could not be sent: "
+
+msgid "Servicios fallidos: no se pudieron comprobar ambos ámbitos."
+msgstr "Failed services: both scopes could not be checked."
+
+msgid "Sistema"
+msgstr "System"
+
+msgid "Usuario"
+msgstr "User"
+
+msgid "Servicios fallidos · {p0}: "
+msgstr "Failed services · {p0}: "
+
+msgid "PSI E/S full"
+msgstr "PSI I/O full"
+
+msgid "PSI memoria some"
+msgstr "PSI memory some"
+
+msgid "Memoria privada"
+msgstr "Private memory"
+
+msgid "Privada residente"
+msgstr "Private resident"
+
+msgid "Compartida proporcional"
+msgstr "Proportional shared"
+
+msgid "Swap proporcional"
+msgstr "Proportional swap"
+
+msgid "Coincidencia temporal con una interrupción del pulso de Plasma: "
+msgstr "Timing overlap with an interruption of the Plasma pulse: "
+
+msgid "ninguno"
+msgstr "none"
+
+msgid "sistema Live"
+msgstr "Live system"
+
+msgid "almacenamiento temporal Live"
+msgstr "Temporary live storage"
+
+msgid "medio Live"
+msgstr "Live medium"
+
+msgid "sistema instalado"
+msgstr "Installed system"
+
+msgid "dispositivo montado"
+msgstr "Mounted device"
+
+msgid "E/S"
+msgstr "I/O"
+
+msgid "Dispositivos activos: "
+msgstr "Active devices: "
+
+msgid "{device} (cola media {queue:.2f})"
+msgstr "{device} (mean queue {queue:.2f})"
+
+msgid "Servicios fallidos: "
+msgstr "Failed services: "
+
+msgid "El lote incluye componentes importantes ({p0}). Guarda tu trabajo; puede ser necesario reiniciar al terminar. Pacman comprobará el lote integral."
+msgstr "The batch includes important components ({p0}). Save your work; a restart may be needed when it finishes. Pacman will check the full update."

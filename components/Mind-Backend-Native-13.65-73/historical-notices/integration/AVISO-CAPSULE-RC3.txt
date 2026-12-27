@@ -1,0 +1,5 @@
+Capsule OS RC3 — Integración y Welcome
+Este reempaque conserva los archivos operativos de 0.1.0-13.27 de QA.
+Los aportes de Capsule, atribuidos por archivo en el expediente de procedencia del proyecto, se distinguen de los proyectos y componentes de terceros.
+Este aviso no extiende una licencia propia a Qt, Plasma, interfaces, dependencias de terceros ni a las herramientas invocadas.
+Conserve los avisos y las licencias de cada componente. El material de procedencia y las fuentes correspondientes se entregan por separado.

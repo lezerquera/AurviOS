@@ -1,0 +1,38 @@
+#!/usr/bin/python -I
+"""Dedicated Polkit entry point: one closed Local recovery plan on stdin."""
+import json,os,re,select,sys,time
+sys.path.insert(0,'/usr/lib/capsule/update')
+from service_procedure import Store,commit,context,locked
+
+def read_plan():
+    fd=sys.stdin.fileno();os.set_blocking(fd,False)
+    deadline=time.monotonic()+3
+    data=b''
+    while len(data)<=8192:
+        left=deadline-time.monotonic()
+        if left<=0 or not select.select([fd],[],[],left)[0]:raise ValueError('plan timeout')
+        chunk=os.read(fd,8193-len(data))
+        if not chunk:break
+        data+=chunk
+    if not data or len(data)>8192:raise ValueError('invalid plan')
+    return json.loads(data)
+
+def main():
+    if os.geteuid()!=0 or len(sys.argv)!=2 or sys.argv[1] not in ('userdb','nsresource'):return 64
+    supplied=os.environ.get('PKEXEC_UID','')
+    if not re.fullmatch(r'[1-9][0-9]{0,9}',supplied):return 64
+    try:
+        ctx=context()
+        if ctx['uid']!=int(supplied):return 64
+        plan=read_plan()
+        if type(plan) is not dict or plan.get('target')!=sys.argv[1]:return 64
+        fd=locked()
+        try:status=commit(plan,Store(),ctx)
+        finally:os.close(fd)
+    except BlockingIOError:status='unavailable'
+    except (OSError,ValueError,TypeError,KeyError,RuntimeError):status='uncertain'
+    try:print(json.dumps({'status':status}),flush=True)
+    except BrokenPipeError:pass
+    return 0
+
+if __name__=='__main__':sys.exit(main())

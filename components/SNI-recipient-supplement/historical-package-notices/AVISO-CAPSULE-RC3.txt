@@ -1,0 +1,4 @@
+Capsule OS RC3 — Plasmoides
+Este reempaque conserva los archivos operativos de 0.1.0-11.33 de QA.
+Island/SNI mantiene el aviso y la licencia LGPL del código vendorizado y los créditos de sus titulares. El archivo fuente correspondiente y los materiales necesarios para volver a enlazar se entregan por separado.
+El fork WindowTitle conserva la licencia incluida en su directorio. Este aviso no extiende la licencia de un componente concreto a todo el paquete ni modifica derechos sobre otras dependencias.

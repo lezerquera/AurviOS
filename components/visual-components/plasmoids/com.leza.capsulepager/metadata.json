@@ -1,0 +1,21 @@
+{
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Leza"
+      }
+    ],
+    "Category": "Windows and Tasks",
+    "Description": "White capsule pager with animated pills; click or scroll to switch desktops.",
+    "EnabledByDefault": true,
+    "Icon": "preferences-desktop-virtual",
+    "Id": "com.leza.capsulepager",
+    "License": "GPL-3.0+",
+    "Name": "Pager",
+    "Version": "1.0.0",
+    "Website": "",
+    "Description[es]": "Paginador en cápsula blanca: píldoras animadas, clic y rueda para cambiar."
+  },
+  "X-Plasma-API-Minimum-Version": "6.0",
+  "KPackageStructure": "Plasma/Applet"
+}

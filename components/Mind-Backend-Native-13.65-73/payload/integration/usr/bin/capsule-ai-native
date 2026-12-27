@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+umask 077
+mkdir -p "$HOME/.local/state/capsule-agent" "$HOME/.local/share/capsule-agent/workspace" "$HOME/.local/share/capsule-agent/memory"
+exec /usr/bin/python3 -B /usr/lib/capsule/ai/codex-client.py "$@"

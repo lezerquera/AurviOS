@@ -1,0 +1,11 @@
+Alcance de este aviso: aportes propios acreditados de Luis Ernesto Zerquera
+Arcis (Capsule OS), en la medida en que controla los derechos, en C++,
+cabeceras, QML, glifos funcionales, shaders y scripts y pruebas. No se
+extiende a aportes ajenos ni a recursos cuya autoría no esté acreditada.
+Se conservan los avisos ajenos y los términos que les correspondan.
+
+Para los aportes cubiertos se aplica el aviso del Exhibit A:
+
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.

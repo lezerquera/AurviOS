@@ -1,0 +1,56 @@
+{
+  "capsule-installer": {
+    "version": "0.1.0-13",
+    "archive": "capsule-installer-0.1.0-13-any.pkg.tar.zst",
+    "package_sha256": "734b3d0d94b8ef63da780f824d2e9db79bc55bf934c98f3153429dd82a395cbc",
+    "historical_pkgbuild_sha256": "efc57a3066533170232510973d23b0b83e2fa1c5605897e9ac407598ea3fbad0",
+    "metadata_license": [
+      "custom"
+    ]
+  },
+  "capsule-recovery": {
+    "version": "0.1.0-2",
+    "archive": "capsule-recovery-0.1.0-2-any.pkg.tar.zst",
+    "package_sha256": "03719d44c0fbea143a4fb3a4ffb7c473a17707b7cefb1ede7ccd6a1addb4f9d1",
+    "historical_pkgbuild_sha256": "8d99c32c04775e0bcc8e085befc7c2eb966ee476de9c05f1f21eb722d438c2b0",
+    "metadata_license": [
+      "custom"
+    ]
+  },
+  "capsule-repository-config": {
+    "version": "0.1.0-5",
+    "archive": "capsule-repository-config-0.1.0-5-any.pkg.tar.zst",
+    "package_sha256": "52b031cddab2ea7a9f4617ce2a593aed44f9c7f0887101267decd949c15c9b9b",
+    "historical_pkgbuild_sha256": "b95111907969f15b6ab4208800f3324b9fd7ce34cad48488e11958a15150b5d5",
+    "metadata_license": [
+      "custom"
+    ]
+  },
+  "capsule-release": {
+    "version": "1.0.beta1-1",
+    "archive": "capsule-release-1.0.beta1-1-any.pkg.tar.zst",
+    "package_sha256": "38e4aa30eae9a4cec033e433b1166798b207b2908eedb07437ba9bff9b7b057f",
+    "historical_pkgbuild_sha256": "8d99c32c04775e0bcc8e085befc7c2eb966ee476de9c05f1f21eb722d438c2b0",
+    "metadata_license": [
+      "custom"
+    ]
+  },
+  "capsule-keyring": {
+    "version": "0.1.0-2",
+    "archive": "capsule-keyring-0.1.0-2-any.pkg.tar.zst",
+    "package_sha256": "2aceac4542fbe9cea302559e48bbd441eb1c5282358b17fd0116d970547c2282",
+    "historical_pkgbuild_sha256": "d782268d0fa3d7db666f2cf23c70f588c3ac84896c4eab4edd0ca3f52f91a2cc",
+    "metadata_license": [
+      "custom"
+    ]
+  },
+  "calamares": {
+    "version": "3.4.3-1.2",
+    "archive": "calamares-3.4.3-1.2-x86_64.pkg.tar.zst",
+    "package_sha256": "4af718a09ae676dc661fd4bfa9dd83c7426828cc36b5bb54a10900efff225013",
+    "historical_pkgbuild_sha256": "8d99c32c04775e0bcc8e085befc7c2eb966ee476de9c05f1f21eb722d438c2b0",
+    "metadata_license": [
+      "GPL-3.0-or-later"
+    ]
+  }
+}

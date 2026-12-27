@@ -1,0 +1,15 @@
+[Unit]
+Description=Capsule Core
+PartOf=graphical-session.target
+ConditionUser=!@system
+
+[Service]
+Type=simple
+Environment=CAPSULE_ACTIVITY_TRANSPORT=1
+Environment=CAPSULE_CONNECTIVITY_SHADOW=0
+ExecStart=/usr/bin/capsule-core --daemon
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=graphical-session.target

@@ -1,0 +1,6 @@
+Source publication derived from the Capsule OS Alpha 02 package/source snapshot.
+Original author and license notices are preserved in metadata and source headers.
+License scope: GPL-2.0-or-later. Per-file SPDX notices take precedence where present.
+Arch-target documentation/comment-only adaptations were prepared on 2026-11-24/25; see manifests/source-provenance.json.
+No native binaries, private runtime state or new redistribution license are supplied by this notice.
+Canonical license texts are in the repository LICENSES/ directory.

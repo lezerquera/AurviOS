@@ -1,0 +1,12 @@
+[Unit]
+Description=Capsule Vigía — cada 5 minutos
+PartOf=graphical-session.target
+ConditionUser=!@system
+
+[Timer]
+OnBootSec=45s
+OnUnitActiveSec=5min
+Persistent=true
+
+[Install]
+WantedBy=graphical-session.target

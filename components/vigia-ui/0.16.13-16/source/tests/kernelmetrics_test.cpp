@@ -1,0 +1,7 @@
+#include "../kernelmetrics.h"
+#include <cassert>
+#include <cmath>
+#include <iostream>
+#include <thread>
+using capsule::KernelMetrics;
+int main(){auto m=KernelMetrics::memory("MemTotal: 32742844 kB\nMemAvailable: 16940856 kB\nMemFree: 3400788 kB\nSwapTotal: 9227468 kB\nSwapFree: 8272828 kB\n");assert(m.at("memory/physical/used")==double(32742844-16940856)*1024);assert(std::abs(m.at("memory/physical/usedPercent")-48.26)<.02);assert(m.at("memory/swap/used")==954640.0*1024);assert(KernelMetrics::memory("MemTotal: 100 kB\n").empty());assert(KernelMetrics::memory("MemTotal: 100 kB\nMemAvailable: 101 kB\n").empty());auto r=KernelMetrics::root(100,80,75,4096);assert(r.at("disk/root/used")==81920);assert(std::abs(r.at("disk/root/usedPercent")-100.0*20/95)<.001);assert(KernelMetrics::root(100,101,80,4096).empty());double a,b;assert(!KernelMetrics::delta({10,20},{9,21},a,b));assert(KernelMetrics::delta({10,20},{12,25},a,b)&&a==2&&b==5);assert(KernelMetrics::owns("cpu/cpu11/usage"));assert(!KernelMetrics::owns("cpu/cpu11/frequency"));KernelMetrics k;auto first=k.sample();assert(!first.count("cpu/all/usage"));std::this_thread::sleep_for(std::chrono::milliseconds(250));auto second=k.sample();assert(second.count("cpu/all/usage"));for(auto& e:second){assert(std::isfinite(e.second)&&e.second>=0);std::cout<<e.first<<" "<<e.second<<"\n";}k.reset();assert(!k.sample().count("cpu/all/usage"));std::cout<<"PASS\n";}

@@ -1,0 +1,13 @@
+[Unit]
+Description=Capsule Local · lectura de planes y comprobantes
+PartOf=graphical-session.target
+ConditionPathIsDirectory=/var/lib/capsule/local-update/public
+
+[Service]
+Type=dbus
+BusName=org.capsuleos.LocalUpdate
+ExecStart=/usr/bin/python -I -B /usr/lib/capsule/update/session.py
+TimeoutStartSec=8
+
+[Install]
+WantedBy=graphical-session.target

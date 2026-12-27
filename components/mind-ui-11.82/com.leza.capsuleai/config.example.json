@@ -1,0 +1,30 @@
+{
+  "history_limit": 10,
+  "max_iterations": 10,
+  "max_tokens": 4096,
+  "providers": [
+    {
+      "api_key": "",
+      "endpoint": "https://api.groq.com/openai/v1/chat/completions",
+      "model": "openai/gpt-oss-20b",
+      "name": "groq"
+    },
+    {
+      "name": "local",
+      "endpoint": "http://localhost:11434/v1/chat/completions",
+      "model": "qwen3.5:4b",
+      "api_key": "ollama"
+    },
+    {
+      "api_key": "",
+      "endpoint": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+      "model": "gemini-flash-latest",
+      "name": "gemini"
+    }
+  ],
+  "task_timeout": 240,
+  "vigia_quiet_hours": [
+    23,
+    7
+  ]
+}

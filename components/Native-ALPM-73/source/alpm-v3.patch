@@ -1,0 +1,180 @@
+--- alpm.c
++++ alpm.c
+@@ -23,20 +23,77 @@
+ }
+ static bool eq(const char *a,const char *b) { return a && b && strcmp(a,b)==0; }
+ 
+-static const char *index_names[]={"core.db","extra.db","capsule.db","capsule.db.sig","core.db.sig","extra.db.sig"};
+-static bool indexes_equal(const char *db,char expected[6][65]) {
+-    for (size_t i=0;i<6;i++) {
+-        char path[300];
+-        snprintf(path,sizeof path,"%s/sync/%s",db,index_names[i]);
+-        if(eq(expected[i],"-")) {
+-            struct stat metadata;
+-            if(lstat(path,&metadata)==0 || errno!=ENOENT) return false;
+-            continue;
+-        }
+-        char *observed=alpm_compute_sha256sum(path);
+-        bool same=eq(observed,expected[i]);
+-        free(observed);
+-        if(!same) return false;
++
++enum { MAX_REPOS=16 };
++struct repo { char name[65], digest[65], signature[65]; bool optional; };
++static bool digest_ok(const char *s) {
++    return strlen(s)==64 && strspn(s,"0123456789abcdef")==64;
++}
++static bool get_line(FILE *in,char *line,size_t cap) {
++    size_t n=0;
++    for (;;) {
++        const int c=fgetc(in);
++        if(c=='\n') { line[n]='\0'; return n>0; }
++        if(c==EOF || c==0 || n+1>=cap) return false;
++        line[n++]=(char)c;
++    }
++}
++static bool get_count(FILE *in,size_t low,size_t high,size_t *out) {
++    char line[12];
++    if(!get_line(in,line,sizeof line) || strspn(line,"0123456789")!=strlen(line)) return false;
++    const unsigned long n=strtoul(line,NULL,10);
++    if(n<low || n>high) return false;
++    *out=(size_t)n;
++    return true;
++}
++static bool repo_name(const char *s) {
++    static const char letters[]="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
++    static const char alphabet[]="abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_+-";
++    return *s && strchr(letters,*s) && strlen(s)<65 && strspn(s,alphabet)==strlen(s);
++}
++static const struct repo *lookup(const struct repo *repos,size_t n,const char *name) {
++    for(size_t i=0;i<n;i++) if(eq(repos[i].name,name)) return &repos[i];
++    return NULL;
++}
++static bool read_repos(FILE *in,struct repo repos[MAX_REPOS],size_t *nr) {
++    char line[220];
++    if(!get_line(in,line,sizeof line) || !eq(line,"CAPSULE-ALPM-V3") ||
++       !get_count(in,3,MAX_REPOS,nr)) return false;
++    size_t baseline=0;
++    static const char *stock[]={"core","extra","capsule"};
++    for(size_t i=0;i<*nr;i++) {
++        if(!get_line(in,line,sizeof line)) return false;
++        char *tail=line;
++        const char *name=strsep(&tail,"|"), *policy=strsep(&tail,"|");
++        const char *dbhash=strsep(&tail,"|"), *sighash=strsep(&tail,"|");
++        if(tail || !name || !policy || !dbhash || !sighash ||
++           !repo_name(name) || lookup(repos,i,name) || !digest_ok(dbhash)) return false;
++        bool optional=eq(name,"core")||eq(name,"extra");
++        bool known=optional||eq(name,"capsule");
++        if(known && (baseline>=3 || !eq(name,stock[baseline++]))) return false;
++        if(!eq(policy,optional?"optional":"required") ||
++           (!digest_ok(sighash) && !(optional&&eq(sighash,"-")))) return false;
++        strcpy(repos[i].name,name); strcpy(repos[i].digest,dbhash);
++        strcpy(repos[i].signature,sighash); repos[i].optional=optional;
++    }
++    return baseline==3;
++}
++static bool index_equal(const char *db,const char *repo,const char *suffix,const char *expected) {
++    char path[400];
++    int len=snprintf(path,sizeof path,"%s/sync/%s%s",db,repo,suffix);
++    if(len<0 || (size_t)len>=sizeof path) return false;
++    struct stat st;
++    if(eq(expected,"-")) return lstat(path,&st)!=0 && errno==ENOENT;
++    if(lstat(path,&st) || !S_ISREG(st.st_mode) || st.st_uid!=0 || (st.st_mode&0222)) return false;
++    char *observed=alpm_compute_sha256sum(path);
++    bool same=eq(observed,expected);
++    free(observed);
++    return same;
++}
++static bool indexes_equal(const char *db,const struct repo *repos,size_t nr) {
++    for(size_t i=0;i<nr;i++) {
++        if(!index_equal(db,repos[i].name,".db",repos[i].digest) ||
++           !index_equal(db,repos[i].name,".db.sig",repos[i].signature)) return false;
+     }
+     return true;
+ }
+@@ -58,36 +115,23 @@
+     if(geteuid()!=0 || (argc!=2 && !preview) || strlen(argv[1])!=32 ||
+        strspn(argv[1],"0123456789abcdef")!=32) return 64;
+     setvbuf(stdout,NULL,_IOLBF,0);
+-    char expected[6][65];
+-    for(size_t i=0;i<6;i++) {
+-        char line[80];
+-        if(!fgets(line,sizeof line,stdin)) return 64;
+-        if(i>=4 && eq(line,"-\n")) { strcpy(expected[i],"-"); continue; }
+-        if(strlen(line)!=65 || line[64]!='\n') return 64;
+-        line[64]='\0';
+-        if(strspn(line,"0123456789abcdef")!=64) {return 64;}
+-        memcpy(expected[i],line,65);
+-    }
++    struct repo repos[MAX_REPOS]={0};
++    size_t nr=0,target_count=0;
++    if(!read_repos(stdin,repos,&nr) || !get_count(stdin,1,500,&target_count)) return 64;
+     struct row rows[500]={0};
+     char input[500][700];
+-    char expected_count[12];
+-    if(!fgets(expected_count,sizeof expected_count,stdin)) return 64;
+-    char *ce;
+-    long target_count=strtol(expected_count,&ce,10);
+-    if(target_count<=0 || target_count>500 || strcmp(ce,"\n")) return 64;
+     size_t n=0;
+     while(n<(size_t)target_count) {
+-        if(!fgets(input[n],sizeof input[n],stdin)) return 64;
++        if(!get_line(stdin,input[n],sizeof input[n])) return 64;
+         char *p=input[n];
+-        size_t len=strlen(p);
+-        if(len<2 || p[len-1]!='\n') { return 64; }
+-        p[len-1]='\0';
+-        const char *delim="|";
+-        struct row row={strtok(p,delim),strtok(NULL,delim),strtok(NULL,delim),
+-                        strtok(NULL,delim),strtok(NULL,delim),strtok(NULL,delim),strtok(NULL,delim),false};
+-        if(!row.repo||!row.name||!row.before||!row.after||!row.file||!row.digest||!row.signature||strtok(NULL,delim)) {
+-            return 64;
+-        }
++        char *repo=strsep(&p,"|"), *name=strsep(&p,"|"), *before=strsep(&p,"|");
++        char *after=strsep(&p,"|"), *file=strsep(&p,"|"), *dbhash=strsep(&p,"|"), *sighash=strsep(&p,"|");
++        struct row row={repo,name,before,after,file,dbhash,sighash,false};
++        if(p || !row.repo || !lookup(repos,nr,row.repo) || !row.name || !*row.name ||
++           !row.before || !*row.before || !row.after || !*row.after ||
++           !row.file || !*row.file || eq(row.file,".") || eq(row.file,"..") ||
++           strchr(row.file,'/') || strlen(row.file)>250 ||
++           !row.digest || !digest_ok(row.digest) || !row.signature || !digest_ok(row.signature)) return 64;
+         for(size_t j=0;j<n;j++) if(eq(row.name,rows[j].name)) {return 64;}
+         rows[n++]=row;
+     }
+@@ -123,20 +167,18 @@
+        alpm_option_add_architecture(h,"x86_64") ||
+        alpm_option_set_gpgdir(h,key)) goto end;
+     const int strict=ALPM_SIG_PACKAGE | ALPM_SIG_DATABASE;
+-    alpm_db_t *core=alpm_register_syncdb(h,"core",strict | ALPM_SIG_DATABASE_OPTIONAL);
+-    alpm_db_t *extra=alpm_register_syncdb(h,"extra",strict | ALPM_SIG_DATABASE_OPTIONAL);
+-    alpm_db_t *capsule=alpm_register_syncdb(h,"capsule",strict);
+-    if(!core||!extra||!capsule||
+-       alpm_db_add_server(core,server) ||
+-       alpm_db_add_server(extra,server) ||
+-       alpm_db_add_server(capsule,server)) goto end;
++    for(size_t i=0;i<nr;i++) {
++        int level=strict | (repos[i].optional ? ALPM_SIG_DATABASE_OPTIONAL : 0);
++        alpm_db_t *registered=alpm_register_syncdb(h,repos[i].name,level);
++        if(!registered || alpm_db_add_server(registered,server)) goto end;
++    }
+     if(!eq(lock,alpm_option_get_lockfile(h))) goto end;
+     if(alpm_trans_init(h,0)) {fprintf(stderr,"ALPM: no se adquirió el bloqueo\n");result=48;goto end;}
+     active=true;
+     if(access(lock,F_OK)!=0) goto end;
+-    if(!indexes_equal(db,expected)) {result=45;fputs("INDICE CAMBIADO ANTES DE PREPARAR\n",stderr);goto end;}
++    if(!indexes_equal(db,repos,nr)) {result=45;fputs("INDICE CAMBIADO ANTES DE PREPARAR\n",stderr);goto end;}
+     if(alpm_sync_sysupgrade(h,0) || alpm_trans_prepare(h,&detail)) goto end;
+-    if(!indexes_equal(db,expected)) {result=45;fputs("INDICE CAMBIADO DURANTE LA PREPARACION\n",stderr);goto end;}
++    if(!indexes_equal(db,repos,nr)) {result=45;fputs("INDICE CAMBIADO DURANTE LA PREPARACION\n",stderr);goto end;}
+     size_t count=alpm_list_count(alpm_trans_get_add(h)),removals=alpm_list_count(alpm_trans_get_remove(h));
+     printf("BAJO_LOCK_ALPM altas=%zu bajas=%zu\n",count,removals);
+     fflush(stdout);
+@@ -185,7 +227,7 @@
+        sscanf(response,"COMMIT_ONE_CONSUMED_CLAIM %llu %c",&deadline,&extra_char)!=1) {
+         result=46;goto end;
+     }
+-    if(!indexes_equal(db,expected)) {result=45;goto end;}
++    if(!indexes_equal(db,repos,nr)) {result=45;goto end;}
+     struct timespec now;
+     if(clock_gettime(CLOCK_BOOTTIME,&now)) goto end;
+     unsigned long long observed=(unsigned long long)now.tv_sec*1000000000ULL+(unsigned long long)now.tv_nsec;

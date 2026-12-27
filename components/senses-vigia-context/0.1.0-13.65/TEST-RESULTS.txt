@@ -1,0 +1,7 @@
+PASS invalid boot rejected
+PASS four-sample bound
+PASS bounded diagnosis; stale and wrong boot rejected
+PASS episode isolation
+PASS temporal whitelist and freshness
+PASS aggregate evidence and no causal/functional/recovery assertion
+6 groups PASS with exact three inputs; synthetic fixture only

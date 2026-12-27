@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+      http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+    <kcfgfile name=""/>
+    <group name="General">
+        <entry name="showCapture" type="Bool">
+            <label>Captura (Spectacle)</label>
+            <default>true</default>
+        </entry>
+        <entry name="showRegion" type="Bool">
+            <label>Región al portapapeles</label>
+            <default>true</default>
+        </entry>
+        <entry name="showMic" type="Bool">
+            <label>Silenciar micrófono</label>
+            <default>true</default>
+        </entry>
+        <entry name="showLock" type="Bool">
+            <label>Bloquear pantalla</label>
+            <default>true</default>
+        </entry>
+        <entry name="showTerm" type="Bool">
+            <label>Terminal</label>
+            <default>true</default>
+        </entry>
+        <entry name="showMonitor" type="Bool">
+            <label>Monitor del sistema</label>
+            <default>true</default>
+        </entry>
+        <entry name="showCalc" type="Bool">
+            <label>Calculadora</label>
+            <default>true</default>
+        </entry>
+        <entry name="showFiles" type="Bool">
+            <label>Archivos</label>
+            <default>true</default>
+        </entry>
+    </group>
+</kcfg>

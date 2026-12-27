@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""Capsule Welcome: Qt QML UI + short-lived local read-only bridge.
+No sudo, no shell, no model connections, no implicit system changes.
+"""
+import sys
+from pathlib import Path
+
+PREF = Path.home() / '.config/capsule/welcome/preferences.json'
+FIRST_RUN = sys.argv[1:] == ['--first-run']
+LIVE_BOOT = Path('/run/archiso/bootmnt').is_dir()
+SHOWN = PREF.with_name('first-launch-attempted')
+if __name__ == '__main__' and FIRST_RUN and (PREF.with_name('completed').is_file() or
+        (not LIVE_BOOT and SHOWN.exists())):
+    sys.exit(0)
+
+import json
+import os
+import secrets
+import shutil
+import signal
+import subprocess
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+import importlib.util
+from aurvios_i18n import _ as _aurvi_tr, ui_language
+
+HERE = Path(__file__).resolve().parent
+BRIDGE_TOKEN = secrets.token_urlsafe(28)
+BACKEND = HERE / 'capsule-welcome-backend.py'
+spec = importlib.util.spec_from_file_location('capsule_welcome_backend', BACKEND)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+ALLOWED_PROVIDERS = ('none', 'codex', 'remote', 'local')
+ALLOWED_AUTONOMY = ('observe', 'approve', 'routine')
+
+
+def get_preferences():
+    try:
+        data = json.loads(PREF.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        data = {}
+    if not isinstance(data, dict):
+        data = {}
+    return {
+        'provider': data.get('provider') if data.get('provider') in ALLOWED_PROVIDERS else 'none',
+        'autonomy': data.get('autonomy') if data.get('autonomy') in ALLOWED_AUTONOMY else 'approve',
+    }
+
+
+def save_preferences(obj):
+    if not isinstance(obj, dict):
+        raise ValueError(_aurvi_tr('Invalid format'))
+    old = get_preferences()
+    for key, choices in [('provider', ALLOWED_PROVIDERS), ('autonomy', ALLOWED_AUTONOMY)]:
+        if key in obj:
+            if obj[key] not in choices:
+                raise ValueError(_aurvi_tr('Option not allowed'))
+            old[key] = obj[key]
+    PREF.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(PREF.parent, 0o700)
+    tmp = PREF.with_suffix('.tmp')
+    try:
+        fd = os.open(str(tmp), os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w', encoding='utf-8') as out:
+            json.dump(old, out, ensure_ascii=False, indent=2)
+        os.replace(tmp, PREF)
+        os.chmod(PREF, 0o600)
+    finally:
+        try: tmp.unlink()
+        except FileNotFoundError: pass
+    return old
+
+
+def native_control(operation):
+    launcher = Path('/usr/bin/capsule-ai-native')
+    try:
+        result = subprocess.run([str(launcher), operation], capture_output=True,
+                                text=True, timeout=15, check=True)
+        value = json.loads(result.stdout)
+        if not isinstance(value, dict) or value.get('ok') is not True:
+            raise ValueError
+        return value
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        raise ValueError(_aurvi_tr('Could not check Aurvi Mind settings.')) from exc
+
+
+def effective_setup(verify=False):
+    state = native_control('--setup-read')['setup']
+    provider = state.get('provider')
+    if provider == 'none' and state.get('ai_enabled') is False:
+        return {'ready': True, 'message': _aurvi_tr('Aurvi Mind disabled for new requests')}
+    if state.get('ai_enabled') is True and provider == 'codex':
+        ready = native_control('--account-status').get('authenticated') is True if verify else False
+        return {'ready': ready, 'message': _aurvi_tr('Codex with ChatGPT · ') + (_aurvi_tr('account verified') if ready else _aurvi_tr('enabled; account not yet verified'))}
+    if state.get('ai_enabled') is True and provider == 'ollama':
+        model = state.get('ollama_model', '')
+        ready = model in {item['name'] for item in native_control('--ollama-models')['models']} if verify else False
+        return {'ready': ready, 'message': _aurvi_tr('Local Ollama · ') + model + (_aurvi_tr(' · available') if ready else _aurvi_tr(' · availability not yet verified'))}
+    return {'ready': False, 'message': _aurvi_tr('Aurvi Mind setup pending')}
+
+
+def finish_welcome():
+    state = effective_setup(verify=True)
+    if not state['ready']:
+        raise ValueError(state['message'])
+    PREF.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    marker = PREF.with_name('completed')
+    fd = os.open(marker, os.O_CREAT | os.O_WRONLY, 0o600)
+    os.close(fd)
+    return state
+
+
+def diagnostics(action):
+    if action == 'health':
+        return {'label': _aurvi_tr('Device status'), 'data': module.system_json(include_updates=False)}
+    if action == 'updates':
+        value = module.updates_count()
+        states = {"running": _aurvi_tr('Check in progress.'), "connection_error": _aurvi_tr('Could not connect to the mirrors.'),
+                  "repository_error": _aurvi_tr('Repository error.'), "timeout": _aurvi_tr('The check timed out.'),
+                  "error": _aurvi_tr('Could not run the check.')}
+        message = (str(value["pendientes"]) + _aurvi_tr(' pending packages.') if value["disponible"]
+                   else states.get(value["estado"], _aurvi_tr('Check pending.')))
+        if value["disponible"] and value.get("bases_activas") == "stale":
+            message += _aurvi_tr(' Check performed using an updated temporary copy of the databases.')
+        return {"label": _aurvi_tr('Updates'), "message": message, "data": value}
+    if action in ("optimize-mirrors", "install-updates"):
+        if action == "install-updates" and Path("/run/archiso/cowspace").is_mount():
+            return {"label": _aurvi_tr('Updates'), "message": _aurvi_tr('Persistent update installation will be available after installing AurviOS.')}
+        operation = "mirrors" if action == "optimize-mirrors" else "upgrade"
+        subprocess.Popen(["konsole", "--hold", "-e", "pkexec", "/usr/lib/capsule/maintenance.py", operation],
+                         stdin=subprocess.DEVNULL, start_new_session=True)
+        return {"label": _aurvi_tr('Maintenance'), "message": _aurvi_tr('The operation opened in Konsole. Review administrator authorization and confirm the changes there.')}
+    if action == 'mirrors':
+        def pacman_conf(*args):
+            return subprocess.check_output(["pacman-conf", *args], text=True, stderr=subprocess.PIPE,
+                                           timeout=10).splitlines()
+        repos = pacman_conf("--repo-list")
+        result = []
+        for repo in repos:
+            servers = pacman_conf("-r", repo, "Server")
+            result.append({"archivo": repo, "servidores": len(servers),
+                           "primero": servers[0] if servers else _aurvi_tr('No active server')})
+        return {"label": _aurvi_tr('Repositories'), "message": ", ".join(repos), "data": result}
+    if action == 'storage':
+        return {'label': _aurvi_tr('Storage'), 'data': {'disco': module.disk(), 'instantaneas': module.snapshots()}}
+    raise ValueError(_aurvi_tr('Unknown action'))
+
+
+class Handler(BaseHTTPRequestHandler):
+    def log_message(self, fmt, *args):
+        pass
+
+    def respond(self, data, code=200):
+        body = json.dumps(data, ensure_ascii=False).encode('utf-8')
+        self.send_response(code)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if self.headers.get('X-Capsule-Token') != BRIDGE_TOKEN:
+            return self.respond({'error': _aurvi_tr('Not authorized')}, 403)
+        try:
+            count = int(self.headers.get('Content-Length', '0'))
+        except ValueError:
+            return self.respond({'error': _aurvi_tr('Invalid request')}, 400)
+        if not 0 < count < 4096:
+            return self.respond({'error': _aurvi_tr('Invalid size')}, 400)
+        try:
+            data = json.loads(self.rfile.read(count).decode('utf-8'))
+            if not isinstance(data, dict):
+                raise ValueError(_aurvi_tr('Invalid request'))
+            path = urlparse(self.path).path
+            if path == '/preferences':
+                return self.respond({'saved': get_preferences() if data.get('read') is True else save_preferences(data)})
+            if path == '/setup':
+                return self.respond(effective_setup(verify=True))
+            if path == '/open-settings':
+                native_control('--show-settings')
+                return self.respond({'ok': True})
+            if path == '/complete':
+                return self.respond(finish_welcome())
+            if path == '/diagnose':
+                if data.get('action') not in ('health', 'updates', 'mirrors', 'storage', 'optimize-mirrors', 'install-updates'):
+                    raise ValueError(_aurvi_tr('Action not allowed'))
+                return self.respond(diagnostics(data['action']))
+            return self.respond({'error': _aurvi_tr('Unknown route')}, 404)
+        except (ValueError, OSError, subprocess.SubprocessError) as exc:
+            return self.respond({'error': str(exc)}, 400)
+
+
+def launch_renderer(command, first_run, live, marker):
+    # A successful process launch consumes only automatic startup, never tour completion.
+    claimed = False
+    if first_run and not live:
+        marker.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        try:
+            fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            return None
+        os.close(fd)
+        claimed = True
+    try:
+        return subprocess.Popen(command)
+    except OSError:
+        if claimed:
+            marker.unlink(missing_ok=True)
+        raise
+
+
+def run_renderer(command, first_run=False):
+    process = launch_renderer(command, first_run, LIVE_BOOT, SHOWN)
+    if process is None:
+        return 0
+    requested_close = False
+
+    def request_close(_signum, _frame):
+        nonlocal requested_close
+        if process.poll() is None:
+            requested_close = True
+            try:
+                process.terminate()
+            except ProcessLookupError:
+                requested_close = False
+
+    previous = signal.signal(signal.SIGTERM, request_close)
+    try:
+        result = process.wait()
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+    if result == -signal.SIGTERM and requested_close:
+        return 0
+    if result < 0:
+        print(f'Bienvenida de AurviOS: el renderizador terminó por señal {-result}.', file=sys.stderr)
+        return 128 - result
+    return result
+
+
+def main():
+    required = ('main.qml', 'CapsuleButton.qml', 'WelcomeCard.qml', 'SystemTile.qml',
+                'capsule-banner.jpg', 'PulseCore.qml', 'CapsuleChoice.qml',
+                'IslandPreview.qml', 'OrbePreview.qml', 'capsula-c.png', 'aurvios-a-de-luz.svg')
+    missing = [n for n in required if not (HERE / n).is_file() or (HERE / n).stat().st_size == 0]
+    if missing:
+        print(_aurvi_tr('AurviOS Welcome: missing resources: ') + ', '.join(missing), file=sys.stderr)
+        return 3
+    renderer = shutil.which('qmlscene') or shutil.which('qml6')
+    if not renderer:
+        print(_aurvi_tr('qmlscene or qml6 is missing: no changes were made.'), file=sys.stderr)
+        return 2
+    server = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+    server.daemon_threads = True
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        with tempfile.TemporaryDirectory(prefix='capsule-welcome-') as folder:
+            temp = Path(folder)
+            os.chmod(temp, 0o700)
+            for name in ('main.qml', 'CapsuleButton.qml', 'WelcomeCard.qml', 'SystemTile.qml',
+                         'capsule-banner.jpg', 'PulseCore.qml', 'CapsuleChoice.qml',
+                         'IslandPreview.qml', 'OrbePreview.qml', 'capsula-c.png', 'aurvios-a-de-luz.svg'):
+                shutil.copy2(HERE / name, temp / name)
+            ai = module.luna_status()
+            safe_ai = {k: ai.get(k) for k in ('config_exists', 'route')}
+            system = {'cpu': module.cpu_model(), 'memoria': module.memory(), 'disco': module.disk(), 'gpu': module.gpu(), 'red': module.network()}
+            runtime = ('import QtQuick 2.15\nQtObject {\n'
+                       ' property var systemData: (' + json.dumps(system, ensure_ascii=False) + ')\n'
+                       ' property var aiData: (' + json.dumps(safe_ai, ensure_ascii=False) + ')\n'
+                       ' property string bridgeUrl: "http://127.0.0.1:' + str(server.server_port) + '"\n'
+                       ' property string bridgeToken: ' + json.dumps(BRIDGE_TOKEN) + '\n'
+                       ' property bool completed: ' + json.dumps(PREF.with_name('completed').is_file()) + '\n'
+                       ' property var preferences: (' + json.dumps(get_preferences()) + ')\n}\n')
+            (temp / 'Runtime.qml').write_text(runtime, encoding='utf-8')
+            os.chmod(temp / 'Runtime.qml', 0o600)
+            command = [renderer]
+            if ui_language() == "es":
+                command += ["--translation", str(HERE / "aurvios-welcome_es.qm")]
+            command += [str(temp / "main.qml")]
+            return run_renderer(command, FIRST_RUN)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    sys.exit(main() if args in ([], ['--first-run']) else 2)

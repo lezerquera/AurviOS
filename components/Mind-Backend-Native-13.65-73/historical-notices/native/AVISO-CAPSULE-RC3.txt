@@ -1,0 +1,5 @@
+Capsule OS RC3 — Actualizador nativo 0.1.0-13
+CAPSULE-PROPRIETARY-1.0 se aplica exclusivamente a los aportes propios de Capsule acreditados en el expediente de Native, conforme a la designación del 14 de diciembre de 2026.
+Este aviso no licencia ni restringe código, bibliotecas o componentes de terceros, entre ellos ALPM/Pacman, systemd, D-Bus y Polkit. Sus licencias, créditos y obligaciones no cambian.
+La designación no se extiende a los paquetes de Integración, Plasmoides o Island/SNI.
+La revisión se basa en el artefacto de QA 0.1.0-12. Conserva exactamente sus archivos operativos; actualiza las dependencias de versión de Integración y Plasmoides.

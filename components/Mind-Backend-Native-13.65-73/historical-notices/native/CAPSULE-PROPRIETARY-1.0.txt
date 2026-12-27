@@ -1,0 +1,27 @@
+CAPSULE OS PROPRIETARY LICENSE 1.0
+Copyright (c) 2026 Capsule OS copyright holders.
+All rights reserved.
+
+1. Scope
+This license applies exclusively to original Capsule OS components expressly designated as proprietary and for which the licensors hold the necessary rights.
+
+2. Permitted Use
+Permission is granted to download, install and use these components free of charge for personal, educational and professional purposes.
+
+3. Restrictions
+Unauthorized redistribution, commercial resale, modification and distribution of derivative works of proprietary components are prohibited, except where applicable law provides otherwise.
+
+4. Third-Party Software
+Third-party and open-source components remain governed by their respective licenses. Nothing in this license restricts rights granted by those licenses.
+
+5. Trademarks
+The Capsule OS name, logo and original brand identity are reserved. No trademark license is granted except as expressly authorized.
+
+6. External Services
+External AI providers and services are governed by their respective terms. This license does not grant access to paid third-party services.
+
+7. Disclaimer
+The software is provided AS IS, without warranty of any kind, to the maximum extent permitted by applicable law.
+
+8. Reservation of Rights
+All rights not expressly granted are reserved by the respective copyright holders.

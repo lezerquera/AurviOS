@@ -1,0 +1,10 @@
+[Unit]
+Description=Capsule Local · descargar, verificar y aplicar un lote autorizado
+ConditionPathExists=/var/lib/capsule/local-update/active.json
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python -I -B /usr/lib/capsule/update/executor.py --worker
+ExecStopPost=/usr/bin/python -I -B /usr/lib/capsule/update/executor.py --recover
+TimeoutStopSec=30
+UMask=0077

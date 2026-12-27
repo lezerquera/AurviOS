@@ -1,0 +1,5 @@
+[D-BUS Service]
+Name=org.capsuleos.LocalUpdatePreparation
+Exec=/usr/bin/false
+User=root
+SystemdService=capsule-local-update-prepare.service

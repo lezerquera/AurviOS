@@ -1,0 +1,4 @@
+[D-BUS Service]
+Name=org.capsuleos.LocalUpdate
+SystemdService=capsule-local-update-session.service
+Exec=/usr/bin/false

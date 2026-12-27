@@ -1,0 +1,16 @@
+[Unit]
+Description=Capsule Senses v1 — local Tier 1 facts
+PartOf=graphical-session.target
+After=graphical-session.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 -I -B /usr/lib/capsule/capsule_senses.py --daemon
+Restart=on-failure
+RestartSec=5
+UMask=0077
+NoNewPrivileges=yes
+Environment=PYTHONDONTWRITEBYTECODE=1
+
+[Install]
+WantedBy=graphical-session.target

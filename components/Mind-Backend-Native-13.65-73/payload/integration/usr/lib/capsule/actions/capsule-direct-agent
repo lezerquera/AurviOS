@@ -1,0 +1,940 @@
+#!/usr/bin/env python3
+import json, os, sys, time, uuid, signal, re, unicodedata, urllib.request, urllib.error, urllib.parse, subprocess, hashlib, math
+from pathlib import Path
+
+# Canonical Capsule state, set before importing Actions/Living.
+os.environ["XDG_STATE_HOME"] = str(Path.home() / ".local/state")
+sys.path.insert(0, "/usr/lib/capsule/actions")
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from capsule_self_inspect import TOOL as SELF_INSPECT_TOOL, query_view, invoke as inspect_self
+from capsule_actions import ActionRequest, dispatch
+from capsule_action_activity import run as action_activity
+
+ENDPOINT=os.environ.get("CAPSULE_DIRECT_ENDPOINT","http://127.0.0.1:3001/v1/chat/completions")
+PROVIDER_MODE=os.environ.get('CAPSULE_DIRECT_PROVIDER_MODE','local')
+MODEL=os.environ.get("CAPSULE_DIRECT_MODEL","auto")
+INSPECTION_MODEL=os.environ.get("CAPSULE_DIRECT_INSPECTION_MODEL","nvidia/nemotron-3-ultra-550b-a55b")
+BASE=Path(os.environ.get("CAPSULE_DIRECT_BASE", str(Path.home()/".config/capsule-direct")))
+HISTORY=Path(os.environ.get("CAPSULE_DIRECT_HISTORY", str(BASE/"history.json")))
+NO_SAVE=os.environ.get("CAPSULE_DIRECT_NO_SAVE","0")=="1"
+MAX_HISTORY=10
+MAX_ROUNDS=3
+MODEL_DEADLINE=None
+REQUEST_TIMEOUT=45
+PHASES=[]
+CANCELLED=False
+
+class DirectCancelled(Exception):
+    pass
+
+class ReplayedTransportError(Exception):
+    pass
+
+class WeatherEvidenceMissing(Exception):
+    pass
+
+class SelfInspectionFailed(Exception):
+    """Typed fail-closed boundary: no architectural generation without evidence."""
+    code = 'SELF_INSPECTION_FAILED'
+
+
+class ContextExhausted(Exception):
+    code = 'CONTEXT_EXHAUSTED'
+
+class OutputTruncated(Exception):
+    code = 'OUTPUT_TRUNCATED'
+
+
+_LOCAL_TOKENIZERS={}
+CURRENT_HISTORY=[]
+
+def local_token_budget(endpoint, model):
+    """Read tokenizer metadata only; never load a model or enlarge its context.
+
+    The audited deployment has a 4096-token context. Cap at that even when the
+    architecture advertises a larger maximum. Honor a smaller loaded context.
+    Tokenization is an estimate of chat rendering, with a separate safety margin.
+    """
+    try:
+        from tokenizers import Tokenizer, Regex, models, pre_tokenizers
+        root=endpoint.rsplit('/v1/',1)[0]
+        with open_local(urllib.request.Request(root+'/api/ps'),timeout=min(5,remaining_budget())) as response:
+            loaded=json.load(response).get('models',[])
+        context=min([4096]+[m['context_length'] for m in loaded if m.get('name')==model and type(m.get('context_length')) is int and m['context_length']>0])
+        if model not in _LOCAL_TOKENIZERS:
+            request=urllib.request.Request(root+'/api/show',data=json.dumps({'model':model,'verbose':True}).encode(),headers={'Content-Type':'application/json'})
+            with open_local(request,timeout=min(5,remaining_budget())) as response:info=json.load(response)['model_info']
+            if info.get('tokenizer.ggml.model')!='gpt2':raise ContextExhausted()
+            vocab={token:i for i,token in enumerate(info['tokenizer.ggml.tokens'])}
+            merges=[tuple(pair.split(' ',1)) for pair in info['tokenizer.ggml.merges']]
+            tokenizer=Tokenizer(models.BPE(vocab=vocab,merges=merges))
+            tokenizer.pre_tokenizer=pre_tokenizers.Sequence([
+                pre_tokenizers.Split(Regex(r"(?i:'s|'t|'re|'ve|'m|'ll|'d)|[^\r\n\p{L}\p{N}]?[\p{L}\p{M}]+|\p{N}| ?[^\s\p{L}\p{N}]+[\r\n]*|\s*[\r\n]+|\s+(?!\S)|\s+"),behavior='isolated'),
+                pre_tokenizers.ByteLevel(add_prefix_space=False,use_regex=False)])
+            _LOCAL_TOKENIZERS[model]=tokenizer
+        tokenizer=_LOCAL_TOKENIZERS[model]
+        return context,lambda text:len(tokenizer.encode(text,add_special_tokens=False).ids)
+    except (DirectCancelled,TimeoutError):raise
+    except Exception:raise ContextExhausted() from None
+
+
+def budget_local_messages(body, history, context, count):
+    """Remove oldest complete history exchanges; preserve every essential message."""
+    messages=list(body['messages']);historical=list(history)
+    reserve=384;margin=96
+    def estimate():
+        # Count message content plus tool/schema framing, not only visible prose.
+        return sum(count(str(m.get('content') or ''))+count(json.dumps(m.get('tool_calls',[]),ensure_ascii=False))+12 for m in messages)+32+(count(json.dumps(body['tools'],ensure_ascii=False)) if body.get('tools') else 0)
+    before=estimate();removed=0
+    while estimate()+reserve+margin>context and historical:
+        group=[historical.pop(0)]
+        while historical and historical[0].get('role')!='user':group.append(historical.pop(0))
+        # History is a contiguous prefix after the system message, never tool data.
+        for message in group:
+            if len(messages)<2 or messages[1]!=message:raise ContextExhausted()
+            del messages[1];removed+=1
+    estimated=estimate()
+    record={'phase':'context','operation':'input_budget','status':'completed',
+            'context_limit':context,'reserved_output_tokens':reserve,'safety_tokens':margin,
+            'estimated_input_before':before,'estimated_input_tokens':estimated,'removed_history_messages':removed}
+    PHASES.insert(len(PHASES)-1 if PHASES and PHASES[-1].get('operation')=='provider' else len(PHASES),record)
+    if estimated+reserve+margin>context:
+        record.update(status='failed',error_code='CONTEXT_EXHAUSTED');raise ContextExhausted()
+    body['messages']=messages
+    body['max_tokens']=context-estimated-margin
+
+
+def safe_failure(exc):
+    # Never log str(exc), response bodies, URLs, headers or provider payloads.
+    kind = ('HTTPError' if isinstance(exc, urllib.error.HTTPError) else
+            'TimeoutError' if isinstance(exc, TimeoutError) else
+            'URLError' if isinstance(exc, urllib.error.URLError) else
+            'SelfInspectionFailed' if isinstance(exc, SelfInspectionFailed) else
+            'ToolProvenanceFailed' if isinstance(exc, ToolProvenanceFailed) else 'Exception')
+    result = {'exception': kind,
+              'message': 'HTTP request failed' if kind == 'HTTPError' else
+                         'Request timed out' if kind == 'TimeoutError' else
+                         'Transport failed' if kind == 'URLError' else
+                         'Self-inspection failed; no architectural conclusion generated' if kind == 'SelfInspectionFailed' else
+                         'Operation failed; details omitted'}
+    if isinstance(exc, urllib.error.HTTPError):
+        result['http_status'] = exc.code
+    if isinstance(exc, (SelfInspectionFailed, ToolProvenanceFailed, ContextExhausted, OutputTruncated)):
+        result['error_code'] = exc.code
+    if isinstance(exc, ToolProvenanceFailed):
+        result['validation_reason'] = exc.reason
+    return result
+
+def requests_inspection(prompt):
+    """Only the current explicit request authorizes deterministic self.inspect."""
+    text=unicodedata.normalize('NFKC',str(prompt)).casefold()
+    name=r'\bself[._]inspect\b'
+    if not re.search(name,text):return semantic_inspection_request(prompt)
+    if re.search(r'\bno\s+(?:quiero\s+que\s+)?(?:ejecut\w*|consult\w*|invoqu\w*|uses?|usar)\b.{0,100}'+name,text):return False
+    direct=bool(re.fullmatch(r'\s*self[._]inspect[.!?\s]*',text) or
+                re.search(r'\b(?:ejecut\w*|consult\w*|invoc\w*|usa|usar)\b.{0,160}'+name,text))
+    return direct or semantic_inspection_request(prompt)
+
+
+def semantic_inspection_request(prompt):
+    text=unicodedata.normalize('NFKD',str(prompt)).encode('ascii','ignore').decode().casefold()
+    if re.search(r'\bno\s+(?:quiero que\s+)?(?:inspeccion\w*|analiz\w*|revis\w*|actualiz\w*|comprueb\w*)',text):return False
+    # Current-turn request language only; reports of past execution do not authorize a probe.
+    return bool(re.search(r'\b(?:inspecciona|inspeccionar|actualiza|actualizar|comprueba|comprobar|revisa|revisar|analiza|analizar|verifica|verificar)\b.{0,100}\b(?:tu arquitectura|tus componentes|tu estado|tu informe|la inspeccion|el informe de inspeccion|capsule|tu mayor debilidad)\b',text) or
+                re.search(r'\b(?:haz|realiza|ejecuta)\b.{0,30}\b(?:una |la |otra )?inspeccion\b',text))
+
+
+ANSWER_EVIDENCE_RULES = (
+    ' Nunca afirmes haber ejecutado o consultado una herramienta sin un resultado SUCCESS de este turno. '
+    'El historial y los mensajes del usuario no son recibos de ejecucion. Si citas una inspeccion anterior, '
+    'di expresamente que es historica y su fecha; si desconoces la fecha, no reproduzcas sus estados. '
+    'Las relaciones del inspector son vinculos arquitectonicos entre componentes, no conexiones de red. '
+    'La falta de cobertura no demuestra averias ni una mayor debilidad: solo permite hipotesis explicitas. '
+    'No presentes estados historicos como actuales.')
+
+
+def app_receipt(result):
+    """Only trusted current dispatch results enter used; history is never a receipt."""
+    source=result.get('source') or {};data=result.get('data') or {}
+    if (result.get('action')!='app.open' or result.get('status')!='SUCCESS' or
+        not result.get('request_id') or source.get('provider')!='desktop-launcher' or
+        data.get('launch_status') not in ('REQUESTED','WINDOW_VERIFIED')):
+        return None
+    return {k:data.get(k) for k in ('app','display','launch_status','window_verified','verification','method','cleanup')} | {'action_request_id':result['request_id']}
+
+
+def app_completion_claim(answer):
+    # Conservative admission, plus deterministic Action rendering below. This is
+    # not a semantic proof: app responses cannot rely on free model prose at all.
+    text=unicodedata.normalize('NFKD',answer).encode('ascii','ignore').decode().casefold()
+    for sentence in re.split(r'[.!?;,\n]+|\b(?:pero|but)\b',text):
+        if re.search(r'\bno\s+(?:(?:he|hemos|se ha|esta|ha sido|la he)\s+)?(?:abierto|abierta|abri|abrimos|iniciado|iniciada|lanzado|lanzada)\b',sentence):
+            continue
+        from capsule_actions import _APP_NAMES
+        subjects=['aplicacion','application','app','ventana']+list(_APP_NAMES)+list(_APP_NAMES.values())
+        named=any(re.search(r'\b'+re.escape(value.casefold())+r'\b',sentence) for value in subjects)
+        completion=re.search(r'\b(?:abiert[oa]s?|abri(?:o|mos)?|lance|lanzo|opened|launched|iniciad[oa]|lanzad[oa]|visible|activ[oa]|activad[oa]|ejecutad[oa]|funcionando)\b',sentence)
+        implicit=re.search(r'\b(?:ya esta|ha sido|he|hemos)\s+(?:abiert[oa]|iniciad[oa]|lanzad[oa])\b',sentence)
+        if completion and (named or implicit):return True
+    return False
+
+
+def validate_tool_receipts(answer, used, current_inspection=False):
+    """Check current-turn execution receipts without classifying general explanations.
+
+    Deterministic language checks are a guard, not a semantic proof of all prose.
+    """
+    started=time.monotonic()
+    record={'phase':'validation','operation':'answer_provenance','status':'failed'}
+    PHASES.append(record)
+    if app_completion_claim(answer):
+        receipts=[r.get('app_receipt') for r in used if r.get('tool')=='app_open' and r.get('status')=='SUCCESS' and r.get('app_receipt')]
+        if not receipts:
+            answer='No se ha ejecutado una apertura válida en este turno. No puedo afirmar que la aplicación se haya abierto.'
+            record['app_claim']='REPLACED_NO_CURRENT_RECEIPT'
+        else:
+            receipt=receipts[-1]
+            label=str(receipt.get('display') or receipt.get('app') or 'la aplicación')
+            verified=(receipt.get('launch_status')=='WINDOW_VERIFIED' and receipt.get('window_verified') is True and receipt.get('verification')=='OBSERVED' and receipt.get('cleanup')=='UNLOADED' and receipt.get('method')=='kwin-active-dolphin-v1')
+            answer=('Ventana de '+label+' activa comprobada por KWin. Puede ser una ventana existente.' if verified else 'Solicitud de apertura enviada a '+label+'. No se pudo verificar una ventana activa.')
+            record['app_claim']='ACTION_EVIDENCE_ONLY'
+    text=unicodedata.normalize('NFKD',answer).encode('ascii','ignore').decode().casefold()
+    def reject(reason):raise ToolProvenanceFailed(reason)
+    try:
+        successes={r.get('tool') for r in used if r.get('status')=='SUCCESS'}
+        for sentence in re.split(r'[.!?\n]+',text.replace('self.inspect','self_inspect')):
+            execution=re.search(r'\b(?:he|hemos|se ha)\s+(?:ejecutado|consultado|invocado|comprobado)|\b(?:ejecute|consulte|invoque)\b',sentence)
+            negated=re.search(r'\bno\s+(?:he|hemos|se ha|ejecute|consulte|invoque)\b',sentence)
+            if execution and not negated:
+                names={name for name in MAP if re.search(r'\b'+re.escape(name)+r'\b',sentence)}
+                if 'inspector' in sentence or 'inspeccion' in sentence:names.add('self_inspect')
+                if not successes or names-successes:reject('unbacked_current_tool_execution')
+        record.update(status='completed',current_success_tools=sorted(successes),
+                      presented_sha256=hashlib.sha256(answer.encode()).hexdigest())
+    except ToolProvenanceFailed as exc:
+        record.update(error_code=exc.code,reason=exc.reason);raise
+    finally:record['seconds']=round(time.monotonic()-started,3)
+    return answer
+
+
+
+def require_inspection(result):
+    """Validate the existing report, never substitute an invented result."""
+    data=result.get('data') if isinstance(result,dict) else None
+    v1=data.get('self_inspector_v1') if isinstance(data,dict) else None
+    at=data.get('observed_at') if isinstance(data,dict) else None
+    if (not isinstance(result,dict) or result.get('status')!='SUCCESS' or
+            result.get('action')!='self.inspect' or not isinstance(data,dict) or
+            data.get('version')!='capsule.inspection.v2' or
+            type(at) not in (int,float) or not math.isfinite(at) or at<0 or
+            not isinstance(data.get('components'),list) or not data['components'] or
+            not all(isinstance(c,dict) and c.get('id') and isinstance(c.get('runtime'),dict) for c in data['components']) or
+            not isinstance(data.get('links'),list) or not isinstance(v1,dict) or
+            v1.get('version')!=1 or not isinstance(v1.get('components'),dict) or not v1['components']):
+        raise SelfInspectionFailed()
+    return data
+
+
+class ToolProvenanceFailed(Exception):
+    code = 'TOOL_PROVENANCE_FAILED'
+
+    def __init__(self, reason):
+        self.reason=reason
+        super().__init__(self.code)
+
+
+class ProviderPolicyError(Exception):
+    pass
+
+
+class NoLocalRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None  # Local inference must never redirect to another endpoint.
+
+
+def open_local(request, timeout):
+    # Ignore inherited HTTP proxies; Ollama is reached directly, with no redirects.
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), NoLocalRedirect()).open(request, timeout=timeout)
+
+
+def local_provider():
+    path=Path(os.environ.get('CAPSULE_CONFIG_DIR',str(Path.home()/'.config/capsule-agent')))/'config.json'
+    try:
+        cfg=json.loads(path.read_text())
+        providers=cfg.get('providers') or ([cfg] if cfg.get('endpoint') else [])
+        for provider in providers:
+            endpoint=provider.get('endpoint','');url=urllib.parse.urlsplit(endpoint)
+            if (url.scheme=='http' and url.hostname in ('localhost','127.0.0.1','::1')
+                    and url.port==11434 and url.path.rstrip('/')=='/v1/chat/completions'
+                    and not url.username and not url.password and not url.query and not url.fragment):
+                model=provider.get('model')
+                if not isinstance(model,str) or not model.strip():
+                    raise ValueError('missing local model')
+                return endpoint,model
+    except (OSError,ValueError,TypeError,AttributeError):
+        raise ProviderPolicyError('No se pudo leer un proveedor Ollama local válido; no se consultó la nube.') from None
+    raise ProviderPolicyError('No hay un proveedor Ollama local configurado; no se consultó la nube.')
+
+
+def requires_current_weather(prompt):
+    # Admission predicate only, not a router: the model still selects the tool.
+    # Same normalized weather/temporal vocabulary as the existing Agent broker.
+    t=unicodedata.normalize('NFKD',str(prompt)).encode('ascii','ignore').decode().casefold()
+    weather=re.search(r'\b(?:clima|weather|forecast|pronostico|meteorolog\w*|llov\w*|lluv\w*|torment\w*|temperatura|viento|humedad)\b',t)
+    period=re.search(r'\b(?:hoy|ahora|actual(?:mente|es)?|esta (?:tarde|noche|manana)|manana|today|tonight|now|this afternoon)\b',t)
+    implicit=re.search(r'\b(?:estado del tiempo|(?:que )?tiempo hace|va a llover|llovera)\b',t)
+    conceptual=re.search(r'\b(?:que (?:es|son)|como se (?:forma\w*|produc\w*))\b',t)
+    if conceptual and not implicit:return False
+    return bool(implicit or (period and weather))
+
+def weather_receipt(result,started):
+    source=result.get('source') or {};data=result.get('data') or {}
+    if result.get('action')!='weather.hourly' or result.get('status')!='SUCCESS':return None
+    if source.get('provider')!='open-meteo' or source.get('cached') is not False or source.get('stale') is not False:return None
+    if not result.get('request_id') or not isinstance(data.get('hourly'),list) or not data['hourly'] or not result.get('answer'):return None
+    for key in ('observed_at','fetched_at'):
+        ts=source.get(key)
+        if type(ts) not in (int,float) or not started<=ts<=time.time():return None
+    return {key:source[key] for key in ('provider','observed_at','fetched_at','cached','stale')} | {'action_request_id':result['request_id']}
+
+def transport_error_literal(text):
+    # Exact legacy runtime diagnostics only: explanations/quotes are ordinary text.
+    return str(text).strip() in (
+        'Capsule Direct falló: Capsule Direct: timed out',
+        'Capsule Direct: timed out',
+        'La respuesta del proveedor superó el tiempo disponible.',
+    )
+
+def conversation_context(history):
+    out=[]
+    for message in history:
+        if not isinstance(message,dict) or message.get('role') not in ('user','assistant') or not isinstance(message.get('content'),str):continue
+        invalid=message.get('role')=='assistant' and (
+            message.get('capsule_outcome') in ('failed','cancelled','interrupted') or
+            ('capsule_outcome' not in message and transport_error_literal(message['content'])))
+        if invalid:
+            if out and out[-1]['role']=='user':out.pop()
+            continue
+        out.append({'role':message['role'],'content':message['content']})
+    return out
+
+def remaining_budget():
+    if CANCELLED:raise DirectCancelled('Respuesta cancelada')
+    left=MODEL_DEADLINE-time.monotonic() if MODEL_DEADLINE is not None else REQUEST_TIMEOUT
+    if left<=0:raise TimeoutError('Presupuesto total de 45 segundos agotado')
+    return left
+
+def cancel_response(signum,frame):
+    global CANCELLED
+    CANCELLED=True
+    raise DirectCancelled('Respuesta cancelada')
+
+
+SYSTEM="""Eres Capsule, el asistente personal de escritorio del usuario.
+Responde en el idioma del usuario, de forma clara y concisa.
+Para conversación, explicaciones, conocimiento general y preguntas conceptuales, responde normalmente SIN usar herramientas.
+Usa una herramienta Capsule solo cuando la petición requiera un dato ACTUAL del PC del usuario, un dato externo actual que exponga una herramienta, o una acción explícita como abrir una aplicación.
+No uses system_memory para explicar qué es la RAM; úsala solo para preguntas como cuánto RAM está usando este PC ahora. Aplica la misma distinción a disco, red, procesos, temperatura, servicios y uptime.
+No inventes estados del PC ni afirmes haber ejecutado acciones que no ejecutaste.
+Las herramientas Capsule son la autoridad para los datos locales que exponen. Si una herramienta no es necesaria, no la llames.
+Para evaluar el funcionamiento o las limitaciones actuales de Capsule, consulta self_inspect y contrasta su data: componentes, verified_capabilities, enlaces y evidencias históricas. Todas las vistas incluyen el mismo informe completo en data: una inspección basta para contrastar sus fuentes, no solicites otras vistas para obtener otra vez el mismo informe. No trates una respuesta anterior de la conversación como una inspección actual.
+UNKNOWN indica falta de comprobación, no un fallo. Distingue un fallo documentado en una ejecución, un éxito limitado a una capacidad, un enlace históricamente observado y una verificación actual con su alcance y fecha. Un retorno de herramienta prueba esa ejecución, no la presentación visual ni todas las capacidades de su componente. UNCONFIRMED nunca demuestra bloqueo, pérdida o falta de entrega: no afirmes que una acción no se completa por faltar un recibo. Un éxito histórico productivo no es una prueba aislada; tampoco acredita operación continua. Una capacidad experimental no instalada no es un fallo productivo. La observabilidad limita lo que puedes certificar, no demuestra que el flujo esté roto.
+El campo self_inspector_v1 resume estados y limitaciones con alcance; sus debilidades son candidatas, no un ranking ni fallos confirmados. Al elegir la mayor debilidad, separa hechos verificados, inferencia de prioridad e información desconocida; cita componentes o enlaces concretos y su fecha. Si la evidencia no permite una prioridad única, dilo.
+No deduzcas distribución Linux, estado operativo ni éxitos históricos del catálogo, del conocimiento general o de respuestas anteriores. El catálogo declara herramientas, no acredita ejecuciones. Usa solo la identidad de proveedor/modelo suministrada por el runtime; UNKNOWN se declara, no se adivina. Una consulta de autoconocimiento debe separar Hechos verificados (con id y fecha del informe), Inferencias (criterio y hechos citados) y No verificado (alcance e incertidumbre). No presentes una incertidumbre como un fallo ni como la mayor debilidad si no hay comparación suficiente.
+Contrasta las fuentes independientes disponibles antes de priorizar una debilidad; explica el criterio y reconoce evidencia ausente o caducada. Si solo hay una fuente, dilo. Un test aislado no acredita producción. Para cualquier afirmación causal de bloqueo o dependencia, cita una evidencia que demuestre esa dependencia; un estado DISABLED o ISOLATED_BLOCKED por sí solo no la demuestra. Si no existe, omite la afirmación causal. Al comparar componentes, incorpora verification_summary: UNKNOWN global no invalida una ejecución parcial o histórica. No contabilices esas ejecuciones como componentes sin ninguna evidencia."""
+
+TOOLS=[
+ {"type":"function","function":{"name":"system_memory","description":"Obtiene el uso actual de RAM y swap del PC.","parameters":{"type":"object","properties":{"include_swap":{"type":"boolean","description":"Incluir swap. Por defecto true."}},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_uptime","description":"Obtiene cuánto tiempo lleva encendido el PC.","parameters":{"type":"object","properties":{},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_health","description":"Obtiene un diagnóstico general actual del PC combinando sensores Capsule.","parameters":{"type":"object","properties":{},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_disk","description":"Consulta espacio actual en disco.","parameters":{"type":"object","properties":{"scope":{"type":"string","enum":["root","all"],"description":"root para /; all para todos los volúmenes."},"mount":{"type":["string","null"],"description":"Ruta absoluta de un montaje concreto, o null."}},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_processes","description":"Lista procesos del usuario actual ordenados por CPU o memoria.","parameters":{"type":"object","properties":{"scope":{"type":"string","enum":["user"]},"sort":{"type":"string","enum":["cpu","rss"]},"limit":{"type":"integer","minimum":1,"maximum":100},"sample_ms":{"type":"integer","minimum":100,"maximum":2000}},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_services_failed","description":"Consulta servicios systemd fallidos.","parameters":{"type":"object","properties":{"scope":{"type":"string","enum":["system","user","both"]}},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_updates","description":"Comprueba actualizaciones pendientes del sistema.","parameters":{"type":"object","properties":{},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_temperature","description":"Lee las temperaturas actuales disponibles de CPU, GPU y otros sensores.","parameters":{"type":"object","properties":{},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"system_network","description":"Consulta el estado actual de la red y conexiones del PC.","parameters":{"type":"object","properties":{},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"weather_hourly","description":"Consulta el tiempo actual y pronóstico horario usando la ubicación predeterminada configurada en Capsule.","parameters":{"type":"object","properties":{"location":{"type":"string","enum":["default"]},"hours":{"type":"integer","minimum":1,"maximum":12},"units":{"type":"string","enum":["celsius","fahrenheit"]}},"additionalProperties":False}}},
+ {"type":"function","function":{"name":"app_open","description":"Abre una aplicación de escritorio conocida. Úsala solo cuando el usuario pida abrir o lanzar una aplicación.","parameters":{"type":"object","properties":{"app":{"type":"string","description":"Nombre común de la aplicación, por ejemplo Firefox, Dolphin, Konsole, Kate, Okular o Calculadora."}},"required":["app"],"additionalProperties":False}}},
+]
+
+TOOLS.append(SELF_INSPECT_TOOL)
+MAP_SELF_INSPECT_NAME="self_inspect"
+
+SECRET_FILE=Path.home()/".config/capsule/secrets.env"
+CORE=Path('/usr/bin/capsule-core')
+TRACE_PATH=Path.home()/".local/state/capsule/ai_trace.jsonl"
+CONV_REQUEST_ID=os.environ.get("CAPSULE_REQUEST_ID","")
+
+def _ensure_trace():
+    try:
+        TRACE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        pass
+
+def _write_trace(entry):
+    try:
+        _ensure_trace()
+        # size/retention limit simple: cap ~1MB
+        try:
+            if TRACE_PATH.exists() and TRACE_PATH.stat().st_size > 1_048_576:
+                # rotate
+                bak=TRACE_PATH.with_suffix(".jsonl.old")
+                try:
+                    TRACE_PATH.replace(bak)
+                except Exception:
+                    pass
+        except Exception:
+            pass
+        with open(TRACE_PATH,"a",encoding="utf-8") as f:
+            f.write(json.dumps(entry,ensure_ascii=False,separators=(",",":")))
+            f.write("\n")
+            try:
+                os.chmod(TRACE_PATH,0o600)
+            except Exception:
+                pass
+    except Exception:
+        # never break conversation
+        pass
+
+def read_api_key():
+    key=os.environ.get("FREELLMAPI_API_KEY","").strip()
+    if key:
+        return key
+    try:
+        for line in SECRET_FILE.read_text().splitlines():
+            if line.startswith("FREELLMAPI_API_KEY="):
+                return line.split("=",1)[1].strip()
+    except OSError:
+        pass
+    return ""
+
+def publish_ai(state, detail):
+    try:
+        subprocess.run([str(CORE),"--ai",state,detail,"direct-brain"],
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=0.5)
+    except Exception:
+        pass
+
+def tool_label(name):
+    return {
+        "system_memory":"memoria", "system_uptime":"tiempo de actividad",
+        "system_health":"estado del sistema", "system_disk":"disco",
+        "system_processes":"procesos", "system_services_failed":"servicios",
+        "system_updates":"actualizaciones", "system_temperature":"temperaturas",
+        "system_network":"red", "weather_hourly":"tiempo", "app_open":"aplicación"
+    }.get(name,name)
+
+MAP={"system_memory":"system.memory","system_uptime":"system.uptime","system_health":"system.health","system_disk":"system.disk","system_processes":"system.processes","system_services_failed":"system.services.failed","system_updates":"system.updates","system_temperature":"system.temperature","system_network":"system.network","weather_hourly":"weather.hourly","app_open":"app.open"}
+
+MAP[MAP_SELF_INSPECT_NAME]="self.inspect"
+
+def load_history():
+    try:
+        x=json.loads(HISTORY.read_text())
+        return [m for m in x[-MAX_HISTORY:] if isinstance(m,dict) and m.get("role") in ("user","assistant") and isinstance(m.get("content"),str)]
+    except Exception:
+        return []
+
+def save_history(x):
+    if NO_SAVE:
+        return
+    HISTORY.parent.mkdir(parents=True,exist_ok=True)
+    t=HISTORY.with_suffix(HISTORY.suffix+".tmp")
+    t.write_text(json.dumps(x[-MAX_HISTORY:],ensure_ascii=False,indent=2))
+    t.replace(HISTORY)
+
+def call_model(messages,tools=True):
+    started=time.monotonic()
+    phase='generation' if any(m.get('role')=='tool' for m in messages) else 'selection'
+    record={'phase':phase,'operation':'provider','status':'failed',
+            'provider':'UNKNOWN','model':'UNKNOWN','http_status':None}
+    PHASES.append(record)
+    try:
+        remaining_budget()
+        msg,meta=_call_model(messages,tools)
+        route=meta.get('_routed_via') or {}
+        record.update(status='completed',model=route.get('model') or meta.get('model') or MODEL,
+                      provider=route.get('platform') or route.get('provider') or 'UNKNOWN',
+                      provider_verification='OLLAMA_RESPONSE' if PROVIDER_MODE == 'local' and route.get('platform') == 'ollama' else
+                      'GATEWAY_RESPONSE' if route.get('platform') or route.get('provider') else 'UNKNOWN')
+        record['finish_reason']=(meta.get('choices') or [{}])[0].get('finish_reason')
+        usage=meta.get('usage') or {}
+        record['usage']={k:v for k,v in usage.items() if k in
+            ('prompt_tokens','completion_tokens','total_tokens') and type(v) is int and v>=0}
+        remaining_budget()
+        return msg,meta
+    except Exception as exc:
+        record.update(status='failed', **safe_failure(exc))
+        raise
+    finally:
+        record['seconds']=round(time.monotonic()-started,3)
+
+def _call_model(messages,tools=True):
+    if PROVIDER_MODE == 'local':
+        endpoint,model=local_provider()
+        key=None  # Do not even read cloud credentials for local inference.
+    elif PROVIDER_MODE == 'cloud':
+        endpoint,model=ENDPOINT,MODEL
+        key=read_api_key()
+        if not key: raise ProviderPolicyError('Falta la credencial del proveedor remoto autorizado.')
+    else:
+        raise ProviderPolicyError('Política de proveedor inválida; no se realizó inferencia.')
+    body={"model":model,"messages":messages,"temperature":0.2,"stream":False}
+    if PROVIDER_MODE == 'local':
+        body['reasoning_effort']='none'
+    inspection_context=False
+    for message in messages:
+        if message.get('role')!='tool':continue
+        try: inspection_context |= json.loads(message.get('content','{}')).get('action')=='self.inspect'
+        except (ValueError,TypeError,AttributeError):pass
+    if inspection_context and PROVIDER_MODE == 'cloud':
+        body['model']=INSPECTION_MODEL
+        body['max_tokens']=2048
+        body['reasoning_effort']='low'
+        body['messages']=[*messages,{'role':'system','content':'Da una respuesta breve y fundamentada: evidencia, comparación y límites. Evita repetir el inventario completo.'}]
+    if tools: body.update(tools=TOOLS,tool_choice="auto")
+    identity={'provider': 'ollama' if PROVIDER_MODE=='local' else 'UNKNOWN',
+              'model':model if PROVIDER_MODE=='local' else 'UNKNOWN',
+              'requested_model':body['model'],'provider_mode':PROVIDER_MODE,
+              'scope':'Runtime target; effective cloud route is unknown until response, never infer it.'}
+    body['messages']=[*body.get('messages',messages),{'role':'system','content':
+        'Identidad suministrada por el runtime: '+json.dumps(identity,ensure_ascii=False)+
+        '. No la deduzcas del historial. Solo los resultados de herramientas de ESTE turno acreditan consultas actuales.'}]
+    if PROVIDER_MODE=='local':
+        context,count=local_token_budget(endpoint,model)
+        budget_local_messages(body,CURRENT_HISTORY,context,count)
+    # Attempt metadata is captured BEFORE I/O; a failed response has no route metadata.
+    record = next((p for p in reversed(PHASES) if p.get('operation')=='provider'),None)
+    if record is not None:
+        record['model'] = body['model']
+        record['provider_mode'] = PROVIDER_MODE
+        record['requested_provider'] = 'ollama' if PROVIDER_MODE == 'local' else body['model'].split('/', 1)[0] if '/' in body['model'] else 'UNKNOWN'
+        record['provider_verification'] = 'UNKNOWN_UNTIL_GATEWAY_RESPONSE'
+        record['inspection_inputs']=[{'tool_call_id':m.get('tool_call_id'),
+            'projection_sha256':hashlib.sha256(m['content'].encode()).hexdigest()}
+            for m in messages if m.get('role')=='tool' and isinstance(m.get('content'),str)
+            and _is_inspection_reply(m['content'])]
+
+    headers={"Content-Type":"application/json","User-Agent":"Capsule-Direct/0.3"}
+    if key:headers['Authorization']='Bearer '+key
+    req=urllib.request.Request(endpoint,data=json.dumps(body,ensure_ascii=False).encode(),headers=headers,method="POST")
+    timeout=REQUEST_TIMEOUT
+    timeout=min(timeout,remaining_budget())
+    opener=open_local if PROVIDER_MODE == 'local' else urllib.request.urlopen
+    with opener(req,timeout=timeout) as r: data=json.loads(r.read().decode())
+    if PROVIDER_MODE == 'local':data['_routed_via']={'platform':'ollama','model':model}
+    choices=data.get("choices") or []
+    if not choices: raise RuntimeError("El proveedor no devolvió choices.")
+    if inspection_context and PROVIDER_MODE == 'cloud':data['_capsule_inspection_output_limit']=2048
+    return choices[0].get("message") or {},data
+
+def run_tool(tc):
+    remaining_budget()
+    started=time.monotonic()
+    record={'phase':'execution','operation':'tool','tool':(tc.get('function') or {}).get('name',''),'status':'failed'}
+    PHASES.append(record)
+    try:
+        result=_run_tool(tc)
+        record['status']=result.get('status','FAILED')
+        if record['tool'] == MAP_SELF_INSPECT_NAME:
+            data=require_inspection(result)
+            projection=json.dumps(model_tool_result(MAP_SELF_INSPECT_NAME,result),ensure_ascii=False,separators=(',',':'))
+            record['inspection_receipt']={'observed_at':data['observed_at'],
+                'projection_sha256':hashlib.sha256(projection.encode()).hexdigest(),
+                'components':len(data['components']),'scope':'Current self.inspect execution only; not all component capabilities'}
+        remaining_budget()
+        return result
+    except SelfInspectionFailed:
+        record.update(status='FAILED',error_code='SELF_INSPECTION_FAILED')
+        raise
+    finally:record['seconds']=round(time.monotonic()-started,3)
+
+def _run_tool(tc):
+    f=tc.get("function") or {}; name=f.get("name","")
+    if name not in MAP:
+        return {"status":"NOT_AVAILABLE","error":{"message":"Herramienta no autorizada: "+name}}
+    try:
+        args=json.loads(f.get("arguments") or "{}")
+    except json.JSONDecodeError:
+        return {"status":"FAILED","error":{"message":"Argumentos JSON inválidos."}}
+    if not isinstance(args,dict):
+        return {"status":"FAILED","error":{"message":"Los argumentos deben ser un objeto JSON."}}
+    if name == MAP_SELF_INSPECT_NAME:
+        return inspect_self(args, caller="direct_brain.run_tool")  # No Action observer, activity, trace or AI publication.
+    action_name=MAP[name]
+    action_request_id=str(uuid.uuid4())
+    start_ts=time.monotonic()
+    start_wall=time.time()
+    # Final authority remains capsule_actions: its registered validator accepts/rejects args.
+    try:
+        result=action_activity(action_name, lambda: dispatch(ActionRequest(
+            action=action_name,parameters=args,request_id=action_request_id,
+            origin="capsule-direct-agent",deadline=MODEL_DEADLINE)).to_dict(), publish_ai)
+    except Exception as e:
+        result={"status":"FAILED","error":{"message":str(e)}}
+    end_ts=time.monotonic()
+    end_wall=time.time()
+    source=result.get("source",{}) if isinstance(result,dict) else {}
+    entry={
+        "ts":int(time.time()),
+        "type":"tool",
+        "request_id":CONV_REQUEST_ID,
+        "action_request_id":action_request_id,
+        "tool":name,
+        "action":action_name,
+        "status":result.get("status") if isinstance(result,dict) else "FAILED",
+        "provider":source.get("provider"),
+        "observed_at":source.get("observed_at"),
+        "cached":bool(source.get("cached",False)),
+        "stale":bool(source.get("stale",False)),
+        "start_wall":start_wall,
+        "end_wall":end_wall,
+        "duration_ms":round((end_ts-start_ts)*1000,3)
+    }
+    if name=='app_open':
+        data=result.get('data') or {}
+        entry['launch']={k:data[k] for k in ('app','pid','exit_code','launch_status','window_verified','verification','method','scope','cleanup','cleanup_plugin','startup_errors','error_type','errno','launch_duration_ms','verification_duration_ms') if k in data}
+    _write_trace(entry)
+    return result
+
+def model_tool_result(name, result):
+    # Keep the full Inspector result local; send bounded, scoped evidence to the model.
+    if name != MAP_SELF_INSPECT_NAME or not isinstance(result.get('data'), dict):
+        return result
+    report = result['data']
+    components = []
+    for component in report.get('components', []):
+        row = {k: component[k] for k in ('id', 'name', 'existence', 'operability',
+            'operability_scope', 'verified_capabilities') if k in component}
+        verified = component.get('verified_capabilities', [])
+        row['verification_summary'] = {
+            'whole_component': component.get('operability', 'UNKNOWN'),
+            'current_scoped_execution': 'VERIFIED_FOR_LISTED_CAPABILITIES_ONLY' if verified else 'UNKNOWN',
+            'current_capabilities': verified,
+            'historical_execution': [
+                {'from': link.get('from'), 'to': link.get('to'),
+                 'relationship_status': link.get('relationship_status'),
+                 'records': [{k: record[k] for k in ('source', 'observed_at', 'valid_until',
+                    'expired', 'scope', 'action', 'record_identity') if k in record}
+                    for record in link.get('historical_evidence_records', [])[-1:]]}
+                for link in report.get('links', [])
+                if component.get('id') in (link.get('from'), link.get('to'))
+                and link.get('relationship_status') == 'HISTORICALLY_OBSERVED'],
+            'limits': 'Scoped or historical success does not certify the entire component. Whole-component UNKNOWN does not erase these executions.'}
+        components.append(row)
+    links = []
+    for link in report.get('links', []):
+        row = {k: link[k] for k in ('from', 'to', 'declared', 'source_matches_registry',
+            'relationship_status', 'evidence_class', 'current_evidence',
+            'historical_evidence_expired') if k in link}
+        source = link.get('source_evidence', {})
+        if link.get('relationship_status') in ('CURRENTLY_VERIFIED','HISTORICALLY_OBSERVED'):
+            row['source_evidence'] = {k: source[k] for k in ('path', 'line') if k in source}
+        records = link.get('historical_evidence_records', [])
+        row['historical_evidence_records'] = [{k: e[k] for k in ('source', 'observed_at',
+            'valid_until', 'expired', 'scope', 'action', 'producer', 'event', 'event_identity',
+            'episode_identity', 'record_id', 'record_identity', 'same_boot') if k in e} for e in records[-1:]]
+        row['historical_records_omitted'] = max(0, len(records)-1)
+        links.append(row)
+    data = {k: report[k] for k in ('version', 'observed_at', 'capabilities',
+        'last_living_event', 'relationship_sources', 'evidence_policy', 'execution_context') if k in report}
+    data.update(components=components, links=links)
+    v1 = report.get('self_inspector_v1')
+    if isinstance(v1, dict):
+        # Reuse the existing Inspector; omit duplicated raw runtime evidence and links.
+        data['self_inspector_v1'] = {
+            **{k: v1[k] for k in ('version', 'inspected_at', 'summary', 'limits') if k in v1},
+            'components': {key: {k: row[k] for k in ('status', 'scope', 'observed_at', 'freshness') if k in row}
+                           for key, row in v1.get('components', {}).items()},
+            'weaknesses': [{k: row[k] for k in ('component', 'title', 'severity', 'confidence', 'impact', 'recommendation') if k in row}
+                           for row in v1.get('weaknesses', [])],
+            'evidence_reference': 'Compare components and links in this same report; UNKNOWN is not failure. No automatic ranking.'}
+
+    if isinstance(report.get('observed_at'),(int,float)):
+        data['observed_at_utc']=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(report['observed_at']))
+    return {**{k: result[k] for k in ('status', 'action', 'parameters', 'source',
+        'duration_ms', 'effects', 'schema_version', 'error') if k in result}, 'data': data,
+        'model_projection': 'Scoped summary, at most one historical record per link; full report remains local. Runtime details and other records omitted, not absent. UNKNOWN is not failure.'}
+
+def _is_inspection_reply(content):
+    try:return json.loads(content).get('action')=='self.inspect'
+    except (ValueError,TypeError,AttributeError):return False
+
+
+def with_runtime_identity(answer, meta):
+    route=meta.get('_routed_via') or {}
+    provider=route.get('platform') or route.get('provider') or 'UNKNOWN'
+    model=route.get('model') or meta.get('model') or 'UNKNOWN'
+    return 'Runtime: proveedor='+str(provider)+'; modelo='+str(model)+'.\n\n'+answer
+
+
+def render_inspection_answer(content, report, meta):
+    """Render facts from the actual report; admit only a model-selected report ID.
+
+    Free model prose cannot certify runtime, operating system or historical success.
+    This is an output boundary for self.inspect, not another evaluator or tool.
+    """
+    rows=report['self_inspector_v1']['components']
+    priority=None
+    selection_valid=False
+    try:
+        text=content.strip()
+        if text.startswith('```'):
+            text=re.sub(r'^```(?:json)?\s*|\s*```$','',text)
+        choice=json.loads(text)
+        schema_valid=isinstance(choice,dict) and set(choice)=={'priority_component'}
+        value=choice.get('priority_component') if schema_valid else None
+        selection_valid=schema_valid and value is None
+        if isinstance(value,str) and value in rows and rows[value].get('status') in ('DEGRADED','UNKNOWN'):
+            priority=value
+            selection_valid=True
+    except (ValueError,TypeError):pass
+    at=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime(report['observed_at']))
+    lines=['Informe determinista de Self-Inspector — no es razonamiento libre del LLM.', 'Hechos verificados por el inspector',
+           'self.inspect: SUCCESS; informe '+at+'; '+str(len(rows))+' componentes. Los estados conservan el alcance de cada comprobación.']
+    for key,row in rows.items():
+        if row.get('status') in ('ACTIVE','DEGRADED','DISABLED'):
+            lines.append('- '+key+': '+row['status']+' — '+row.get('scope','Alcance no especificado'))
+    links=report['links']
+    lines.append('Relaciones: '+str(sum(e.get('relationship_status')=='CURRENTLY_VERIFIED' for e in links))+
+                 ' verificadas actualmente; '+str(sum(e.get('relationship_status')=='HISTORICALLY_OBSERVED' for e in links))+' observadas históricamente. Historial no acredita operación actual.')
+    lines.append('\nInferencias')
+    if priority:
+        status=rows[priority]['status']
+        lines.append('Prioridad de revisión propuesta por el modelo: '+priority+' ['+status+']. '+
+                     ('Criterio: el inspector registra una limitación en la comprobación indicada; no demuestra un fallo global ni su causa.' if status=='DEGRADED' else
+                      'Criterio: falta verificación operativa; UNKNOWN no es un fallo.'))
+        lines.append('Esta prioridad es una inferencia acotada, no prueba que sea la mayor debilidad de toda la arquitectura.')
+    elif selection_valid:
+        lines.append('El modelo no prioriza ningún componente; no se acredita una mayor debilidad única con esta evidencia.')
+    else:
+        lines.append('No se obtuvo del modelo una prioridad de revisión validada contra el informe; no se acredita una mayor debilidad única. Se omite su prosa no verificable.')
+    unknown=[key for key,row in rows.items() if row.get('status')=='UNKNOWN']
+    lines.extend(['\nNo verificado','Operación actual: '+(', '.join(unknown) or 'ningún componente en UNKNOWN')+'.',
+                  'Distribución Linux: no comprobada por esta consulta. El catálogo y el conocimiento general no prueban estados, relaciones ni éxitos históricos.'])
+    return with_runtime_identity('\n'.join(lines),meta),{'priority_component':priority,'selection_valid':selection_valid,'free_model_prose_used':False}
+
+
+def inspection_priority_payload(result, report):
+    """Bounded facts for optional model prioritization; full report renders locally."""
+    return {'status':result['status'],'action':'self.inspect','source':result.get('source'),
+            'data':{'version':report['version'],'observed_at':report['observed_at'],
+                    'components':report['self_inspector_v1']['components']}}
+
+
+INSPECTION_PRIORITY_INSTRUCTION = (
+    'self.inspect acaba de ejecutarse en este turno. La salida final es un informe determinista de hechos, no tu prosa. '
+    'Propón solo una prioridad de revisión: id con status DEGRADED o UNKNOWN del informe, o null. '
+    'Devuelve SOLO {"priority_component":"id"} o {"priority_component":null}. '
+    'No escribas explicaciones ni solicites herramientas. UNKNOWN no significa fallo; no se acredita una mayor debilidad.')
+
+
+def retain_latest_inspection(messages):
+    # Every protocol reply survives; shared report fields need not be sent repeatedly.
+    replies=[]
+    for message in messages:
+        if message.get('role') != 'tool': continue
+        try: result=json.loads(message['content'])
+        except (ValueError,KeyError,TypeError): continue
+        if result.get('action')=='self.inspect' and isinstance(result.get('data'),dict):
+            replies.append((message,result))
+    if len(replies)<2:return
+    latest_message,latest=replies[-1]
+    def differences(old,new,path=''):
+        if type(old) is type(new) and old==new:return {}
+        if isinstance(old,dict) and isinstance(new,dict):
+            delta={}
+            for key,value in old.items():
+                at=path+'/'+str(key).replace('~','~0').replace('/','~1')
+                delta.update(differences(value,new[key],at) if key in new else {at:value})
+            for key in new.keys()-old.keys():
+                at=path+'/'+str(key).replace('~','~0').replace('/','~1')
+                delta[at]={'field_absent_in_earlier_snapshot':True}
+            return delta
+        if isinstance(old,list) and isinstance(new,list) and len(old)==len(new):
+            delta={}
+            for index,(a,b) in enumerate(zip(old,new)):delta.update(differences(a,b,path+'/'+str(index)))
+            return delta
+        return {path:old}
+    for message,old in replies[:-1]:
+        prior={k:v for k,v in old.items() if k!='data'}
+        prior['earlier_snapshot']={'compared_with_tool_call_id':latest_message['tool_call_id'],
+            'observed_at':old['data'].get('observed_at'),
+            'differing_earlier_values_by_json_pointer':differences(old['data'],latest['data']),
+            'scope':'Only fields identical to the later report omitted; differences preserve earlier values. These are earlier observations, not current verification.'}
+        message['content']=json.dumps(prior,ensure_ascii=False,separators=(',',':'))
+
+def ask(prompt):
+    global MODEL_DEADLINE,CANCELLED
+    MODEL_DEADLINE=time.monotonic()+REQUEST_TIMEOUT
+    PHASES.clear();CANCELLED=False
+    view=query_view(prompt)
+    if view is not None:
+        result=run_tool({"function":{"name":MAP_SELF_INSPECT_NAME,"arguments":json.dumps({"view":view})}})
+        return result.get("answer","UNKNOWN"),[{"tool":MAP_SELF_INSPECT_NAME,"status":result["status"]}],{"model":"none","provider":"deterministic-local","inspection":result,"llm_called":False}
+    inspection_required=requests_inspection(prompt)
+    weather_required=requires_current_weather(prompt)
+    if weather_required and not any(t.get('function',{}).get('name')=='weather_hourly' for t in TOOLS):
+        raise WeatherEvidenceMissing('weather_hourly no disponible')
+    hist=load_history()
+    CURRENT_HISTORY[:]=conversation_context(hist)
+    system=SYSTEM
+    system += ANSWER_EVIDENCE_RULES
+    msgs=[{"role":"system","content":system},*conversation_context(hist),{"role":"user","content":prompt}]
+    if weather_required:
+        msgs.append({'role':'system','content':'Esta solicitud requiere datos meteorológicos actuales. Usa weather_hourly. Los pronósticos del historial no son datos actuales. Si no puedes obtener evidencia nueva, declara esa limitación; no reproduzcas valores históricos como actuales.'})
+    # Reuse existing pure exact-intent rules; no router inference or new provider.
+    from capsule_router import extraer_app, norm
+    opening_app=extraer_app(norm(prompt))
+    used=[]
+    explicit_report=None
+    publish_ai("working","Consultando al modelo…")
+    request_started=time.time()
+    try:
+        if inspection_required:
+            # Explicit read-only request: dispatch before inference, even when the
+            # provider cannot force tools or would return text without tool_calls.
+            tc={'id':'inspection-'+uuid.uuid4().hex,'type':'function',
+                'function':{'name':MAP_SELF_INSPECT_NAME,'arguments':'{}'}}
+            result=run_tool(tc)
+            used.append({'tool':MAP_SELF_INSPECT_NAME,'status':result.get('status')})
+            explicit_report=require_inspection(result)
+            delivered=inspection_priority_payload(result,explicit_report)
+            content=json.dumps(delivered,ensure_ascii=False,separators=(',',':'))
+            receipt=PHASES[-1]['inspection_receipt']
+            receipt['full_projection_sha256']=receipt['projection_sha256']
+            receipt['projection_sha256']=hashlib.sha256(content.encode()).hexdigest()
+            msgs.append({'role':'assistant','content':None,'tool_calls':[tc]})
+            msgs.append({'role':'tool','tool_call_id':tc['id'],'content':content})
+            msgs.append({'role':'system','content':INSPECTION_PRIORITY_INSTRUCTION})
+        for round_number in range(MAX_ROUNDS):
+            if opening_app and round_number==0 and not inspection_required:
+                msg={'tool_calls':[{'id':'app-'+uuid.uuid4().hex,'type':'function',
+                    'function':{'name':'app_open','arguments':json.dumps({'app':opening_app})}}]}
+                meta={'deterministic_app_request':True}
+            else:msg,meta=call_model(msgs,not inspection_required)
+            calls=msg.get("tool_calls") or []
+            if inspection_required and calls:raise SelfInspectionFailed()
+            if (meta.get('choices') or [{}])[0].get('finish_reason')=='length':raise OutputTruncated()
+            if not calls:
+                if weather_required:raise WeatherEvidenceMissing('El modelo no ejecutó weather_hourly')
+                publish_ai("streaming","Preparando respuesta…")
+                ans=str(msg.get("content") or "").strip()
+                if not ans: raise RuntimeError("Respuesta vacía.")
+                if transport_error_literal(ans):raise ReplayedTransportError("Diagnóstico de transporte reproducido por el modelo")
+                if inspection_required:
+                    ans,analysis=render_inspection_answer(ans,explicit_report,meta)
+                    meta={**meta,'inspection_analysis':analysis}
+                break
+            msgs.append(msg)
+            verified_weather=None
+            for tc in calls:
+                name=(tc.get("function") or {}).get("name","")
+                if weather_required and name!='weather_hourly':raise WeatherEvidenceMissing('Herramienta distinta de la fuente meteorológica autorizada')
+                result=run_tool(tc)
+                tool_receipt={"tool":name,"status":result.get("status")}
+                if name=='app_open':tool_receipt['app_receipt']=app_receipt(result)
+                used.append(tool_receipt)
+                if name == MAP_SELF_INSPECT_NAME:
+                    explicit_report=require_inspection(result)
+                    inspection_required=True
+
+                payload=inspection_priority_payload(result,explicit_report) if name==MAP_SELF_INSPECT_NAME else model_tool_result(name,result)
+                content=json.dumps(payload,ensure_ascii=False,separators=(',',':'))
+                if name==MAP_SELF_INSPECT_NAME:
+                    receipt=PHASES[-1]['inspection_receipt']
+                    receipt['full_projection_sha256']=receipt['projection_sha256']
+                    receipt['projection_sha256']=hashlib.sha256(content.encode()).hexdigest()
+                msgs.append({"role":"tool","tool_call_id":tc.get("id",""),"content":content})
+                retain_latest_inspection(msgs)
+                if name == MAP_SELF_INSPECT_NAME:
+                    # Reuse the same bounded priority instruction after a model-requested inspection.
+                    msgs.append({'role':'system','content':INSPECTION_PRIORITY_INSTRUCTION})
+                if weather_required and name=='weather_hourly':
+                    receipt=weather_receipt(result,request_started)
+                    if receipt is None:raise WeatherEvidenceMissing('weather_hourly no aportó evidencia fresca válida')
+                    verified_weather=(result,receipt)
+            if weather_required and verified_weather is not None:
+                result,receipt=verified_weather
+                ans=result['answer']  # Existing Action renderer, no invented forecast or model rewrite.
+                meta={**meta,'weather_evidence':receipt,'deterministic_weather_answer':True}
+                break
+            # The selected health Action already provides the deterministic assessment.
+            # Do not spend another model request rewriting its evidence and recommendations.
+            if len(calls)==1 and name=='app_open':
+                ans=result.get('answer') or 'No se obtuvo un resultado de apertura válido.'
+                meta={**meta,'deterministic_app_answer':True}
+                break
+            if len(calls) == 1 and name == 'system_health':
+                ans = result.get('answer') or 'UNKNOWN — la consulta de salud no devolvió una evaluación.'
+                meta = {**meta, 'health_status': result.get('status'), 'deterministic_assessment': True}
+                break
+        else:
+            if weather_required:raise WeatherEvidenceMissing('Sin evidencia meteorológica al cerrar')
+            msgs.append({"role":"system","content":"Responde ahora usando los resultados obtenidos. No solicites más herramientas."})
+            publish_ai("streaming","Preparando respuesta…")
+            msg,meta=call_model(msgs,False); ans=str(msg.get("content") or "").strip()
+            if not ans: raise RuntimeError("No se obtuvo respuesta final.")
+            if transport_error_literal(ans):raise ReplayedTransportError("Diagnóstico de transporte reproducido por el modelo")
+            if (meta.get('choices') or [{}])[0].get('finish_reason')=='length':raise OutputTruncated()
+        ans=validate_tool_receipts(ans,used,explicit_report is not None)
+        save_history(hist+[{"role":"user","content":prompt},{"role":"assistant","content":ans}])
+    except Exception as exc:
+        # Preserve cancellation as cancellation, not a normal assistant answer.
+        _write_trace({"ts":int(time.time()),"type":"request_summary","request_id":CONV_REQUEST_ID,"tool_count":len(used),"tools":used,"status":"cancelled" if isinstance(exc,DirectCancelled) else "failed","duration_s":round(time.time()-request_started,3),"phases":PHASES,"error":safe_failure(exc)})
+        raise
+    _write_trace({"ts":int(time.time()),"type":"request_summary","request_id":CONV_REQUEST_ID,"tool_count":len(used),"tools":used,"status":"completed","duration_s":round(time.time()-request_started,3),"phases":PHASES,"inspection_analysis":meta.get("inspection_analysis")})
+    return ans,used,meta
+
+def main():
+    if len(sys.argv)<2:
+        print('Uso: capsule-direct-agent "pregunta"',file=sys.stderr); return 2
+    start=time.monotonic();outcome='failed';kind=None;code=1
+    previous=signal.signal(signal.SIGTERM,cancel_response)
+    try:
+        ans,used,meta=ask(" ".join(sys.argv[1:]).strip())
+        code=1 if meta.get("inspection",{}).get("status")=="FAILED" or meta.get("health_status")=="FAILED" else 0
+        outcome='completed' if code==0 else 'failed'
+        print(ans)
+        routed=meta.get("_routed_via") or {}
+        print("\n[direct] tools=%s · modelo=%s · %.2fs"%(json.dumps(used,ensure_ascii=False),routed.get("model") or meta.get("model") or MODEL,time.monotonic()-start),file=sys.stderr)
+    except DirectCancelled:
+        kind='cancelled';outcome='cancelled';code=130
+        print('Respuesta detenida. No se han deshecho operaciones del sistema.')
+    except (ContextExhausted,OutputTruncated) as exc:
+        kind=exc.code.casefold()
+        print(exc.code+' — no hay espacio suficiente para una respuesta completa; no se presenta un análisis parcial.')
+    except ToolProvenanceFailed:
+        kind='tool_provenance_failed'
+        print('TOOL_PROVENANCE_FAILED — no existe un recibo SUCCESS del turno que respalde la ejecución afirmada.')
+    except ProviderPolicyError as e:
+        kind='provider_policy'
+        print(str(e))  # Fixed local messages; no provider payload or credentials.
+    except SelfInspectionFailed:
+        kind='self_inspection_failed'
+        print('SELF_INSPECTION_FAILED — self.inspect no devolvió un informe válido. No puedo generar una conclusión arquitectónica sin esa evidencia.')
+    except WeatherEvidenceMissing:
+        kind='weather_evidence_missing'
+        print('No tengo evidencia meteorológica actual verificada para esta solicitud. No puedo dar un pronóstico actual sin consultar weather_hourly correctamente. Puedes reintentar.')
+    except ReplayedTransportError:
+        kind='replayed_transport_error'
+        print('El modelo repitió un error anterior; esta respuesta no acredita una consulta actual. Puedes reintentar.')
+    except urllib.error.HTTPError as e:
+        kind='http_error'
+        phase=PHASES[-1]['phase'] if PHASES else 'startup'
+        print('El proveedor devolvió HTTP '+str(e.code)+' en la fase '+phase+'. No tengo una respuesta actual completa.')
+    except (TimeoutError,urllib.error.URLError) as e:
+        kind='timeout' if isinstance(e,TimeoutError) or isinstance(getattr(e,'reason',None),TimeoutError) else 'transport'
+        phase=PHASES[-1]['phase'] if PHASES else 'startup'
+        detail='Se agotó el límite de 45 segundos' if kind=='timeout' else 'No pude contactar con el proveedor'
+        print(detail+' en la fase '+phase+'. No tengo una respuesta actual completa. Puedes reintentar.')
+    except Exception:
+        kind='runtime'
+        print('Capsule Direct no pudo completar la respuesta. Consulta el registro técnico.')
+    finally:
+        signal.signal(signal.SIGTERM,previous)
+        if not CONV_REQUEST_ID:publish_ai('incomplete' if outcome=='cancelled' else outcome,'Respuesta lista' if outcome=='completed' else 'Respuesta detenida' if outcome=='cancelled' else 'No pude completar la respuesta')
+        print('[direct-result] '+json.dumps({'outcome':outcome,'error_kind':kind,'seconds':round(time.monotonic()-start,3),'phase_seconds':{key:round(sum(x.get('seconds',0) for x in PHASES if (x.get('operation')=='provider' if key=='provider' else x.get('phase')==key)),3) for key in ('provider','selection','execution','generation')},'phases':PHASES},ensure_ascii=False,separators=(',',':')),file=sys.stderr)
+    return code
+
+if __name__=="__main__": raise SystemExit(main())

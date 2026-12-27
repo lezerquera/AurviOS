@@ -1,0 +1,1210 @@
+#!/usr/bin/env python3
+"""Capsule Core v1.0
+
+Small shared state/event service for Capsule.
+- AI state arrives from Capsule AI through a local Unix datagram socket.
+- Vigía state and alerts arrive the same way (--vigia / --event).
+- Network state comes from NetworkManager D-Bus signals.
+- QML reads one compact JSON snapshot through --read.
+- Lifecycle follows Capsule Island's notify-watch.py pattern: runtime dir, flock,
+  permanent systemd ownership, serialized dispatch and durable Living.
+
+No system telemetry is duplicated here; KDE/ksystemstats remains the right source
+for CPU/RAM/GPU/disk telemetry. Core holds state+events only: actions live in
+the runtime (capsule_runtime.py).
+"""
+from __future__ import annotations
+
+# Install signal intent before loading application dependencies. No I/O or locks
+# in the Python signal handler. All draining runs in the main execution context.
+import signal
+import sys
+_STOP_REQUESTED = False
+
+def request_stop(signum=None, frame=None):
+    global _STOP_REQUESTED
+    _STOP_REQUESTED = True
+
+if __name__ == "__main__" and sys.argv[1:] == ["--daemon"]:
+    signal.signal(signal.SIGTERM, request_stop)
+    signal.signal(signal.SIGINT, request_stop)
+
+import fcntl
+import base64
+import hashlib
+import json
+import os
+import re
+from pathlib import Path
+import socket
+import queue
+import select
+import tempfile
+import threading
+import time
+import uuid
+
+RUNTIME_BASE = Path(os.environ.get("XDG_RUNTIME_DIR", f"/run/user/{os.getuid()}"))
+RUNTIME = RUNTIME_BASE / "capsule-core"
+STATE = RUNTIME / "state.json"
+HEARTBEAT = RUNTIME / "heartbeat"
+LOCK = RUNTIME / "lock"
+SOCKET = RUNTIME / "control.sock"
+PROTOCOL_VERSION = 2
+ISLAND_FEED = 'org.capsuleos.CoreState'
+ISLAND_FEED_PATH = '/org/capsuleos/CoreState'
+
+# Pure semantics; no producers or visual consumers are changed by this adapter.
+sys.dont_write_bytecode = True
+BUNDLED_LIB = Path(__file__).resolve().parent.parent / 'lib/capsule'
+sys.path.insert(0, str(BUNDLED_LIB if BUNDLED_LIB.is_dir() else Path.home() / '.local/lib/capsule'))
+# Shadow connectivity hook – activated via CAPSULE_CONNECTIVITY_SHADOW
+import os
+_SHADOW_ENABLED = os.getenv('CAPSULE_CONNECTIVITY_SHADOW') == '1'
+connectivity_shadow = None
+if _SHADOW_ENABLED:
+    try:
+        import connectivity_shadow
+    except Exception as e:
+        print('Shadow import failed: ' + type(e).__name__, file=sys.stderr)
+        connectivity_shadow = None
+
+from living_state import LivingStateEngine
+try:
+    from capsule_functional_health import FunctionalHealth, periodic_snapshot, session_awake
+except Exception:
+    FunctionalHealth = None
+from capsule_core_probe import health_probe, process_identity, service_context
+
+ACTIVITY_ENABLED = os.environ.get('CAPSULE_ACTIVITY_TRANSPORT') == '1'
+ACTIVITY_FILE = Path(os.environ.get('XDG_STATE_HOME', str(Path.home()/'.local/state'))) / 'capsule/activities/checkpoint.json'
+if ACTIVITY_ENABLED:
+    from activity_registry import ActivityError
+    from activity_store import Checkpoint as ActivityCheckpoint
+    from activity_client import request as activity_request
+
+LIVING_FILE = Path(os.environ.get('XDG_STATE_HOME', str(Path.home()/'.local/state'))) / 'capsule/living.json'
+
+
+def boot_id():
+    return Path('/proc/sys/kernel/random/boot_id').read_text().strip()
+
+
+def load_living():
+    try:
+        raw = json.loads(LIVING_FILE.read_text())
+    except FileNotFoundError:
+        return LivingStateEngine()
+    if not isinstance(raw, dict) or raw.get('version') != 1:
+        raise ValueError('Unsupported Living checkpoint')
+    return LivingStateEngine.from_dict(raw['engine'], new_session=raw['boot_id'] != boot_id())
+
+
+def living_delivery(cursor, now=None):
+    """Read one atomic checkpoint for both current semantics and delivery.
+
+    An empty string initializes at tail. Cursors are opaque anchors, not global
+    producer sequences. No changes to checkpoint or Foundation are required.
+    """
+    current_boot = boot_id()
+    try:
+        raw = json.loads(LIVING_FILE.read_text())
+    except FileNotFoundError:
+        raw = {'version': 1, 'boot_id': current_boot, 'engine': LivingStateEngine().to_dict()}
+    if not isinstance(raw, dict) or raw.get('version') != 1:
+        raise ValueError('Invalid Living checkpoint')
+    engine = LivingStateEngine.from_dict(raw['engine'], new_session=raw['boot_id'] != current_boot)
+    history = engine.data['history']
+    epoch = [current_boot, raw['boot_id']]
+    def anchor(record):
+        # Digest also distinguishes replaced/restored records with reused identity.
+        digest = hashlib.sha256(json.dumps(record, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+        return [record['producer'], record['sequence'], record['event_id'], digest]
+    tail = anchor(history[-1]) if history else None
+    def encode(value):
+        return base64.urlsafe_b64encode(json.dumps(value, separators=(',', ':')).encode()).decode().rstrip('=')
+    next_cursor = encode({'v': 1, 'epoch': epoch, 'anchor': tail})
+    records = []
+    continuity = 'initialization' if not cursor else 'discontinuity'
+    if cursor:
+        try:
+            if not isinstance(cursor, str) or len(cursor) > 2048:
+                raise ValueError('Invalid cursor')
+            decoded = json.loads(base64.b64decode(cursor + '=' * (-len(cursor) % 4), altchars=b'-_', validate=True))
+            if not isinstance(decoded, dict) or set(decoded) != {'v', 'epoch', 'anchor'} or decoded['v'] != 1 or decoded['epoch'] != epoch:
+                raise ValueError('Incompatible cursor')
+            target = decoded['anchor']
+            if target is None:
+                # At capacity an initially empty cursor cannot prove no overflow.
+                if len(history) < 64:
+                    continuity, records = 'normal', history
+            else:
+                for i, record in enumerate(history):
+                    if anchor(record) == target:
+                        continuity, records = 'normal', history[i + 1:]
+                        break
+        except (ValueError, TypeError, UnicodeError):
+            pass
+    return {'snapshot': engine.snapshot(time.time() if now is None else now),
+            'records': records, 'cursor': next_cursor, 'continuity': continuity}
+
+
+def save_living(engine):
+    LIVING_FILE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    raw = {'version': 1, 'boot_id': boot_id(), 'engine': engine.to_dict()}
+    fd, name = tempfile.mkstemp(prefix='.living-', dir=LIVING_FILE.parent)
+    try:
+        with os.fdopen(fd, 'w') as handle:
+            json.dump(raw, handle, ensure_ascii=False, separators=(',', ':'))
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(name, LIVING_FILE)
+        directory = os.open(LIVING_FILE.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
+    finally:
+        try:
+            os.unlink(name)
+        except FileNotFoundError:
+            pass
+
+
+
+def ensure_runtime() -> None:
+    RUNTIME.mkdir(mode=0o700, parents=True, exist_ok=True)
+    try:
+        os.chmod(RUNTIME, 0o700)
+    except OSError:
+        pass
+
+
+def atomic_json(path: Path, value: dict) -> None:
+    ensure_runtime()
+    fd, name = tempfile.mkstemp(prefix="." + path.name, dir=RUNTIME)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(value, f, ensure_ascii=False, separators=(",", ":"))
+            f.flush()
+            os.fsync(f.fileno())
+        os.chmod(name, 0o600)
+        os.replace(name, path)
+    finally:
+        try:
+            os.unlink(name)
+        except FileNotFoundError:
+            pass
+
+
+def default_state() -> dict:
+    now = time.time()
+    return {
+        "version": 1,
+        "seq": 0,
+        "updated": now,
+        "ai": {"state": "idle", "detail": "", "task": "", "updated": 0},
+        "network": {"state": "unknown", "connected": False, "updated": 0},
+        "vigia": {"state": "unknown", "last_check": 0, "alerts": [], "updated": 0},
+        "last_event": {"seq": 0, "type": "", "updated": 0, "data": {}},
+    }
+
+
+def daemon_alive() -> bool:
+    # connect() tests a real AF_UNIX listener without publishing an event.
+    probe = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+    try:
+        probe.connect(str(SOCKET))
+        return True
+    except OSError:
+        return False
+    finally:
+        probe.close()
+
+
+def ensure_daemon(wait: float = 0.8) -> bool:
+    # Historical CLI spelling; never creates a daemon or heartbeat.
+    return health_probe(SOCKET, timeout=wait).get('ready') is True
+
+
+def send_message(payload: dict) -> bool:
+    # Keep legacy fire-and-forget semantics for compatibility with the old Core
+    # during handoff. Success means sent, NOT durably committed.
+    data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()
+    if len(data) > 65535:
+        return False
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
+        try:
+            client.settimeout(0.3)
+            client.sendto(data, str(SOCKET))
+            return True
+        except OSError:
+            return False
+
+
+def read_snapshot(cursor=None):
+    try:
+        result = json.loads(STATE.read_text())
+        if not isinstance(result, dict) or result.get('version') != 1:
+            raise ValueError('invalid state')
+    except (OSError, ValueError):
+        return 1, {'available': False, 'error': 'snapshot_unavailable'}
+    result['core_read'] = {'source': 'checkpoint', 'live_checked': False}
+    if cursor is None:
+        try:
+            result['living'] = load_living().snapshot(time.time())
+        except (OSError, ValueError, TypeError, KeyError):
+            result['living'] = {'version': 1, 'available': False, 'error': 'invalid_checkpoint'}
+            return 1, result
+    else:
+        try:
+            delivery = living_delivery(cursor)
+            result['living'] = delivery['snapshot']
+            result['living_delivery'] = delivery
+        except (OSError, ValueError, TypeError, KeyError):
+            result['living_delivery'] = {'available': False}
+            return 1, result
+    return 0, result
+
+
+class CoreInbox(queue.Queue):
+    """Process-local diagnostics; counted under the existing queue lock."""
+    def __init__(self, maxsize):
+        super().__init__(maxsize)
+        self.admitted_total = self.dispatch_started_total = self.depth_high_water = 0
+
+    def _put(self, item):
+        super()._put(item)
+        self.admitted_total += 1
+        self.depth_high_water = max(self.depth_high_water, self._qsize())
+
+    def _get(self):
+        item = super()._get()
+        self.dispatch_started_total += 1
+        return item
+
+    def transport_snapshot(self):
+        with self.mutex:
+            return {'admitted_total': self.admitted_total,
+                    'dispatch_started_total': self.dispatch_started_total,
+                    'queued': self._qsize(), 'queue_peak': self.depth_high_water,
+                    'queue_capacity': self.maxsize}
+
+
+class Core:
+    def __init__(self) -> None:
+        self.activities = None
+        self.activity_sweep_at = 0.0
+        self.state = None
+        self._owns_state = False
+        self.living = None
+        self.loop = None
+        self.sock = None
+        self.lock_file = None
+        self.dbus_ok = False
+        self.inbox = CoreInbox(maxsize=256)
+        self.reply_send_errors = 0
+        self.island_bus = None
+        self.island_bus_pending = None
+        self.island_object = None
+        self.island_signal = None
+        self.island_generation = uuid.uuid4().hex
+        self.island_retry_at = 0
+        try:
+            self.functional_health = FunctionalHealth(RUNTIME, boot_id()) if FunctionalHealth else None
+        except Exception:
+            self.functional_health = None
+        self.receiver_stop = threading.Event()
+        self.thread = None
+        self.receiver_error = None
+        self.failure = False
+        self.glib = None
+        self.timer = None
+        self.wake = None
+        self.sources = []
+        self.receiver_done = threading.Event()
+        self.bound_identity = None
+        self.identity = process_identity(os.getpid())
+
+    def load_owned_state(self) -> None:
+        if not self._owns_state:
+            raise RuntimeError("Core state requires exclusive ownership")
+        try:
+            self.state = json.loads(STATE.read_text())
+            if not isinstance(self.state, dict) or self.state.get('version') != 1:
+                raise ValueError('Invalid Core snapshot; preserved')
+        except FileNotFoundError:
+            self.state = default_state()
+        self.state.setdefault("version", 1)
+        self.state.setdefault("seq", 0)
+        self.state.setdefault("ai", default_state()["ai"])
+        self.state.setdefault("network", default_state()["network"])
+        self.state.setdefault("vigia", default_state()["vigia"])
+        self.state.setdefault("last_event", default_state()["last_event"])
+        self.state.setdefault("vigia_pending", [])
+        self.state.setdefault("vigia_acks", {})
+
+    def load_living_context(self):
+        if not self._owns_state:
+            raise RuntimeError("Living context requires ownership")
+        try:
+            self.living = load_living()
+            self.state['living'] = self.living.snapshot(time.time())
+        except (OSError, ValueError, TypeError, KeyError):
+            # Preserve corrupt/unsupported evidence; do not overwrite it.
+            self.living = None
+            self.state['living'] = {'version': 1, 'available': False, 'error': 'invalid_checkpoint'}
+
+    def update_offer_seen(self, offer):
+        return bool(self.living is None or 'updates:'+offer['id'] in self.living.data['seen_ids'])
+
+    def living_event(self, message):
+        if not self._owns_state or self.living is None:
+            return {'accepted': False, 'persisted': False, 'error': 'living_unavailable'}
+        raw = message.get('data')
+        if isinstance(raw,dict) and raw.get('producer') == 'capsule.updates.v1':
+            offer = self.state.get('update_offer')
+            if (not offer or raw.get('event') != 'UPDATE_AVAILABLE'
+                    or raw.get('event_id') != 'updates:'+offer['id']
+                    or raw.get('sequence') != offer['sequence'] or raw.get('presence') != 0
+                    or time.time() >= offer['expires_at']):
+                return {'accepted':False,'persisted':False}
+        candidate = LivingStateEngine.from_dict(self.living.to_dict())
+        result = candidate.apply(message.get('data'), time.time())
+        if not result['accepted']:
+            return {'accepted': False, 'persisted': True, 'decision': result['decision']}
+        try:
+            save_living(candidate)
+        except OSError:
+            # replace may already have occurred: never retry from stale memory.
+            self.living = None
+            raise
+        self.living = candidate
+        self.state['living'] = candidate.snapshot(time.time())
+        if isinstance(raw,dict) and raw.get('producer') == 'capsule.updates.v1':
+            self.state['update_offer'] = None
+        self.commit()
+        return {'accepted': True, 'persisted': True}
+
+    def vigia_seen(self, message):
+        episode, revision = message.get('episode_id'), message.get('revision')
+        identity = {'episode_id': episode, 'revision': revision}
+        if not self._owns_state or self.living is None:
+            return {**identity, 'accepted': False, 'persisted': False, 'error': 'living_unavailable'}
+        engine = self.living.to_dict()
+        current = engine['episodes'].get(episode)
+        latest = self.state.get('vigia', {}).get('attention')
+        if (not revision or (latest is not None and latest.get(episode) != revision)
+                or not current or current['family'] != 'vigia'
+                or current['event'].get('revision') != revision
+                or (latest is None and not current['confirmed'])):
+            return {**identity, 'accepted': False, 'persisted': False, 'error': 'obsolete_revision'}
+        if current['seen']:
+            self.retire_seen_vigia()
+            return {**identity, 'accepted': True, 'persisted': True}
+        producer = 'core.vigia.seen'
+        result = self.living_event({'data': {
+            'event': 'ATTENTION_SEEN', 'event_id': 'vigia-seen:' + revision,
+            'producer': producer, 'sequence': engine['watermarks'].get(producer, 0) + 1,
+            'episode_id': episode, 'revision': revision,
+        }})
+        if result.get('accepted') is True and result.get('persisted') is True:
+            self.retire_seen_vigia()
+        return {**identity, **result}
+
+    def vigia_notice_seen(self, event):
+        if self.living is None or event.get('transition') != 'alert':
+            return False
+        episode, revision = event.get('episode_id'), event.get('revision')
+        if not isinstance(episode, str) or not isinstance(revision, str):
+            return False
+        current = self.state.get('living', {}).get('episodes', {}).get(episode, {})
+        return (current.get('confirmed') is True and current.get('seen') is True
+                and current.get('event', {}).get('revision') == revision)
+
+    def retire_seen_vigia(self):
+        pending = self.state.get('vigia_pending', [])
+        remaining = [event for event in pending if not self.vigia_notice_seen(event)]
+        if remaining != pending:
+            self.state['vigia_pending'] = remaining
+            self.commit()
+
+    def commit(self, event_type: str | None = None, event_data: dict | None = None) -> None:
+        if not self._owns_state or self.state is None:
+            raise RuntimeError("Cannot persist Core state without ownership")
+        now = time.time()
+        self.state["seq"] = int(self.state.get("seq", 0)) + 1
+        self.state["updated"] = now
+        if event_type:
+            self.state["last_event"] = {
+                "seq": self.state["seq"],
+                "type": event_type,
+                "updated": now,
+                "data": event_data or {},
+            }
+        atomic_json(STATE, self.state)
+        if self.island_object is not None and self.island_signal is None:
+            # Coalesce a serialized dispatch batch. Notify only after commit;
+            # the signal never carries notification text or executes anything.
+            self.island_signal = self.glib.idle_add(self.emit_island_changed)
+
+    def set_ai(self, message: dict) -> None:
+        now = time.time()
+        state = str(message.get("state") or "idle")
+        detail = str(message.get("detail") or "")[:500]
+        task = str(message.get("task") or "")[:200]
+        previous = self.state.get("ai", {})
+        changed = state != previous.get("state") or detail != previous.get("detail") or task != previous.get("task")
+        self.state["ai"] = {"state": state, "detail": detail, "task": task, "updated": now}
+        if changed:
+            self.commit("ai." + state, {"state": state, "detail": detail})
+
+    def set_vigia(self, message: dict) -> None:
+        """Actualiza la sección vigia. El Vigía la publica tras cada comprobación."""
+        now = time.time()
+        state = str(message.get("state") or "unknown")
+        try:
+            last_check = float(message.get("last_check") or 0)
+        except (TypeError, ValueError):
+            last_check = 0
+        alerts = message.get("alerts") or []
+        if not isinstance(alerts, list):
+            alerts = []
+        alerts = [
+            {"id": str(a.get("id", "")), "message": str(a.get("message", ""))[:300],
+             "severity": str(a.get("severity", "warning"))}
+            for a in alerts[:5] if isinstance(a, dict)
+        ]
+        self.state["vigia"] = {"state": state, "last_check": last_check,
+                               "alerts": alerts, "updated": now}
+        attention = message.get("attention")
+        if isinstance(attention, dict):
+            self.state["vigia"]["attention"] = {
+                episode: revision for episode, revision in list(attention.items())[:64]
+                if isinstance(episode, str) and isinstance(revision, str)
+            }
+        targets=message.get("service_targets")
+        if isinstance(targets,dict):
+            current=self.state["vigia"].get("attention",{})
+            self.state["vigia"]["service_targets"]={}
+            for episode,row in list(targets.items())[:2]:
+                if (not isinstance(episode,str) or not re.fullmatch(r"vigia:services:(system|user):[0-9]{1,12}",episode)
+                        or not isinstance(row,dict) or row.get("revision")!=current.get(episode)
+                        or not isinstance(row.get("revision"),str) or not isinstance(row.get("units"),list)):
+                    continue
+                units=[name for name in row["units"][:20] if isinstance(name,str)
+                       and 0<len(name)<=185 and re.fullmatch(r"[A-Za-z0-9](?:[A-Za-z0-9_.:@-]|\\x[0-9A-Fa-f]{2}){0,175}\.service",name)]
+                self.state["vigia"]["service_targets"][episode]={"revision":row["revision"],"units":units,
+                    "message":str(row.get("message",""))[:300]}
+        confirmed_ok = message.get("confirmed_ok_ids")
+        if isinstance(confirmed_ok, list):
+            self.state["vigia"]["confirmed_ok_ids"] = [key for key in confirmed_ok if isinstance(key, str)]
+        deliverable = message.get("deliverable_notice_ids")
+        if isinstance(deliverable, list):
+            ids = {eid for eid in deliverable if isinstance(eid, str)}
+            self.state["vigia"]["deliverable_notice_ids"] = sorted(ids)
+            bindings = message.get('notice_revisions', {})
+            pending = []
+            for event in self.state['vigia_pending']:
+                eid = event.get('event_id')
+                if eid not in ids:
+                    continue
+                binding = bindings.get(eid, {}) if isinstance(bindings, dict) else {}
+                if (event.get('transition') == 'alert' and not event.get('revision')
+                        and isinstance(binding, dict) and binding.get('incident') == event.get('incident')
+                        and isinstance(binding.get('episode_id'), str) and isinstance(binding.get('revision'), str)):
+                    event = {**event, 'episode_id':binding['episode_id'], 'revision':binding['revision']}
+                if not self.vigia_notice_seen(event):
+                    pending.append(event)
+            self.state['vigia_pending'] = pending
+        if 'update_offer' in message:
+            offer = message['update_offer']
+            self.state['update_offer'] = None
+            if (isinstance(offer,dict) and re.fullmatch(r'[0-9a-f]{32}',str(offer.get('id','')))
+                    and type(offer.get('sequence')) is int and offer['sequence'] >= 0
+                    and type(offer.get('observed_at')) in (int,float)
+                    and type(offer.get('expires_at')) in (int,float)
+                    and 0 <= now-offer['observed_at'] and 0 < offer['expires_at']-now <= 7200
+                    and not self.update_offer_seen(offer)):
+                self.state['update_offer'] = {key:offer[key] for key in
+                                              ('id','sequence','observed_at','expires_at')}
+                quiet = offer.get('quiet_hours')
+                if isinstance(quiet,list) and len(quiet)==2 and all(type(v) is int and 0<=v<24 for v in quiet):
+                    self.state['update_offer']['quiet_hours'] = quiet
+        # Persist freshness even when there is no semantic transition.
+        self.commit()
+
+    def notice(self, message: dict) -> None:
+        event = message.get("data", {})
+        if not isinstance(event, dict):
+            return
+        eid = str(event.get("event_id", ""))
+        if not eid or len(eid) > 128:
+            return
+        deliverable = self.state.get("vigia", {}).get("deliverable_notice_ids")
+        if deliverable is not None and eid not in deliverable:
+            return
+        if self.vigia_notice_seen(event):
+            pending = self.state['vigia_pending']
+            remaining = [item for item in pending if item.get('event_id') != eid or
+                         not (item.get('revision') is None or
+                              (item.get('episode_id'),item.get('revision')) ==
+                              (event['episode_id'],event['revision']))]
+            if remaining != pending:
+                self.state['vigia_pending'] = remaining
+                self.commit()
+            return
+        if eid in self.state['vigia_acks']:
+            return
+        for i, pending in enumerate(self.state['vigia_pending']):
+            if pending.get('event_id') == eid:
+                if (event.get('diagnosis') and pending.get('diagnosis') != event['diagnosis']
+                        and (not pending.get('revision') or pending['revision'] == event.get('revision'))):
+                    self.state['vigia_pending'][i] = event
+                    self.commit()
+                return
+        self.state["vigia_pending"].append(event)
+        self.commit()
+
+    def ack(self, message: dict) -> dict:
+        eid = str(message.get("event_id", ""))
+        if eid in self.state["vigia_acks"]:
+            return {"event_id": eid, "accepted": True, "persisted": True, "already_recorded": True}
+        if not any(e.get("event_id") == eid for e in self.state["vigia_pending"]):
+            return {"event_id": eid, "accepted": False, "persisted": False, "error": "notice_not_pending"}
+        self.state["vigia_pending"] = [e for e in self.state["vigia_pending"] if e.get("event_id") != eid]
+        self.state["vigia_acks"][eid] = time.time()
+        self.commit()
+        return {"event_id": eid, "accepted": True, "persisted": True, "already_recorded": False}
+
+    def forget_acks(self, message: dict) -> None:
+        # Producer has durably recorded these receipts; they can be forgotten.
+        for eid in message.get("event_ids", []):
+            self.state["vigia_acks"].pop(str(eid), None)
+        self.commit()
+
+    def publish_event(self, message: dict) -> None:
+        event_type = str(message.get("type") or "")
+        data = message.get("data") or {}
+        if not event_type or not isinstance(data, dict):
+            return
+        self.commit(event_type, data)
+
+    @staticmethod
+    def network_name(code: int) -> str:
+        return {
+            0: "unknown",
+            10: "asleep",
+            20: "disconnecting",
+            30: "disconnected",
+            40: "connecting",
+            50: "connected_local",
+            60: "connected_site",
+            70: "connected_global",
+        }.get(code, "unknown")
+
+    def set_network(self, code: int) -> None:
+        now = time.time()
+        name = self.network_name(int(code))
+        connected = int(code) >= 50
+        previous = self.state.get("network", {})
+        changed = name != previous.get("state") or connected != previous.get("connected")
+        self.state["network"] = {"state": name, "connected": connected, "updated": now}
+        if changed:
+            self.commit("network.connected" if connected else "network.disconnected", {"state": name, "connected": connected})
+
+    def setup_island_feed(self, now):
+        self.island_retry_at = now + 30
+        bus = None
+        try:
+            import dbus
+            import dbus.service
+            from dbus.mainloop.glib import DBusGMainLoop
+            core = self
+            class StateFeed(dbus.service.Object):
+                @dbus.service.signal(ISLAND_FEED, signature='ss')
+                def Changed(self, generation, sequence):
+                    pass
+
+                @dbus.service.method(ISLAND_FEED, in_signature='', out_signature='ss')
+                def Revision(self):
+                    return core.island_generation, str(core.state['seq'])
+
+                @dbus.service.method(ISLAND_FEED, in_signature='s', out_signature='s')
+                def Read(self, cursor):
+                    if _STOP_REQUESTED or core.failure or len(cursor) > 2048:
+                        raise dbus.DBusException('Unavailable', name=ISLAND_FEED + '.Unavailable')
+                    code, snapshot = read_snapshot(str(cursor))
+                    if code:
+                        raise dbus.DBusException('Checkpoint unavailable',
+                                                 name=ISLAND_FEED + '.Unavailable')
+                    result = json.dumps({'generation': core.island_generation, 'snapshot': snapshot},
+                                        ensure_ascii=False, separators=(',', ':'))
+                    if len(result.encode()) > 512 * 1024:
+                        raise dbus.DBusException('Checkpoint exceeds bound',
+                                                 name=ISLAND_FEED + '.Unavailable')
+                    return result
+
+            address = os.environ.get('DBUS_SESSION_BUS_ADDRESS') or 'unix:path=' + str(RUNTIME_BASE / 'bus')
+            bus = dbus.bus.BusConnection(address, mainloop=DBusGMainLoop())
+            bus.set_exit_on_disconnect(False)
+            bus.call_on_disconnection(self.island_bus_lost)
+            self.island_bus_pending = bus
+            obj = StateFeed(bus, ISLAND_FEED_PATH)
+            def failed(_error=None):
+                if self.island_bus_pending is bus:
+                    self.island_bus_pending = None
+                bus.close()
+            def claimed(result):
+                if self.island_bus_pending is not bus or _STOP_REQUESTED or int(result) != 1:
+                    failed()
+                    return
+                self.island_bus_pending = None
+                self.island_object = obj
+                self.island_bus = bus
+            bus.call_async('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+                           'RequestName', 'su', (ISLAND_FEED, dbus.bus.NAME_FLAG_DO_NOT_QUEUE),
+                           claimed, failed, timeout=1)
+        except Exception:
+            if self.island_bus_pending is bus:
+                self.island_bus_pending = None
+            if bus is not None:
+                bus.close()
+
+    def island_bus_lost(self, bus):
+        if self.island_bus_pending is bus:
+            self.island_bus_pending = None
+        if self.island_bus is bus:
+            self.island_bus = None
+            self.island_object = None
+            self.island_retry_at = time.clock_gettime(time.CLOCK_BOOTTIME) + 30
+
+    def emit_island_changed(self):
+        self.island_signal = None
+        if self.island_object is not None and not _STOP_REQUESTED:
+            try:
+                self.island_object.Changed(self.island_generation, str(self.state['seq']))
+            except Exception:
+                bus = self.island_bus
+                self.island_bus_lost(bus)
+                if bus is not None:
+                    bus.close()
+        return False
+
+    def setup_networkmanager(self) -> None:
+        try:
+            import dbus
+            from dbus.mainloop.glib import DBusGMainLoop
+            DBusGMainLoop(set_as_default=True)
+            bus = dbus.SystemBus(private=True)
+            obj = bus.get_object("org.freedesktop.NetworkManager", "/org/freedesktop/NetworkManager")
+            props = dbus.Interface(obj, "org.freedesktop.DBus.Properties")
+            self.set_network(int(props.Get("org.freedesktop.NetworkManager", "State")))
+
+            def changed(interface, values, invalidated):
+                if _STOP_REQUESTED or self.receiver_stop.is_set():
+                    return
+                if str(interface) != "org.freedesktop.NetworkManager":
+                    return
+                if "State" in values:
+                    try:
+                        self.set_network(int(values["State"]))
+                    except Exception as exc:
+                        self.failure = True
+                        request_stop()
+                        print('Network commit failed: ' + type(exc).__name__, file=sys.stderr)
+
+            bus.add_signal_receiver(
+                changed,
+                signal_name="PropertiesChanged",
+                dbus_interface="org.freedesktop.DBus.Properties",
+                path="/org/freedesktop/NetworkManager",
+            )
+            self.dbus_ok = True
+            self.bus = bus
+        except Exception:
+            # Core remains useful for AI even on systems without dbus-python/NetworkManager.
+            self.dbus_ok = False
+
+    def reply(self, sender, message, result):
+        token = message.get('request_id')
+        if not sender or not isinstance(token, str) or len(token) != 32:
+            return
+        payload = {'request_id': token, **result}
+        try:
+            # Do not stall shutdown on clients that are gone or not reading.
+            self.sock.sendto(json.dumps(payload).encode(), socket.MSG_DONTWAIT, sender)
+        except OSError:
+            self.reply_send_errors += 1
+
+    def activity_command(self, message):
+        if not ACTIVITY_ENABLED:
+            return {'accepted': False, 'persisted': False, 'error': 'activity_transport_disabled'}
+        # Only the lock owner / serialized IPC thread owns this checkpoint.
+        if not self._owns_state:
+            raise RuntimeError("activity requires Core ownership")
+        reply = {"request_id": message.get("request_id"), "accepted": False,
+                 "persisted": False}
+        try:
+            if self.activities is None:
+                self.activities = ActivityCheckpoint(
+                    ACTIVITY_FILE, boot_id(), time.time,
+                    lambda: time.clock_gettime(time.CLOCK_BOOTTIME))
+            if message["kind"] == "activity_read":
+                reply.update(accepted=True, persisted=True,
+                             activities=self.activities.current())
+            else:
+                reply.update(self.activities.command(message.get("data")))
+        except ActivityError as exc:
+            reply["error"] = str(exc)
+        except Exception:
+            # An I/O failure may follow replace but precede directory fsync.
+            # Do not assert rejection or durability in that ambiguous case.
+            self.activities = None
+            reply.update(accepted=None, persisted=None, error="checkpoint_unavailable")
+        return reply
+
+    def socket_thread(self):
+        # Receiver only; never mutate Core/Living, never schedule individual
+        # idle callbacks. A datagram fetched before stop is always enqueued.
+        try:
+            poller = None
+            wake_fd = None
+            if self.wake:
+                wake_fd = self.wake[1].fileno()
+                poller = select.poll()
+                poller.register(wake_fd, select.POLLIN)
+                poller.register(self.sock, select.POLLIN)
+            while not self.receiver_stop.is_set() and not _STOP_REQUESTED:
+                if poller is not None:
+                    ready = poller.poll()
+                    if (any(fd == wake_fd for fd, _ in ready)
+                            or self.receiver_stop.is_set() or _STOP_REQUESTED):
+                        break
+                try:
+                    data, ancillary, flags, sender = self.sock.recvmsg(65535)
+                except socket.timeout:
+                    continue
+                if flags & socket.MSG_TRUNC:
+                    continue
+                try:
+                    message = json.loads(data)
+                except (ValueError, UnicodeError):
+                    continue
+                if not isinstance(message, dict):
+                    continue
+                self.inbox.put((message, sender))
+                self.wake_owner()
+        except Exception as exc:
+            self.receiver_error = type(exc).__name__
+        finally:
+            self.receiver_done.set()
+            self.wake_owner()
+
+    def wake_owner(self):
+        if self.wake:
+            try:
+                self.wake[1].send(b'\0')
+            except BlockingIOError:
+                pass  # A full socket is already readable by the owner.
+
+    def stop_receiver(self):
+        if self.receiver_stop.is_set():
+            return
+        self.receiver_stop.set()
+        if self.wake:
+            try:
+                self.wake[0].send(b'\0')
+            except BlockingIOError:
+                pass  # Stop already readable by the receiver.
+
+    def ipc_ready(self, _fd, condition, _data=None):
+        if condition & (self.glib.IO_ERR | self.glib.IO_HUP | self.glib.IO_NVAL):
+            self.failure = True
+            request_stop()
+            self.loop.quit()
+            return False
+        try:
+            self.wake[0].recv(4096)
+        except BlockingIOError:
+            pass
+        alive = self.pump()
+        if alive and not self.inbox.empty():
+            self.wake_owner()
+        return alive
+
+    def stop_glib(self, _data=None):
+        request_stop()
+        self.stop_receiver()
+        self.loop.quit()  # The final drain owns all previously admitted messages.
+        return False
+
+    def maintain_glib(self):
+        self.timer = None
+        if self.pump():
+            # IPC no longer needs a periodic poll. Keep the separate 500 ms
+            # Functional Health deadline (never defer it for absent IPC).
+            now = time.clock_gettime(time.CLOCK_BOOTTIME)
+            deadline = self.functional_health.next_tick if self.functional_health else 0
+            ms = min(500, max(1, int(1000 * (deadline - now)) + 1)) if deadline > now else 500
+            self.timer = self.glib.timeout_add(ms, self.maintain_glib)
+        return False
+
+    def dispatch(self, message, sender):
+        kind = message.get('kind')
+        if not isinstance(kind, str):
+            self.reply(sender, message, {'accepted': False, 'persisted': False, 'error': 'invalid_kind'})
+            return
+        if kind in ('activity', 'activity_read') and not ACTIVITY_ENABLED:
+            self.reply(sender, message, {'accepted': False, 'persisted': False,
+                                        'error': 'activity_transport_disabled'})
+            return
+        if kind == 'functional_health_read':
+            try:
+                if self.functional_health and "pending_revalidation" in message:
+                    self.functional_health.revalidate(message["pending_revalidation"])
+                observed = self.functional_health.snapshot() if self.functional_health else {"enabled": False}
+            except Exception:
+                observed = {"enabled": False}
+            self.reply(sender, message, {**observed, "protocol": PROTOCOL_VERSION, "pid": os.getpid()})
+            return
+        if kind == 'health':
+            self.reply(sender, message, {
+                'protocol': PROTOCOL_VERSION, 'pid': os.getpid(),
+                'start_ticks': self.identity['start_ticks'], 'boot_id': boot_id(),
+                'ready': not _STOP_REQUESTED and not self.failure and self.living is not None,
+                'living_available': self.living is not None,
+                'activity_transport': 'enabled' if ACTIVITY_ENABLED else 'disabled', 'dispatcher': 'glib' if self.glib else 'fallback',
+                'island_feed': ({'owner': self.island_bus.get_unique_name(),
+                                 'generation': self.island_generation}
+                                if self.island_bus is not None else None),
+                'ipc_queue': {**self.inbox.transport_snapshot(),
+                              'reply_send_errors': self.reply_send_errors},
+            })
+            return
+        handlers = {'ai': self.set_ai, 'vigia': self.set_vigia,
+                    'vigia_notice': self.notice, 'vigia_ack': self.ack, 'vigia_seen': self.vigia_seen,
+                    'vigia_forget': self.forget_acks, 'living_event': self.living_event,
+                    'event': self.publish_event}
+        if ACTIVITY_ENABLED:
+            handlers.update(activity=self.activity_command, activity_read=self.activity_command)
+        handler = handlers.get(kind)
+        if handler is None:
+            self.reply(sender, message, {'accepted': False, 'persisted': False, 'error': 'unknown_kind'})
+            return
+        try:
+            result = handler(message)
+            if kind in ('vigia_seen', 'vigia_ack'):
+                result.update(protocol=PROTOCOL_VERSION, pid=os.getpid())
+            self.reply(sender, message, result or {'processed': True})
+        except (ValueError, TypeError, KeyError, AttributeError):
+            self.reply(sender, message, {'accepted': False, 'persisted': False, 'error': 'invalid_message'})
+        except Exception as exc:
+            self.failure = True
+            request_stop()
+            self.reply(sender, message, {'accepted': None, 'persisted': None, 'error': 'commit_failed'})
+            print('Core dispatch failed: ' + type(exc).__name__, file=sys.stderr)
+
+    def pump(self):
+        # Serialized owner only; observation failures cannot stop legacy/Living.
+        now = time.clock_gettime(time.CLOCK_BOOTTIME)
+        if (self.glib is not None and not _STOP_REQUESTED and
+                self.island_bus is None and self.island_bus_pending is None and now >= self.island_retry_at):
+            self.setup_island_feed(now)
+        if not _STOP_REQUESTED and self.functional_health is not None:
+            try:
+                self.functional_health.tick(now)
+            except Exception as exc:
+                print('Functional Health unavailable: ' + type(exc).__name__, file=sys.stderr)
+                failed, self.functional_health = self.functional_health, None
+                try:
+                    failed.close()
+                except Exception:
+                    pass
+        if self.activities is not None and now >= self.activity_sweep_at:
+            self.activity_sweep_at = now + 1
+            try:
+                self.activities.current()
+            except Exception:
+                self.activities = None
+        if _STOP_REQUESTED:
+            self.stop_receiver()
+        # Bound one dispatch turn so that GLib/D-Bus and signals remain live.
+        for _ in range(64):
+            try:
+                message, sender = self.inbox.get_nowait()
+            except queue.Empty:
+                break
+            try:
+                self.dispatch(message, sender)
+            except Exception as exc:
+                # PyGObject otherwise logs and removes the timeout callback,
+                # which would strand the daemon and the IPC queue indefinitely.
+                self.failure = True
+                request_stop()
+                print('Dispatcher failed: ' + type(exc).__name__, file=sys.stderr)
+        if self.thread and (self.receiver_done.is_set() or not self.thread.is_alive()):
+            if not self.receiver_stop.is_set() and not _STOP_REQUESTED:
+                self.failure = True
+                request_stop()
+            if self.receiver_error:
+                self.failure = True
+            if self.inbox.empty():
+                if self.loop is not None:
+                    self.loop.quit()
+                return False
+        # Shadow connectivity – throttled to avoid per-iteration Senses reads
+        if _SHADOW_ENABLED and connectivity_shadow:
+            try:
+                # simple throttle: process at most once per 30s
+                now = time.time()
+                last = getattr(connectivity_shadow, '_last_run', 0)
+                if now - last >= 30:
+                    connectivity_shadow._last_run = now
+                    connectivity_shadow.process()
+            except Exception as e:
+                # limit repeated error logs: once per minute
+                last_err = getattr(connectivity_shadow, '_last_err', 0)
+                if now - last_err >= 60:
+                    connectivity_shadow._last_err = now
+                    print('Shadow process error: ' + type(e).__name__, file=sys.stderr)
+        return True
+
+    def run(self):
+        # Register before initialization; preserve early signal intent installed
+        # by the executable entry point. Importing this file is side-effect free.
+        previous = {sig: signal.signal(sig, request_stop)
+                    for sig in (signal.SIGTERM, signal.SIGINT)}
+        try:
+            if _STOP_REQUESTED:
+                return 0
+            if not service_context():
+                print('Core daemon requires capsule-core.service cgroup', file=sys.stderr)
+                return 78
+            ensure_runtime()
+            self.lock_file = open(LOCK, 'a+')
+            try:
+                fcntl.flock(self.lock_file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return 75
+            if daemon_alive():
+                return 75
+            if _STOP_REQUESTED:
+                return 0
+            self._owns_state = True
+            self.load_owned_state()
+            self.load_living_context()
+            if self.living is None:
+                print('Invalid Living checkpoint; preserved unchanged', file=sys.stderr)
+                return 1
+            if _STOP_REQUESTED:
+                return 0
+            try:
+                from gi.repository import GLib
+            except ImportError:
+                GLib = None
+            try:
+                from gi.repository import GLibUnix
+            except ImportError:
+                GLibUnix = None
+            self.glib = GLib
+            if GLib is not None:
+                self.loop = GLib.MainLoop()
+                self.setup_networkmanager()
+            if _STOP_REQUESTED:
+                return 0
+            self.commit('core.started', {'network_dbus': self.dbus_ok})
+            SOCKET.unlink(missing_ok=True)
+            self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
+            self.sock.settimeout(0.05)
+            self.sock.bind(str(SOCKET))
+            stat = SOCKET.stat()
+            self.bound_identity = (stat.st_dev, stat.st_ino)
+            os.chmod(SOCKET, 0o600)
+            if GLib is not None and GLibUnix is not None:
+                self.wake = socket.socketpair()
+                for peer in self.wake:
+                    peer.setblocking(False)
+                self.sources.append(GLibUnix.fd_add_full(
+                    GLib.PRIORITY_DEFAULT, self.wake[0].fileno(),
+                    GLib.IO_IN | GLib.IO_ERR | GLib.IO_HUP | GLib.IO_NVAL, self.ipc_ready))
+                for sig in (signal.SIGTERM, signal.SIGINT):
+                    self.sources.append(GLibUnix.signal_add(
+                        GLib.PRIORITY_DEFAULT, sig, self.stop_glib))
+            self.thread = threading.Thread(target=self.socket_thread, name='capsule-core-ipc', daemon=False)
+            self.thread.start()
+            if self.functional_health:
+                try:
+                    self.functional_health.open()
+                except Exception:
+                    self.functional_health = None
+            if GLib is not None:
+                if self.wake:
+                    self.maintain_glib()
+                else:
+                    self.timer = GLib.timeout_add(10, self.pump)
+                self.loop.run()
+                # A loop exit not caused by an explicit drain is a failure.
+                if not _STOP_REQUESTED:
+                    self.failure = True
+            else:
+                while self.pump():
+                    time.sleep(0.01)
+            return 1 if self.failure else 0
+        finally:
+            self.stop_receiver()
+            # Even an unexpected loop error drains all admitted messages in
+            # this same owner context before releasing any resources/ownership.
+            try:
+                if self.thread and self.thread.ident is not None:
+                    while self.thread.is_alive() or not self.inbox.empty():
+                        self.pump()
+                        self.thread.join(timeout=0.01)
+                    self.thread.join()
+                if self.glib is not None:
+                    context = self.glib.MainContext.default()
+                    for source_id in self.sources + [x for x in (self.timer, self.island_signal) if x is not None]:
+                        source = context.find_source_by_id(source_id)
+                        if source is not None:
+                            source.destroy()
+                if self.wake:
+                    for peer in self.wake:
+                        peer.close()
+                    self.wake = None
+                for island_bus in (self.island_bus, self.island_bus_pending):
+                    if island_bus is not None:
+                        self.island_bus_lost(island_bus)
+                        island_bus.close()
+                if getattr(self, 'bus', None) is not None:
+                    self.bus.close()
+            finally:
+                try:
+                    if self.functional_health:
+                        self.functional_health.close()
+                    if self.sock is not None:
+                        self.sock.close()
+                    if self.bound_identity is not None:
+                        try:
+                            stat = SOCKET.stat()
+                            if (stat.st_dev, stat.st_ino) == self.bound_identity:
+                                SOCKET.unlink()
+                        except FileNotFoundError:
+                            pass
+                finally:
+                    self._owns_state = False
+                    if self.lock_file is not None:
+                        self.lock_file.close()
+                    for sig, handler in previous.items():
+                        signal.signal(sig, handler)
+
+
+def usage() -> int:
+    print("usage: capsule-core --read | --ensure | --ai STATE [DETAIL] [TASK]"
+          " | --vigia STATE [JSON] | --event TYPE [JSON] | --living-read | --living-event JSON | --activity JSON | --activity-read | --health | --daemon", file=sys.stderr)
+    return 2
+
+
+def _json_arg(raw: str) -> dict:
+    try:
+        value = json.loads(raw)
+    except (ValueError, TypeError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def main() -> int:
+    args = sys.argv[1:]
+    if args == ['--living-read']:
+        try:
+            print(json.dumps(load_living().snapshot(time.time()), ensure_ascii=False))
+            return 0
+        except (OSError, ValueError, TypeError, KeyError):
+            print(json.dumps({'version': 1, 'available': False, 'error': 'invalid_checkpoint'}))
+            return 1
+    if args and args[0] in ('--activity', '--activity-read'):
+        if ACTIVITY_ENABLED:
+            if (args[0] == '--activity' and len(args) != 2) or (args[0] == '--activity-read' and len(args) != 1):
+                return usage()
+            result = activity_request(_json_arg(args[1])) if args[0] == '--activity' else activity_request()
+            print(json.dumps(result))
+            return 0 if result.get('accepted') is True and result.get('persisted') is True else 1
+        print(json.dumps({'sent': False, 'accepted': False, 'persisted': False,
+                          'error': 'activity_transport_disabled'}))
+        return 1
+    if args == ['--health']:
+        result = health_probe(SOCKET)
+        print(json.dumps(result))
+        return 0 if result.get('ready') is True else 1
+    if not args:
+        return usage()
+    if args in (['--functional-health-read'], ['--functional-health-read','--periodic']):
+        if args[-1] == '--periodic' and FunctionalHealth:
+            def read_awake(boot):
+                from capsule_senses import DEFAULT_DIR, Store
+                return session_awake(Store(DEFAULT_DIR), boot)
+            result = periodic_snapshot(lambda timeout, payload=None: health_probe(
+                SOCKET, timeout=timeout, kind='functional_health_read', payload=payload), read_awake)
+        else:
+            result = health_probe(SOCKET, kind='functional_health_read')
+        print(json.dumps(result))
+        return 0 if 'enabled' in result else 1
+    if args == ["--daemon"]:
+        return Core().run()
+    if args[0] == "--ensure":
+        return 0 if ensure_daemon() else 1
+    if args[0] == "--read":
+        if len(args) != 1 and (len(args) != 3 or args[1] != '--living-after'):
+            return usage()
+        code, snapshot = read_snapshot(args[2] if len(args) == 3 else None)
+        print(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
+        return code
+    if args[0] == "--ai":
+        state = args[1] if len(args) > 1 else "idle"
+        detail = args[2] if len(args) > 2 else ""
+        task = args[3] if len(args) > 3 else ""
+        return 0 if send_message({"kind": "ai", "state": state, "detail": detail, "task": task}) else 1
+    if args[0] == "--vigia":
+        state = args[1] if len(args) > 1 else "unknown"
+        payload = _json_arg(args[2]) if len(args) > 2 else {}
+        payload["state"] = state
+        return 0 if send_message({"kind": "vigia", **payload}) else 1
+    if args[0] == "--vigia-notice" and len(args) == 2:
+        return 0 if send_message({"kind": "vigia_notice", "data": _json_arg(args[1])}) else 1
+    if args[0] == "--vigia-seen" and len(args) == 3:
+        result = health_probe(SOCKET, kind='vigia_seen', payload={
+            'episode_id': args[1], 'revision': args[2],
+        })
+        print(json.dumps(result))
+        return 0 if result.get('accepted') and result.get('persisted') else 1
+    if args[0] == "--vigia-ack" and len(args) == 2:
+        result = health_probe(SOCKET, kind='vigia_ack', payload={'event_id': args[1]})
+        if result.get('transport') == 'core_response' and result.get('event_id') == args[1]:
+            confirmed = result.get('accepted') is True and result.get('persisted') is True
+        else:
+            if result.get('transport') == 'core_response':
+                result.update(transport='submitted_unconfirmed', error='wrong_event_receipt')
+            result.update(accepted=None, persisted=None)
+            confirmed = False
+        print(json.dumps(result))
+        return 0 if confirmed else 1
+    if args[0] == "--vigia-forget" and len(args) == 2:
+        return 0 if send_message({"kind": "vigia_forget", "event_ids": json.loads(args[1])}) else 1
+    if args[0] == '--living-event' and len(args) == 2:
+        try:
+            payload = json.loads(args[1])
+            # Validate shape before transport; episode checks belong to owner.
+            LivingStateEngine()._event(payload, time.time())
+        except (ValueError, TypeError, KeyError):
+            return 2
+        return 0 if send_message({'kind': 'living_event', 'data': payload}) else 1
+    if args[0] == "--event":
+        event_type = args[1] if len(args) > 1 else ""
+        data = _json_arg(args[2]) if len(args) > 2 else {}
+        if not event_type:
+            return usage()
+        return 0 if send_message({"kind": "event", "type": event_type, "data": data}) else 1
+    return usage()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

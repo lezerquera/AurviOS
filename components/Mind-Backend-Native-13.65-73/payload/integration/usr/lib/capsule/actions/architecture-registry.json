@@ -1,0 +1,491 @@
+{
+  "version": "capsule.architecture-registry.v2",
+  "scope": "installed_readonly_phase2",
+  "components": [
+    {
+      "id": "core",
+      "name": "Core",
+      "mode": "daemon",
+      "files": [
+        "/usr/bin/capsule-core",
+        "/usr/lib/capsule/capsule_core_probe.py"
+      ],
+      "unit": "capsule-core.service",
+      "responsibility": "Propietario de estado compartido e IPC",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ],
+      "optional_dependencies": [
+        "PyGObject (fallback dispatcher exists)"
+      ]
+    },
+    {
+      "id": "foundation",
+      "name": "Foundation / LivingStateEngine",
+      "mode": "library",
+      "files": [
+        "/usr/lib/capsule/living_state.py"
+      ],
+      "unit": null,
+      "responsibility": "Validación de eventos, episodios, deduplicación y persistencia Living",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "senses",
+      "name": "Senses",
+      "mode": "daemon",
+      "files": [
+        "/usr/lib/capsule/capsule_senses.py",
+        "/usr/lib/capsule/senses/tier2.py"
+      ],
+      "unit": "capsule-senses.service",
+      "responsibility": "Hechos con calidad, freshness, epoch y lease",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3",
+        "dbus-python",
+        "PyGObject"
+      ],
+      "optional_dependencies": [
+        "Wayland idle helper (input Tier 1)"
+      ]
+    },
+    {
+      "id": "vigia",
+      "name": "Vigía",
+      "mode": "scheduled",
+      "files": [
+        "/usr/lib/capsule/capsule_runtime.py",
+        "/usr/lib/capsule/capsule_vigia_living.py"
+      ],
+      "unit": "capsule-vigia.timer",
+      "responsibility": "Checks periódicos y productor de incidentes",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "temporal",
+      "name": "Temporal Shadow",
+      "mode": "shadow",
+      "files": [
+        "/usr/lib/capsule/capsule_vigia_temporal.py"
+      ],
+      "unit": null,
+      "responsibility": "Assessments históricos; sin presentación",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "attention",
+      "name": "Attention Shadow",
+      "mode": "shadow",
+      "files": [
+        "/usr/lib/capsule/capsule_attention_shadow.py",
+        "/usr/lib/capsule/capsule_attention_policy.py"
+      ],
+      "unit": null,
+      "responsibility": "Decisión de elegibilidad; sin ejecución",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "context",
+      "name": "Context Policy Shadow",
+      "mode": "shadow",
+      "files": [
+        "/usr/lib/capsule/capsule_attention_context_policy.py",
+        "/usr/lib/capsule/capsule_attention_senses.py"
+      ],
+      "unit": null,
+      "responsibility": "Timing contextual; sin autoridad de presentación",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "actions",
+      "name": "Actions",
+      "mode": "library",
+      "files": [
+        "/usr/lib/capsule/actions/capsule_actions.py",
+        "/usr/lib/capsule/actions/capsule_actions_living.py"
+      ],
+      "unit": null,
+      "responsibility": "Catálogo determinista, permisos y observador Living",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "Direct Brain / Capsule AI",
+      "mode": "on_demand",
+      "files": [
+        "/usr/lib/capsule/actions/capsule-direct-agent"
+      ],
+      "unit": null,
+      "responsibility": "Conversación y elección de Actions tipadas",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "island",
+      "name": "Island / árbitro",
+      "mode": "ui",
+      "files": [
+        "/usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/main.qml",
+        "/usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/IslandSenses.qml"
+      ],
+      "unit": null,
+      "responsibility": "Consumidor de Living y árbitro único",
+      "evidence_class": "DECLARED",
+      "required_dependencies": []
+    },
+    {
+      "id": "satellite",
+      "name": "Satellite",
+      "mode": "ui",
+      "files": [
+        "/usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/main.qml",
+        "/usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/SatelliteNotification.qml"
+      ],
+      "unit": null,
+      "responsibility": "Superficie efímera; controlador visual existente",
+      "evidence_class": "DECLARED",
+      "required_dependencies": []
+    },
+    {
+      "id": "activity",
+      "name": "Activity Transport",
+      "mode": "library",
+      "files": [
+        "/usr/lib/capsule/activity_registry.py",
+        "/usr/lib/capsule/activity_client.py"
+      ],
+      "unit": null,
+      "responsibility": "Transporte experimental; flag del daemon decide disponibilidad",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "deep",
+      "name": "Puente profundo optativo",
+      "mode": "on_demand",
+      "files": [
+        "/usr/lib/capsule/actions/capsule-opencode-bridge"
+      ],
+      "unit": null,
+      "responsibility": "Razonamiento profundo explícito; no parte del inspector",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "runtime",
+      "name": "Runtime Capsule",
+      "mode": "on_demand",
+      "files": [
+        "/usr/lib/capsule/capsule_runtime.py"
+      ],
+      "unit": null,
+      "responsibility": "Orquestación conversacional y diagnóstico; contiene también Vigía",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    },
+    {
+      "id": "inspector",
+      "name": "Capsule Inspector",
+      "mode": "on_demand",
+      "files": [
+        "/usr/lib/capsule/actions/inspector.py",
+        "/usr/lib/capsule/actions/capsule_self_inspect.py"
+      ],
+      "unit": null,
+      "responsibility": "Inspección determinista de lectura, sin reparación",
+      "evidence_class": "DECLARED",
+      "required_dependencies": [
+        "python3"
+      ]
+    }
+  ],
+  "links": [
+    {
+      "from": "actions",
+      "to": "core",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/actions/capsule_actions_living.py",
+        "line": 19,
+        "token": "'--living-event'",
+        "sha256": "6f04aadf26d0671ac42009c7311cf4796707641ec8a2ca71b9df54efa6751b11"
+      }
+    },
+    {
+      "from": "vigia",
+      "to": "core",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_runtime.py",
+        "line": 652,
+        "token": "flush_living",
+        "sha256": "376df9980082cf1c163b01bb234e54ab86f8d1a13e3a692c985e5cb868fd4085"
+      }
+    },
+    {
+      "from": "core",
+      "to": "foundation",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/bin/capsule-core",
+        "line": 67,
+        "token": "LivingStateEngine",
+        "sha256": "640de5c5541430691212833b49245f2a745887532734fec1ddfd3e8bdb111d18"
+      }
+    },
+    {
+      "from": "core",
+      "to": "island",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/IslandSenses.qml",
+        "line": 231,
+        "token": "--living-after",
+        "sha256": "7b81a69c59ccb0a166bd05f12a98b409f696398e87f36db4078f40b1ca3a976e"
+      }
+    },
+    {
+      "from": "senses",
+      "to": "context",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_attention_senses.py",
+        "line": 21,
+        "token": "media.playback",
+        "sha256": "e622aa2a6fb16acb5ccb887cd306f3832399ffe407504e3575a6dca128e437e3"
+      }
+    },
+    {
+      "from": "vigia",
+      "to": "temporal",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_attention_shadow.py",
+        "line": 14,
+        "token": "analyze",
+        "sha256": "439903119b233e440a508b14079d63481f9810c7b75ec40c7408d942923b5fea"
+      }
+    },
+    {
+      "from": "temporal",
+      "to": "attention",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_attention_shadow.py",
+        "line": 109,
+        "token": "make_input",
+        "sha256": "439903119b233e440a508b14079d63481f9810c7b75ec40c7408d942923b5fea"
+      }
+    },
+    {
+      "from": "attention",
+      "to": "context",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_attention_comparison.py",
+        "line": 13,
+        "token": "evaluate",
+        "sha256": "b20524b87861c7c316269bc5809d96c88339fa60cde1a6017eb7ac88d08c1d06"
+      }
+    },
+    {
+      "from": "ai",
+      "to": "actions",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/actions/capsule-direct-agent",
+        "line": 10,
+        "token": "ActionRequest",
+        "sha256": "bdd81a8f7a8e014fb589a3f6fd733a794807b85c0f84604f192f2f621ffef3d8"
+      }
+    },
+    {
+      "from": "island",
+      "to": "satellite",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/main.qml",
+        "line": 210,
+        "token": "satelliteActivityStart",
+        "sha256": "56e72518d8d08438e9895b4b8fb4ca1a107e234d4411ec2bdfeafd45379ca75b"
+      }
+    },
+    {
+      "from": "ai",
+      "to": "core",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/actions/capsule-direct-agent",
+        "line": 165,
+        "token": "publish_ai",
+        "sha256": "bdd81a8f7a8e014fb589a3f6fd733a794807b85c0f84604f192f2f621ffef3d8"
+      }
+    },
+    {
+      "from": "runtime",
+      "to": "deep",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_runtime.py",
+        "line": 697,
+        "token": "/profundo",
+        "sha256": "376df9980082cf1c163b01bb234e54ab86f8d1a13e3a692c985e5cb868fd4085"
+      }
+    },
+    {
+      "from": "runtime",
+      "to": "ai",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/capsule_runtime.py",
+        "line": 1411,
+        "token": "def reason(self,prompt)",
+        "sha256": "376df9980082cf1c163b01bb234e54ab86f8d1a13e3a692c985e5cb868fd4085"
+      }
+    },
+    {
+      "from": "ai",
+      "to": "inspector",
+      "evidence_class": "DECLARED",
+      "source": {
+        "path": "/usr/lib/capsule/actions/capsule-direct-agent",
+        "line": 263,
+        "token": "return inspect_self(args,",
+        "sha256": "bdd81a8f7a8e014fb589a3f6fd733a794807b85c0f84604f192f2f621ffef3d8"
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "python3",
+      "command": "python3"
+    },
+    {
+      "name": "systemctl",
+      "command": "systemctl"
+    },
+    {
+      "name": "dbus-python",
+      "module": "dbus"
+    },
+    {
+      "name": "PyGObject",
+      "module": "gi"
+    },
+    {
+      "name": "Wayland idle helper",
+      "file": "/usr/lib/capsule/senses/idle-watch"
+    }
+  ],
+  "prior_decisions": {
+    "documented": [
+      {
+        "path": "/usr/lib/capsule/docs/INVARIANTS.md",
+        "line": 15,
+        "token": "Direct Brain",
+        "sha256": "614cf6fad038aa621997324ab88775f59646723e830e21593a5fdd7f2ef2908d"
+      },
+      {
+        "path": "/usr/lib/capsule/docs/INVARIANTS.md",
+        "line": 21,
+        "token": "ELIGIBLE != PRESENTED",
+        "sha256": "614cf6fad038aa621997324ab88775f59646723e830e21593a5fdd7f2ef2908d"
+      }
+    ],
+    "not_recovered": [
+      "Architecture Registry especificación anterior",
+      "Capsule Inspector especificación anterior",
+      "Capsule Architect especificación anterior",
+      "Memoria técnica contrato anterior",
+      "AutoFast contrato anterior"
+    ],
+    "current_scope": {
+      "inspector": "deterministic_read_only",
+      "architect": "NOT_IMPLEMENTED",
+      "technical_memory": "artifacts_only_no_personal_memory_writes",
+      "auto_fast": "deterministic_local_query_only_no_router",
+      "deep": "explicit_only_not_invoked"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "activity_transport",
+      "gate": "live_core_health",
+      "expected": "disabled"
+    },
+    {
+      "id": "contextual_v2",
+      "mode": "isolated_candidate",
+      "activation": "not_authorized",
+      "tests": "76 isolated tests; not proof of productive integration"
+    }
+  ],
+  "action_catalog": {
+    "class": "DECLARED",
+    "source": "/usr/lib/capsule/actions/capsule_actions.py",
+    "method": "AST literal register calls only; no Actions import/dispatch",
+    "actions": [
+      "app.open",
+      "system.disk",
+      "system.health",
+      "system.memory",
+      "system.network",
+      "system.processes",
+      "system.services.failed",
+      "system.temperature",
+      "system.updates",
+      "system.uptime",
+      "weather.hourly"
+    ],
+    "runtime_availability": "UNKNOWN"
+  },
+  "evidence_contract": {
+    "component_existence": "files only",
+    "component_operability": "runtime probe with scope",
+    "link_statuses": [
+      "INSUFFICIENT_EVIDENCE",
+      "HISTORICALLY_OBSERVED",
+      "CURRENTLY_VERIFIED"
+    ],
+    "declaration": "always separate from execution",
+    "classes": [
+      "DECLARED",
+      "OBSERVED",
+      "INFERRED",
+      "UNKNOWN"
+    ],
+    "history_ttl_seconds": 86400,
+    "current_ttl_seconds": 30,
+    "presentation": "no authenticated consumer receipt collected; UNCONFIRMED",
+    "same_boot": "checkpoint boot identity only; trace/runtime receipts lack boot identity",
+    "phase1_user_confirmation": "Human reports self.inspect worked through Capsule AI; report is not a machine-correlated consumer receipt and does not certify Island"
+  }
+}

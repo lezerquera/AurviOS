@@ -1,0 +1,2 @@
+# AurviOS Beta 1: descarga HTTPS, con firmas obligatorias.
+Include = /etc/pacman.d/capsule-mirrorlist.https

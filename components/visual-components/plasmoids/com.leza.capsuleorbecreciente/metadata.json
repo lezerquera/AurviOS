@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Leza"
+      }
+    ],
+    "Category": "Utilities",
+    "Description": "AurviOS start menu: applications, files, recent items, system and session.",
+    "EnabledByDefault": true,
+    "Icon": "applications-system",
+    "Id": "com.leza.capsuleorbecreciente",
+    "License": "GPL-3.0+",
+    "Name": "Orbe Creciente",
+    "Version": "2.0.12",
+    "Website": "",
+    "Description[es]": "Menú de inicio de AurviOS: aplicaciones, archivos, recientes, sistema y sesión."
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}

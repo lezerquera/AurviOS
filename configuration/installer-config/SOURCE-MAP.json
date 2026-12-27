@@ -1,0 +1,132 @@
+[
+  {
+    "component": "capsule-repository-config",
+    "path": "capsule-repository-config/etc/pacman.d/capsule-mirrorlist",
+    "sha256": "1f669e572c4b6c2dec9d80bc92805767175ee6934c4a30069e0b9bf1400a2461",
+    "bytes": 108,
+    "mode": "0o644",
+    "status": "exact public endpoints and generic configuration",
+    "provenance": {
+      "package": "capsule-repository-config-0.1.0-5-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-repository-config",
+    "path": "capsule-repository-config/etc/pacman.d/capsule-mirrorlist.https",
+    "sha256": "3139cc6a4fecb7b0f2472ca68940564718aab2786a9c993986b52c767d45f62a",
+    "bytes": 46,
+    "mode": "0o644",
+    "status": "exact public endpoints and generic configuration",
+    "provenance": {
+      "package": "capsule-repository-config-0.1.0-5-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-repository-config",
+    "path": "capsule-repository-config/etc/pacman.d/capsule-mirrorlist.offline",
+    "sha256": "b6c3cd8923829fc9caf7786a6febcaae6dde2e76a31cbda59d9cbe08e1e669f0",
+    "bytes": 44,
+    "mode": "0o644",
+    "status": "exact public endpoints and generic configuration",
+    "provenance": {
+      "package": "capsule-repository-config-0.1.0-5-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-repository-config",
+    "path": "capsule-repository-config/usr/share/capsule/repository-live.conf",
+    "sha256": "61c0c266b61dccf08aa020688bf1dff422b9d169278ab2de1f7e36b99a618f88",
+    "bytes": 98,
+    "mode": "0o644",
+    "status": "exact public endpoints and generic configuration",
+    "provenance": {
+      "package": "capsule-repository-config-0.1.0-5-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-repository-config",
+    "path": "capsule-repository-config/usr/share/capsule/repository.conf",
+    "sha256": "4c394ebfc9197f393b4b7b0c83ab26c735b49c719a446f568e2c74789eb3fcd9",
+    "bytes": 90,
+    "mode": "0o644",
+    "status": "exact public endpoints and generic configuration",
+    "provenance": {
+      "package": "capsule-repository-config-0.1.0-5-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-release",
+    "path": "capsule-release/etc/os-release",
+    "sha256": "f871fc9d2cf6092e24d6cafe99d1e390445ed7dcaf00f6bf3baa45439039395f",
+    "bytes": 203,
+    "mode": "0o644",
+    "status": "exact public release metadata",
+    "provenance": {
+      "package": "capsule-release-1.0.beta1-1-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-keyring",
+    "path": "capsule-keyring/usr/share/pacman/keyrings/capsule-revoked",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "bytes": 0,
+    "mode": "0o644",
+    "status": "exact public-trust metadata",
+    "provenance": {
+      "package": "capsule-keyring-0.1.0-2-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-keyring",
+    "path": "capsule-keyring/usr/share/pacman/keyrings/capsule-trusted",
+    "sha256": "8ebf7d544705cc08586661ebdcab7a9e2a5804326921196010d398f2d895ff51",
+    "bytes": 44,
+    "mode": "0o644",
+    "status": "exact public-trust metadata",
+    "provenance": {
+      "package": "capsule-keyring-0.1.0-2-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "capsule-keyring",
+    "path": "capsule-keyring/usr/share/pacman/keyrings/capsule.gpg",
+    "sha256": "222f05c4472efb516351d9462caea1272cd34db58bd4d92b7639c0f8c792a9b8",
+    "bytes": 530,
+    "mode": "0o644",
+    "status": "exact verified public OpenPGP packets; no secret key material",
+    "provenance": {
+      "package": "capsule-keyring-0.1.0-2-any.pkg.tar.zst",
+      "matches_final_root": true
+    }
+  },
+  {
+    "component": "beta1-inventory",
+    "path": "beta1-inventory/pkglist.x86_64.txt",
+    "sha256": "8cbfd7d17a0d2bdafc90a617af5aa1b6408e822fd22c94adb65a1eeef040d436",
+    "bytes": 20260,
+    "mode": "0o644",
+    "status": "exact public release facts",
+    "provenance": {
+      "cut": "final Beta 1 media metadata"
+    }
+  },
+  {
+    "component": "beta1-inventory",
+    "path": "beta1-inventory/ISO.sha256",
+    "sha256": "05b554dcc7068db7dec2f88103b70452b1dd9815f4d810b889b99d0a46ed9cb0",
+    "bytes": 92,
+    "mode": "0o644",
+    "status": "exact public release facts",
+    "provenance": {
+      "cut": "final Beta 1 media metadata"
+    }
+  }
+]

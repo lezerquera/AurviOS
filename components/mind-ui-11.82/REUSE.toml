@@ -1,0 +1,16 @@
+version = 1
+[[annotations]]
+path = ["com.leza.capsuleai/README.md", "com.leza.capsuleai/config.example.json", "com.leza.capsuleai/contents/config/main.xml", "com.leza.capsuleai/contents/ui/AttentiveCore.qml", "com.leza.capsuleai/contents/ui/BluetoothActivity.js", "com.leza.capsuleai/contents/ui/CapsuleOrb.qml", "com.leza.capsuleai/contents/ui/CapsulePopupEffects.qml", "com.leza.capsuleai/contents/ui/ChatButton.qml", "com.leza.capsuleai/contents/ui/ChatText.js", "com.leza.capsuleai/contents/ui/ChatToolButton.qml", "com.leza.capsuleai/contents/ui/DiagnosticAnchor.js", "com.leza.capsuleai/contents/ui/FichaEvidence.js", "com.leza.capsuleai/contents/ui/FichaResolucion.qml", "com.leza.capsuleai/contents/ui/FunctionalHealthClock.qml", "com.leza.capsuleai/contents/ui/HomeVoice.js", "com.leza.capsuleai/contents/ui/LifeMotion.js", "com.leza.capsuleai/contents/ui/LocalWorkspace.qml", "com.leza.capsuleai/contents/ui/MindField.qml", "com.leza.capsuleai/contents/ui/NativeActivity.qml", "com.leza.capsuleai/contents/ui/NativeRecheckClient.qml", "com.leza.capsuleai/contents/ui/NativeRecheckSummary.qml", "com.leza.capsuleai/contents/ui/PacmanSessionPane.qml", "com.leza.capsuleai/contents/ui/Presence.qml", "com.leza.capsuleai/contents/ui/PulsoAuroraField.qml", "com.leza.capsuleai/contents/ui/PulsoAuroraPrism.qml", "com.leza.capsuleai/contents/ui/PulsoAuroraRail.qml", "com.leza.capsuleai/contents/ui/RecoveryCard.qml", "com.leza.capsuleai/contents/ui/StripEye.qml", "com.leza.capsuleai/contents/ui/UpdateActivity.js", "com.leza.capsuleai/contents/ui/UpdateActivity.qml", "com.leza.capsuleai/contents/ui/UpdateEvidence.js", "com.leza.capsuleai/contents/ui/UpdateProgressDetail.qml", "com.leza.capsuleai/contents/ui/UpdateProgressTrack.qml", "com.leza.capsuleai/contents/ui/UpdateProjection.qml", "com.leza.capsuleai/contents/ui/VigiaActivation.qml", "com.leza.capsuleai/contents/ui/VigiaRecognition.qml", "com.leza.capsuleai/contents/ui/configGeneral.qml", "com.leza.capsuleai/contents/ui/main.qml", "com.leza.capsuleai/contexto/sistema.md", "com.leza.capsuleai/instalar.sh", "com.leza.capsuleai/metadata.json", "com.leza.capsuleai/skills/btrfs-snapshots/SKILL.md", "com.leza.capsuleai/skills/diagnosticar-red/SKILL.md", "com.leza.capsuleai/skills/evaluar-actualizacion/SKILL.md", "com.leza.capsuleai/skills/gestionar-paquetes/SKILL.md", "com.leza.capsuleai/skills/investigar-servicio-fallido/SKILL.md", "com.leza.capsuleai/skills/liberar-espacio/SKILL.md", "com.leza.capsuleai/skills/novedades-linux/SKILL.md", "com.leza.capsuleai/skills/procesos/SKILL.md", "com.leza.capsuleai/skills/revisar-logs/SKILL.md", "com.leza.capsuleai/skills/revisar-snapshots/SKILL.md", "com.leza.capsuleai/skills/salud-sistema/SKILL.md", "po/es-recovered.po", "tests/Probe.qml", "tests/probe.cpp", "variants/HudPanel-no-embedded-icon.qml"]
+precedence = "aggregate"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+SPDX-FileCopyrightText = "NOASSERTION"
+[[annotations]]
+path = ["com.leza.capsuleai/contents/ui/HudRing.qml"]
+precedence = "aggregate"
+SPDX-License-Identifier = "GPL-3.0-only AND GPL-3.0-or-later"
+SPDX-FileCopyrightText = "NOASSERTION"
+[[annotations]]
+path = ["README.md"]
+precedence = "aggregate"
+SPDX-License-Identifier = "CC-BY-4.0"
+SPDX-FileCopyrightText = "AurviOS project"

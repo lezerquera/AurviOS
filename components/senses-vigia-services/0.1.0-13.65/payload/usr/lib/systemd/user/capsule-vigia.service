@@ -1,0 +1,7 @@
+[Unit]
+Description=Aurvi Vigía — comprobación del sistema
+
+[Service]
+Type=oneshot
+Environment=CAPSULE_CORE_BIN=/usr/bin/capsule-core
+ExecStart=/usr/bin/python3 -I -B /usr/lib/capsule/capsule_runtime.py --check --notify

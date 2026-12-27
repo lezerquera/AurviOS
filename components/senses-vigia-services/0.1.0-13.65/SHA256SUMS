@@ -1,0 +1,17 @@
+dfd2d27fa68881caad164151e0c43a27a14d0feaf78554604465b0bd552a30d9  ./AVISO-HISTORICO.txt
+fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0  ./LICENSES/GPL-3.0-or-later.txt
+dc59d5321432dff77f4ae91148df3e8f8c38e1dbbbcbf97630699a0a1239d6b7  ./MANIFEST.tsv
+d9a48281db2780a4da2b9ab1d1cc1571368f16e50eb04e5b34740f7adb7a3e1b  ./README.md
+3906bd152b647bbe169510f6c08404bd04c10f378ba3b6de6988875ff6973bee  ./REUSE.toml
+e622aa2a6fb16acb5ccb887cd306f3832399ffe407504e3575a6dca128e437e3  ./payload/usr/lib/capsule/capsule_attention_senses.py
+66bfe7c23e5dde291d53c84ea353d618e2f7dfe728cc5e6ec853ba39f41c9e0e  ./payload/usr/lib/capsule/capsule_senses.py
+f9af30d3de1d13795a0f229f2ed3708d606e10133249e81960b835e5d8615381  ./payload/usr/lib/capsule/capsule_vigia_health.py
+86feaa19010e991f597038c725ee79f78b5188f3ed27f97f11fb930a61a332e2  ./payload/usr/lib/capsule/capsule_vigia_living.py
+0023c72e61ef43b3d14b9b1ba0bf45237debe4426707b11ba95466a944b6c933  ./payload/usr/lib/capsule/capsule_vigia_shadow.py
+986aa7fa07457d118fde98fc620b1812bf687eae8b111bc13690ba68267cb5b4  ./payload/usr/lib/capsule/capsule_vigia_temporal.py
+9ee18a5936e1384e08905197c4db6b7f93dee12be716f461f56ed39b44780d96  ./payload/usr/lib/capsule/senses/tier2.py
+ed128d029f543d3e446ad56c3da06b0e1708a750dd2f463eca4101333fb29294  ./payload/usr/lib/systemd/user/capsule-senses.service
+e6552226cb4d4a172bee4585adbda3ad467fcd2ec31957f0831944b62114c34c  ./payload/usr/lib/systemd/user/capsule-vigia.service
+074ce8570721e32e2084c77a3c84a7e13456af68a873ef87be6e238dba20dd48  ./payload/usr/lib/systemd/user/capsule-vigia.service.d/90-capsule-operativo.conf
+c033655ddeb17a9a5ed55babc82c45594cfd01d2ced2530ec5940fecaca40c16  ./payload/usr/lib/systemd/user/capsule-vigia.timer
+34155b75ddb9e47d159d7ea34ec6070a5c58913f56503f24cb69b31d4a8da202  ./payload/usr/lib/systemd/user/capsule-vigia.timer.d/90-capsule-cadencia.conf

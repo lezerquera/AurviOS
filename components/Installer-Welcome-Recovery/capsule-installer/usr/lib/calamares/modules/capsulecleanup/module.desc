@@ -1,0 +1,4 @@
+type: job
+name: capsulecleanup
+interface: python
+script: main.py

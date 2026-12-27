@@ -1,0 +1,15 @@
+d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744  ./LICENSES/CC-BY-4.0.txt
+aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3  ./LICENSES/GPL-2.0-or-later.txt
+2b40407613da8d8164b9dba0ca6514732a36fd9b3e43c7b8e17b59c1cac350ee  ./MAPA-CANDIDATO.tsv
+92f7b24e9dbbccd2b71a188894d4c20f734280a4f2cfa3549c19b9e624449243  ./NOTICE.md
+98382ac15e871cd33a78bd17017de018ec6e0f072ee4641a39db2c9f021b3f0b  ./NOTICE.md.license
+8556ff3889d32f32ae8439ad1db3de8404e15c633bea5a9b9aa17d7d0d94075a  ./README.md
+98382ac15e871cd33a78bd17017de018ec6e0f072ee4641a39db2c9f021b3f0b  ./README.md.license
+db10358c0094b7792fbddfaf006adb69765af1ba3af4724498ffe1f3eae04f73  ./source/alpm-v3.patch
+0d77d980a6a11a3264d4e075c8bfa8c497e83d00583cc8aaab828d2b1189dc90  ./source/alpm-v3.patch.license
+55a60144019b8d28d59a43b43bef29862f99f8b5e8ef18da96586eff3021410a  ./source/alpm.c
+0d77d980a6a11a3264d4e075c8bfa8c497e83d00583cc8aaab828d2b1189dc90  ./source/alpm.c.license
+baf07816c3059b3bbc7ba11ab656f78b7dae95aa1b170a35c863aa1e5d690e5b  ./source/compilar-solo-alpm.sh
+0d77d980a6a11a3264d4e075c8bfa8c497e83d00583cc8aaab828d2b1189dc90  ./source/compilar-solo-alpm.sh.license
+da36f94d1f8fc619c5db27f581782186a2cd4302de39d792c908230927abcb92  ./third-party-notices/AUTHORS
+ab15fd526bd8dd18a9e77ebc139656bf4d33e97fc7238cd11bf60e2b9b8666c6  ./third-party-notices/COPYING

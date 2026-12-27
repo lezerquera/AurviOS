@@ -1,0 +1,10 @@
+NAME="AurviOS"
+PRETTY_NAME="AurviOS Beta 1"
+ID=capsuleos
+ID_LIKE=arch
+VERSION="Beta 1"
+VERSION_ID=1.0-beta1
+BUILD_ID=2026.12.22
+LOGO=capsule
+IMAGE_ID=capsuleos-1.0-beta1-privada
+IMAGE_VERSION=2026.12.22

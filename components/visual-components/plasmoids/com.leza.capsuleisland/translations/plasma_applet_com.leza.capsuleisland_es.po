@@ -1,0 +1,578 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "NOW PLAYING"
+msgstr "AHORA SUENA"
+
+msgid "ALPM confirmed "
+msgstr "ALPM confirmó "
+
+msgid "Opening Pacman"
+msgstr "Abriendo Pacman"
+
+msgid "Opening local diagnostics…"
+msgstr "Abriendo diagnóstico local…"
+
+msgid "Opening application"
+msgstr "Abriendo la aplicación"
+
+msgid "Opening local review…"
+msgstr "Abriendo revisión local…"
+
+msgid "Action completed"
+msgstr "Acción completada"
+
+msgid "Action required"
+msgstr "Acción necesaria"
+
+msgid "Background activity"
+msgstr "Actividad en segundo plano"
+
+msgid "Background activities"
+msgstr "Actividades en segundo plano"
+
+msgid "Updates to review"
+msgstr "Actualizaciones para revisar"
+
+msgid "Update authorized"
+msgstr "Actualización autorizada"
+
+msgid "Update verified"
+msgstr "Actualización verificada"
+
+msgid "Act"
+msgstr "Actuar"
+
+msgid "Warning"
+msgstr "Advertencia"
+
+msgid "Application"
+msgstr "Aplicación"
+
+msgid "Application opened"
+msgstr "Aplicación abierta"
+
+msgid "Audio muted"
+msgstr "Audio silenciado"
+
+msgid "Aurvi Vigía · attention"
+msgstr "Aurvi Vigía · atención"
+
+msgid "Aurvi Vigía · priority attention"
+msgstr "Aurvi Vigía · atención prioritaria"
+
+msgid "Authorization recorded once"
+msgstr "Autorización registrada una vez"
+
+msgid "Authorized"
+msgstr "Autorizado"
+
+msgid "Critical notice. Review Aurvi Mind's diagnosis."
+msgstr "Aviso crítico. Revisa el diagnóstico de Aurvi Mind."
+
+msgid "Fetch"
+msgstr "Baja"
+
+msgid "Checking for updates"
+msgstr "Buscando actualizaciones"
+
+msgid "Cancel."
+msgstr "Cancel."
+
+msgid "Canceled"
+msgstr "Cancelado"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Click to expand"
+msgstr "Clic para expandir"
+
+msgid "Completed"
+msgstr "Completada"
+
+msgid "Done"
+msgstr "Completado"
+
+msgid "Check in progress"
+msgstr "Comprobación en curso"
+
+msgid "Checked"
+msgstr "Comprobada"
+
+msgid "Checking network"
+msgstr "Comprobando la red"
+
+msgid "Checking services"
+msgstr "Comprobando servicios"
+
+msgid "Receipt saved"
+msgstr "Comprobante guardado"
+
+msgid "Connection restored"
+msgstr "Conexión recuperada"
+
+msgid "Consulting the model…"
+msgstr "Consultando al modelo…"
+
+msgid "Checking weather"
+msgstr "Consultando el tiempo"
+
+msgid "Checking uptime"
+msgstr "Consultando tiempo de actividad"
+
+msgid "Checking…"
+msgstr "Consultando…"
+
+msgid "Continue"
+msgstr "Continuar"
+
+msgid "Continuity unconfirmed"
+msgstr "Continuidad sin confirmar"
+
+msgid "Copy"
+msgstr "Copia"
+
+msgid "Check"
+msgstr "Coteja"
+
+msgid "Checking"
+msgstr "Cotejando"
+
+msgid "Process memory growth"
+msgstr "Crecimiento de memoria en procesos"
+
+msgid "Download"
+msgstr "Descarga"
+
+msgid "Download queued"
+msgstr "Descarga en cola"
+
+msgid "Download paused"
+msgstr "Descarga pausada"
+
+msgid "Download · "
+msgstr "Descarga · "
+
+msgid "Downloading"
+msgstr "Descargando"
+
+msgid "Stop"
+msgstr "Detener"
+
+msgid "Diagnose locally"
+msgstr "Diagnosticar localmente"
+
+msgid "Duration"
+msgstr "Duración"
+
+msgid "Running action…"
+msgstr "Ejecutando acción…"
+
+msgid "Running…"
+msgstr "Ejecutando…"
+
+msgid "In progress"
+msgstr "En curso"
+
+msgid "In progress · no percentage"
+msgstr "En curso · sin porcentaje"
+
+msgid "Running"
+msgstr "En marcha"
+
+msgid "Paused"
+msgstr "En pausa"
+
+msgid "Power connected"
+msgstr "Energía conectada"
+
+msgid "Waiting"
+msgstr "Esperando"
+
+msgid "Waiting for authorization"
+msgstr "Esperando autorización"
+
+msgid "Waiting for a network"
+msgstr "Esperando una red disponible"
+
+msgid "Waiting…"
+msgstr "Esperando…"
+
+msgid "Recent status unconfirmed"
+msgstr "Estado reciente sin confirmar"
+
+msgid "Stage announced · no percentage"
+msgstr "Etapa anunciada · sin porcentaje"
+
+msgid "Completion unconfirmed"
+msgstr "Finalización sin confirmar"
+
+msgid "Finished"
+msgstr "Finalizado"
+
+msgid "Signatures"
+msgstr "Firmas"
+
+msgid "New component versions are in use."
+msgstr "Hay nuevas versiones de componentes en uso."
+
+msgid "Welcome back"
+msgstr "Hola de nuevo"
+
+msgid "Installed file checksums"
+msgstr "Huellas de los archivos instalados"
+
+msgid "Uncertain"
+msgstr "Incierto"
+
+msgid "Start"
+msgstr "Iniciar"
+
+msgid "Starting"
+msgstr "Inicio"
+
+msgid "Install"
+msgstr "Instala"
+
+msgid "Installation"
+msgstr "Instalación"
+
+msgid "Installation · "
+msgstr "Instalación · "
+
+msgid "Installed"
+msgstr "Instalado"
+
+msgid "Installing"
+msgstr "Instalando"
+
+msgid "Installed "
+msgstr "Instaló "
+
+msgid "Integrity"
+msgstr "Integridad"
+
+msgid "Interrupted"
+msgstr "Interrumpida"
+
+msgid "Plasma responsiveness interrupted"
+msgstr "Interrupción del pulso de Plasma"
+
+msgid "Island is awake"
+msgstr "Island está despierta"
+
+msgid "Island · timer"
+msgstr "Island · temporizador"
+
+msgid "The action did not complete"
+msgstr "La acción no se completó"
+
+msgid "The update needs review"
+msgstr "La actualización requiere revisión"
+
+msgid "Island is back online"
+msgstr "La isla vuelve a estar en línea"
+
+msgid "The review is no longer available."
+msgstr "La revisión ya no está disponible."
+
+msgid "Ready"
+msgstr "Listo"
+
+msgid "Batch prepared"
+msgstr "Lote preparado"
+
+msgid "Movement"
+msgstr "Movimiento"
+
+msgid "Media playing"
+msgstr "Multimedia en reproducción"
+
+msgid "Music"
+msgstr "Música"
+
+msgid "Needs your attention"
+msgstr "Necesita tu atención"
+
+msgid "Not completed"
+msgstr "No completada"
+
+msgid "Could not open the diagnosis for this notice."
+msgstr "No se pudo abrir el diagnóstico de este aviso."
+
+msgid "Notifications"
+msgstr "Notificaciones"
+
+msgid "Notification"
+msgstr "Notificación"
+
+msgid "Living observation"
+msgstr "Observación Living"
+
+msgid "Observing…"
+msgstr "Observando…"
+
+msgid "System memory usage"
+msgstr "Ocupación de memoria del sistema"
+
+msgid "Operation"
+msgstr "Operación"
+
+msgid "Pacman running"
+msgstr "Pacman en curso"
+
+msgid "Pause"
+msgstr "Pausar"
+
+msgid "Pending"
+msgstr "Pendiente"
+
+msgid "Pending verification"
+msgstr "Pendiente de comprobación"
+
+msgid "Permission"
+msgstr "Permiso"
+
+msgid "Plan captured · "
+msgstr "Plan capturado · "
+
+msgid "Preparing download"
+msgstr "Preparando descarga"
+
+msgid "Preparing response"
+msgstr "Preparando respuesta"
+
+msgid "Preparing response…"
+msgstr "Preparando respuesta…"
+
+msgid "I/O pressure"
+msgstr "Presión de entrada y salida"
+
+msgid "Restart"
+msgstr "Reiniciar"
+
+msgid "Retrying"
+msgstr "Reintentando"
+
+msgid "Needs approval"
+msgstr "Requiere aprobación"
+
+msgid "Needs attention"
+msgstr "Requiere atención"
+
+msgid "Response ready"
+msgstr "Respuesta lista"
+
+msgid "Result"
+msgstr "Resultado"
+
+msgid "Result unverified"
+msgstr "Resultado no comprobado"
+
+msgid "Result · "
+msgstr "Resultado · "
+
+msgid "Review the system"
+msgstr "Revisa el sistema"
+
+msgid "Checking storage"
+msgstr "Revisando almacenamiento"
+
+msgid "Checking the system"
+msgstr "Revisando el sistema"
+
+msgid "Checking memory"
+msgstr "Revisando memoria"
+
+msgid "Checking processes"
+msgstr "Revisando procesos"
+
+msgid "Checking temperatures"
+msgstr "Revisando temperaturas"
+
+msgid "Review"
+msgstr "Revisar"
+
+msgid "Review locally"
+msgstr "Revisar localmente"
+
+msgid "Review batch"
+msgstr "Revisar lote"
+
+msgid "Review services"
+msgstr "Revisar servicios"
+
+msgid "Virtual output muted"
+msgstr "Salida virtual silenciada"
+
+msgid "Service recovered"
+msgstr "Servicio recuperado"
+
+msgid "Failed session services"
+msgstr "Servicios de la sesión con fallos"
+
+msgid "Failed system services"
+msgstr "Servicios del sistema con fallos"
+
+msgid "Failed system services:"
+msgstr "Servicios fallidos system:"
+
+msgid "Failed user services:"
+msgstr "Servicios fallidos user:"
+
+msgid "Services needing review"
+msgstr "Servicios que requieren revisión"
+
+msgid "Services recovered"
+msgstr "Servicios recuperados"
+
+msgid "Next / close"
+msgstr "Siguiente / cerrar"
+
+msgid "No change"
+msgstr "Sin cambio"
+
+msgid "No changes"
+msgstr "Sin cambios"
+
+msgid "Offline"
+msgstr "Sin conexión"
+
+msgid "Unconfirmed"
+msgstr "Sin confirmar"
+
+msgid "No additional details"
+msgstr "Sin detalles adicionales"
+
+msgid "Untitled"
+msgstr "Sin título"
+
+msgid "Not verified"
+msgstr "Sin verificar"
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "System recovered"
+msgstr "Sistema recuperado"
+
+msgid "TIMER"
+msgstr "TEMPORIZADOR"
+
+msgid "Task"
+msgstr "Tarea"
+
+msgid "Task "
+msgstr "Tarea "
+
+msgid "Post-install task"
+msgstr "Tarea posterior"
+
+msgid "Post-install task announced · "
+msgstr "Tarea posterior anunciada · "
+
+msgid "Tasks"
+msgstr "Tareas"
+
+msgid "Final tasks"
+msgstr "Tareas finales"
+
+msgid "Timer running"
+msgstr "Temporizador en marcha"
+
+msgid "Finished · effect unverified"
+msgstr "Terminó · efecto no comprobado"
+
+msgid "Time's up."
+msgstr "Tiempo cumplido."
+
+msgid "Working…"
+msgstr "Trabajando…"
+
+msgid "Dolphin transfer"
+msgstr "Transferencia Dolphin"
+
+msgid "Your break is ready"
+msgstr "Tu pausa está lista"
+
+msgid "A moment for you"
+msgstr "Un momento para ti"
+
+msgid "One authorization for the batch"
+msgstr "Una autorización para el lote"
+
+msgid "On battery"
+msgstr "Usando batería"
+
+msgid "Validate"
+msgstr "Validar"
+
+msgid "View update"
+msgstr "Ver actualización"
+
+msgid "View update receipt"
+msgstr "Ver comprobante de actualización"
+
+msgid "Verification"
+msgstr "Verificación"
+
+msgid "Partial verification"
+msgstr "Verificación parcial"
+
+msgid "Pre-verification"
+msgstr "Verificación previa"
+
+msgid "Verification · "
+msgstr "Verificación · "
+
+msgid "Verified"
+msgstr "Verificado"
+
+msgid "Verifying"
+msgstr "Verificando"
+
+msgid "Verifying batch"
+msgstr "Verificando lote"
+
+msgid "Installed versions"
+msgstr "Versiones instaladas"
+
+msgid "Volume "
+msgstr "Volumen "
+
+msgid "Time's up!"
+msgstr "¡Tiempo cumplido!"
+
+msgid "LAST NOTIFICATION"
+msgstr "ÚLTIMA NOTIFICACIÓN"
+
+msgid " of "
+msgstr " de "
+
+msgid " without result"
+msgstr " sin resultado"
+
+msgid " · finished"
+msgstr " · terminó"
+
+msgid ". Return to the update batch"
+msgstr ". Volver al lote de actualizaciones"
+
+msgid ": status unavailable"
+msgstr ": estado no disponible"
+
+msgid " packages"
+msgstr " paquetes"
+
+msgid " completed"
+msgstr " completados"
+
+msgid " installations"
+msgstr " instalaciones"
+
+msgid " packages checked"
+msgstr " paquetes comprobados"

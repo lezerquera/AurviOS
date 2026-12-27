@@ -1,0 +1,11 @@
+a65fb0db1c0c79b594b3ad2cf1b17a56645154cc2eb3cf7b8b91eb57e97ffe00  ./BUILD.md
+d557539df68e771cc1eedcc91d13f70fca930e508d11eedcafa4b15db49e3744  ./LICENSES/CC-BY-4.0.txt
+fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0  ./LICENSES/GPL-3.0-or-later.txt
+ab4c6eccabb1f0a5468e8f6935ed91a778b351550afafc15c264336393c77c6e  ./NOTICE.md
+2ece9def016f3a86fd8f072e89bfc32c8a8cc71658472c082f8b045efad6fb36  ./README.md
+0a815cc333c472336edd28190462cabeca1bac939c53e8fab54edf15ab9f41dd  ./historical-notices/AVISO-CAPSULE-RC3.txt
+63f50f7d985a3997295805e0f88c3b9fd2d94ccdeace400e1cd44bf913b7efc7  ./historical-notices/CAPSULE-PROPRIETARY-1.0.txt
+e34c97b9c1ec6ed927e60fbc6b38eb608e6b4d1c27d4f265168ad280e8cb0664  ./recipes/native-rel5-build.sh.txt
+3091ba6b059b0da90e21eda81c331bd89215ffd73b83b5ea738cab50eb2a68d6  ./recipes/native-rel5-build.sh.txt.license
+09ddedb0bcf55add034028b9351fa0e32f11d31418f7e6e2e28a65efb2df2ecd  ./source/run.c
+3091ba6b059b0da90e21eda81c331bd89215ffd73b83b5ea738cab50eb2a68d6  ./source/run.c.license

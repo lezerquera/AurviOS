@@ -1,0 +1,125 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Date and time"
+msgstr "Fecha y hora"
+
+msgid "Geographic location"
+msgstr "Localización geográfica"
+
+msgid "Time:"
+msgstr "Hora:"
+
+msgid "Use 24-hour format"
+msgstr "Usar el formato de 24 horas"
+
+msgid "Date:"
+msgstr "Fecha:"
+
+msgid "Calendar with abbreviated month"
+msgstr "Calendario con mes abreviado"
+
+msgid "Day/month"
+msgstr "Día/mes"
+
+msgid "Month/day"
+msgstr "Mes/día"
+
+msgid "Preview:"
+msgstr "Vista previa:"
+
+msgid "The search timed out. Try again."
+msgstr "La búsqueda tardó demasiado. Inténtalo de nuevo."
+
+msgid "Searching…"
+msgstr "Buscando…"
+
+msgid "No cities found."
+msgstr "No se encontraron ciudades."
+
+msgid "Search failed. Try again."
+msgstr "No se pudo buscar. Inténtalo de nuevo."
+
+msgid "City:"
+msgstr "Ciudad:"
+
+msgid "City name"
+msgstr "Nombre de ciudad"
+
+msgid "Search"
+msgstr "Buscar"
+
+msgid "Results:"
+msgstr "Resultados:"
+
+msgid "Location:"
+msgstr "Localización:"
+
+msgid "Clear"
+msgstr "Despejado"
+
+msgid "Mostly clear"
+msgstr "Mayormente despejado"
+
+msgid "Partly cloudy"
+msgstr "Parcial nublado"
+
+msgid "Cloudy"
+msgstr "Nublado"
+
+msgid "Fog"
+msgstr "Niebla"
+
+msgid "Drizzle"
+msgstr "Llovizna"
+
+msgid "Rain"
+msgstr "Lluvia"
+
+msgid "Snow grains"
+msgstr "Nieve granulada"
+
+msgid "Showers"
+msgstr "Chubascos"
+
+msgid "Snow"
+msgstr "Nieve"
+
+msgid "Thunderstorm"
+msgstr "Tormenta"
+
+msgid "Thunderstorm with hail"
+msgstr "Tormenta con granizo"
+
+msgid "Feels like "
+msgstr "Sensación "
+
+msgid "Humidity "
+msgstr "Humedad "
+
+msgid "Rain "
+msgstr "Lluvia "
+
+msgid " · Wind "
+msgstr " · Viento "
+
+msgid "TODAY"
+msgstr "HOY"
+
+msgid "Weather error"
+msgstr "error clima"
+
+msgid "Weather unavailable"
+msgstr "Clima no disponible"
+
+msgid "⛅ FORECAST"
+msgstr "⛅ PRONÓSTICO"
+
+msgid "NEXT 24 HOURS"
+msgstr "PRÓXIMAS 24 HORAS"
+
+msgid "💻 SYSTEM"
+msgstr "💻 SISTEMA"

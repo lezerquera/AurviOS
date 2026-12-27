@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+[[ ${1:-} = check || ${1:-} = sync ]] || exit 2
+# Calamares creates cmdline only for the installed systemd-boot configuration.
+[[ ! -e /run/archiso/cowspace && -s /etc/kernel/cmdline ]] || exit 0
+if ! mountpoint -q /boot || [[ ! -f /boot/loader/loader.conf ]]; then
+ echo "Capsule: mount the systemd-boot ESP at /boot before updating the kernel." >&2
+ exit 1
+fi
+[[ $1 = sync ]] || exit 0
+while IFS= read -r target; do
+ if [[ $target =~ ^usr/lib/modules/([^/]+)/vmlinuz$ ]]; then
+  version=${BASH_REMATCH[1]}
+  [[ -f /usr/lib/modules/$version/vmlinuz ]] || kernel-install remove "$version"
+ fi
+done
+exec kernel-install add-all

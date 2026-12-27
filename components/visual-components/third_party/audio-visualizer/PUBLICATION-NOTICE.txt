@@ -1,0 +1,5 @@
+Capsule Audio Visualizer 0.1.0-8
+Based on Plasma Audio Visualizer by Luis Bocanegra, with adaptations by Capsule OS contributors.
+GPL-3.0-only for the scope identified in the accompanying source notice; per-file SPDX terms and third-party notices remain unchanged.
+The QML, JavaScript, configuration, assets and scripts are included in their editable form. Keep the license and attribution with the corresponding source; the Capsule change to CompactRepresentation.qml is documented in the accompanying source materials.
+CAVA remains a separate dependency under its own terms.

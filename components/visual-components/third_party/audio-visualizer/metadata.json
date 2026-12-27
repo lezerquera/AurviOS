@@ -1,0 +1,30 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Capsule OS contributors"
+            },
+            {
+                "Email": "luisbocanegra17b@gmail.com",
+                "Name": "Luis Bocanegra"
+            }
+        ],
+        "BugReportUrl": "https://github.com/luisbocanegra/plasma-audio-visualizer/issues",
+        "Category": "System Information",
+        "Description": "Aurora audio spectrum with Orbe Creciente animated gradient and independent cold-white frame; based on Plasma Audio Visualizer",
+        "Description[fr]": "Visualiseur audio propulsé par CAVA",
+        "Description[nl]": "Audiovisualisatie, gebaseerd op CAVA",
+        "Description[ru]": "Аудио-визуализатор на базе CAVA",
+        "Description[sv]": "Ljudvisualisering som använder CAVA",
+        "Description[zh_CN]": "基于CAVA的音频可视化器",
+        "EnabledByDefault": false,
+        "Icon": "waveform-symbolic",
+        "Id": "org.capsule.audio.visualizer",
+        "License": "GPL-3.0",
+        "Name": "Visualizador de audio Aurora",
+        "Version": "0.2.1",
+        "Website": "https://github.com/luisbocanegra/plasma-audio-visualizer"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0"
+}

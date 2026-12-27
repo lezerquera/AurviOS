@@ -1,0 +1,28 @@
+Island/SNI · aviso de software de terceros (borrador privado)
+El módulo libislandsni.so utiliza libdbusmenuqt de KDE Plasma Workspace
+(commit 1337b3ed2bf01acf45ff6eef96393302dec77736) enlazado estáticamente.
+Los archivos de proveedor conservan sus declaraciones SPDX, entre ellas
+Copyright © 2009 y 2010 Canonical y atribución a Aurélien Gateau conforme
+a los encabezados individuales, LGPL-2.0-or-later. Consulte la fuente de
+cada archivo y el texto de GNU Library General Public License versión 2
+en licencias/LGPL-2.0.txt.
+
+La fuente exacta del componente, incluida la copia efectivamente usada
+de la biblioteca y sus archivos de configuración, está en
+fuente/island-sni/. Los objetos del componente que permiten reenlace con
+una libdbusmenuqt modificada están en objetos/. Procedimiento de reenlace
+y dependencias en REENLACE.md. Qt 6 es una dependencia dinámica; no se
+redistribuyen las bibliotecas Qt en este conjunto.
+
+La atribución a Canonical/KDE se aplica a sus archivos, no a los
+encabezados locales de Capsule. El historial de Capsule acredita la
+procedencia técnica de actions.h y functionalhealth.h; no amplia los
+permisos de terceros ni confiere derechos no acreditados. Esta carpeta
+es preparación privada: no constituye permiso de publicación ni una
+declaración nueva de titularidad.
+
+Antes de toda distribución: entregar aviso, texto, fuente y material de
+reenlace junto al artefacto exacto; asegurar que los términos aplicados a
+la parte propia permiten la modificación para uso del destinatario y la
+ingeniería inversa para depurar esas modificaciones, tal como establece
+§6 para esta vía. No sustituir la licencia original por este aviso.

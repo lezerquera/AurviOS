@@ -1,0 +1,29 @@
+msgid ""
+msgstr ""
+"Language: es\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Quick · quick actions"
+msgstr "Quick · acciones rápidas"
+
+msgid "Spectacle · screenshot"
+msgstr "Spectacle · captura de pantalla"
+
+msgid "Region → clipboard"
+msgstr "Región → portapapeles"
+
+msgid "Mute / unmute microphone"
+msgstr "Silenciar / activar micrófono"
+
+msgid "Lock screen"
+msgstr "Bloquear pantalla"
+
+msgid "Calculator"
+msgstr "Calculadora"
+
+msgid "Files"
+msgstr "Archivos"
+
+msgid "Quick · v1.0.13\neight quick actions in the strip"
+msgstr "Quick · v1.0.13\nocho acciones rápidas en la tira"

@@ -1,0 +1,83 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Subset: exact 26 original Aurvi Mind messages used by HomeVoice.js,
+# Spanish localization preserved from Beta 1. Not the complete plugin catalog.
+msgid ""
+msgstr "Language: es\nContent-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid " updates in the last check."
+msgstr " actualizaciones en la última consulta."
+
+msgid ". I'll help you check it before taking action."
+msgstr ". Te ayudo a comprobarlo antes de actuar."
+
+msgid "Good afternoon"
+msgstr "Buenas tardes"
+
+msgid "Good evening"
+msgstr "Buenas noches"
+
+msgid "Good morning"
+msgstr "Buenos días"
+
+msgid "I can check your device locally without changing anything."
+msgstr "Puedo revisar el estado local del equipo sin cambiar nada."
+
+msgid "I don't have a recent reading yet."
+msgstr "Aún no tengo una lectura reciente."
+
+msgid "I don't see anything that needs your attention right now."
+msgstr "No veo nada que requiera tu atención ahora."
+
+msgid "I found "
+msgstr "He encontrado "
+
+msgid "I found 1 update in the last check."
+msgstr "He encontrado 1 actualización en la última consulta."
+
+msgid "I found something that needs your attention."
+msgstr "He encontrado algo que merece tu atención."
+
+msgid "I have an update batch ready for review."
+msgstr "Tengo un lote listo para revisar."
+
+msgid "I haven't found any issues that need your attention in the checks I've made."
+msgstr "No he encontrado problemas que requieran tu atención en lo que he revisado."
+
+msgid "I still have a few checks pending."
+msgstr "Me quedan algunas comprobaciones pendientes."
+
+msgid "I'm following the update."
+msgstr "Estoy siguiendo la actualización."
+
+msgid "I'm keeping an eye on the changes I've observed."
+msgstr "Sigo pendiente de los cambios observados."
+
+msgid "I've checked your device. You can rest easy."
+msgstr "He revisado tu equipo. Puedes estar tranquilo."
+
+msgid "I've kept the update receipt."
+msgstr "Conservo el comprobante de actualización."
+
+msgid "I've saved the list; I haven't checked whether they can be installed together yet."
+msgstr "Tengo guardada la lista; todavía no he comprobado si se pueden instalar juntas."
+
+msgid "Review saved updates"
+msgstr "Revisar actualizaciones guardadas"
+
+msgid "Review signed batch"
+msgstr "Revisar lote firmado"
+
+msgid "View update in progress"
+msgstr "Ver actualización en curso"
+
+msgid "View update receipt"
+msgstr "Ver comprobante de actualización"
+
+msgid "You can return to the same batch and check its progress."
+msgstr "Puedes volver al mismo lote y consultar su avance."
+
+msgid "You can review its plan and checks before deciding."
+msgstr "Puedes consultar su plan y las comprobaciones antes de decidir."
+
+msgid "You can review the recorded result and what still needs checking."
+msgstr "Puedes consultar el resultado registrado y lo que queda por comprobar."

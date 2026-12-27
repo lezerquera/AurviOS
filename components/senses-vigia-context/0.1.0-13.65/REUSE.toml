@@ -1,0 +1,7 @@
+version = 1
+
+[[annotations]]
+path = ["payload/**", "tests/**"]
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Luis Ernesto Zerquera Arcis"
+SPDX-License-Identifier = "GPL-3.0-or-later"

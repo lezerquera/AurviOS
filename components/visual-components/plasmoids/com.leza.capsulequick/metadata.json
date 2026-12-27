@@ -1,0 +1,21 @@
+{
+  "KPackageStructure": "Plasma/Applet",
+  "KPlugin": {
+    "Authors": [
+      {
+        "Name": "Leza"
+      }
+    ],
+    "Category": "Utilities",
+    "Description": "Quick-action panel strip: Spectacle screenshots, microphone, lock and apps.",
+    "EnabledByDefault": true,
+    "Icon": "applications-system",
+    "Id": "com.leza.capsulequick",
+    "License": "GPL-3.0+",
+    "Name": "Quick",
+    "Version": "1.0.13",
+    "Website": "",
+    "Description[es]": "Tira de acciones rápidas para el panel: capturas con Spectacle, micrófono, bloqueo y apps."
+  },
+  "X-Plasma-API-Minimum-Version": "6.0"
+}
