@@ -1,6 +1,8 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # AurviOS Beta 1 · versioned code and source materials
 
+**Browsable source tree / Árbol navegable:** [components](components/) · [configuration](configuration/) · [manifest](BROWSABLE-SHA256SUMS). All 1,030 included files were checked against the published archives and a clean anonymous clone. Large corresponding-source supplements remain available as the versioned downloads below; no new or unreviewed source is implied.
+
 The following downloadable archives contain editable sources, original notices, version-specific manifests and instructions. This is a **progressive source publication**, not a promise that the entire ISO can be rebuilt. The first ISO is `AurviOS-Beta-1-x86_64.iso` SHA-256 `542a6e27562ac5e07a6c329be8f5570536c5cf9dcfb0b3352e235ec2305d65dd`.
 
 | Download | What is available | Limits and evidence |
