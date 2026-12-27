@@ -1,0 +1,17 @@
+pkgname=capsule-codex-cli
+pkgver=0.172.0
+pkgrel=1
+pkgdesc='OpenAI Codex CLI para Capsule OS'
+arch=(x86_64)
+license=(Apache-2.0)
+depends=(glibc gcc-libs ca-certificates ripgrep)
+options=(!strip !debug)
+source=(openai-codex-0.172.0-linux-x64.tgz)
+sha256sums=(48a5ee5dba98c7745a48b8d72af84f91880fec5856269627328fd564f60d41a7)
+noextract=("${source[@]}")
+package() {
+  mkdir -p "$srcdir/upstream" "$pkgdir/usr/lib/capsule-codex" "$pkgdir/usr/bin"
+  bsdtar -xf "$srcdir/openai-codex-0.172.0-linux-x64.tgz" -C "$srcdir/upstream"
+  cp -a "$srcdir/upstream/package/vendor/x86_64-unknown-linux-musl/." "$pkgdir/usr/lib/capsule-codex/"
+  ln -s ../lib/capsule-codex/bin/codex "$pkgdir/usr/bin/codex"
+}

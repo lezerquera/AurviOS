@@ -1,0 +1,21 @@
+pkgname=aurvi-zen-official-bin
+pkgver=1.28b
+pkgrel=2
+pkgdesc='Zen Browser oficial — candidata privada de AurviOS'
+arch=('x86_64')
+url='https://github.com/zen-browser/desktop/releases/tag/1.28b'
+license=('MPL-2.0' 'custom:third-party-branding')
+depends=('python' 'glibc' 'gcc-libs' 'gtk3' 'dbus' 'libxt' 'libx11' 'libxcb' 'libxcomposite' 'libxdamage' 'libxfixes' 'libxrandr' 'libxrender' 'libxext' 'libxcursor' 'libxi' 'libxkbcommon' 'wayland' 'alsa-lib' 'fontconfig' 'freetype2' 'pango' 'cairo' 'gdk-pixbuf2' 'glib2' 'libseccomp')
+provides=('zen-browser=1.28b')
+conflicts=('zen-browser' 'zen-browser-bin' 'zen-browser-capsule-bin')
+options=('!strip' '!debug' '!lto')
+source=('zen.linux-x86_64.tar.xz' 'zen-browser' 'zen-browser.desktop' 'NOTICE-AURVIOS.txt')
+sha256sums=('40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4' '0974bfacbec7e0cc1e3c8e784f0c2c40b12e9b19bfceaf9ca4531faad2a24f79' '946ff445aeba0cfaff3e0446d55e26a989234aefdd013b11f9652b2552d3f90e' '8393496cbc07f31d2dc617e8f80adbe0da31de40e8c634b05ded16eba6f0e8d1')
+package() {
+  install -d "$pkgdir/opt" "$pkgdir/usr/share/licenses/$pkgname"
+  cp -a "$srcdir/zen" "$pkgdir/opt/zen-browser"
+  find "$pkgdir/opt/zen-browser" -type d -exec chmod 755 {} +
+  install -Dm755 "$srcdir/zen-browser" "$pkgdir/usr/bin/zen-browser"
+  install -Dm644 "$srcdir/zen-browser.desktop" "$pkgdir/usr/share/applications/zen-browser.desktop"
+  install -Dm644 "$srcdir/NOTICE-AURVIOS.txt" "$pkgdir/usr/share/licenses/$pkgname/NOTICE-AURVIOS.txt"
+}

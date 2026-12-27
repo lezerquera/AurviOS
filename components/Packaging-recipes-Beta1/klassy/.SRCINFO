@@ -1,0 +1,46 @@
+pkgbase = klassy
+	pkgdesc = Klassy Qt6 style and window decoration, built from upstream for Capsule Arch
+	pkgver = 6.7.3
+	pkgrel = 1
+	url = https://github.com/paulmcauley/klassy
+	arch = x86_64
+	license = GPL-2.0-only
+	license = GPL-3.0-only
+	license = GPL-2.0-or-later
+	license = LGPL-2.1-or-later
+	license = MIT
+	license = BSD-3-Clause
+	license = CC0-1.0
+	license = LicenseRef-KDE-Accepted-GPL
+	makedepends = cmake
+	makedepends = extra-cmake-modules
+	makedepends = ninja
+	depends = breeze-icons
+	depends = hicolor-icon-theme
+	depends = frameworkintegration
+	depends = gcc-libs
+	depends = glibc
+	depends = kcmutils
+	depends = kcolorscheme
+	depends = kconfig
+	depends = kcoreaddons
+	depends = kdecoration>=6.8.3
+	depends = kdecoration<6.9
+	depends = kguiaddons
+	depends = ki18n
+	depends = kiconthemes
+	depends = kwidgetsaddons
+	depends = kwindowsystem
+	depends = qt6-base>=6.12.0
+	depends = qt6-base<6.13
+	depends = qt6-declarative>=6.12.0
+	depends = qt6-declarative<6.13
+	depends = qt6-svg
+	depends = xdg-utils
+	conflicts = classik
+	replaces = classik
+	options = !lto
+	source = klassy-6.7.3-ab86a63360ec08cd020d23a183863444af29a363.tar.gz::https://codeload.github.com/paulmcauley/klassy/tar.gz/ab86a63360ec08cd020d23a183863444af29a363
+	sha256sums = 5362adfece7fc039045e3a01fc3cf59dd6ba785a37302de071181386fc896001
+
+pkgname = klassy

@@ -1,0 +1,10 @@
+#!/usr/bin/sh
+set -eu
+launcher=/usr/share/aurvi-zen-aurora/launcher.py
+if [ -r "$launcher" ]; then
+    exec /usr/bin/python3 "$launcher" "$@"
+fi
+if [ -x "$HOME/.tarball-installations/zen/zen" ]; then
+    exec "$HOME/.tarball-installations/zen/zen" "$@"
+fi
+exec /opt/zen-browser/zen "$@"

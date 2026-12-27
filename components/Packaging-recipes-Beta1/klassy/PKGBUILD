@@ -1,0 +1,42 @@
+# Capsule OS: source-pinned preparation. NOT BUILT OR INSTALLED.
+pkgname=klassy
+pkgver=6.7.3
+pkgrel=1
+pkgdesc='Klassy Qt6 style and window decoration, built from upstream for Capsule Arch'
+arch=('x86_64')
+url='https://github.com/paulmcauley/klassy'
+license=('GPL-2.0-only' 'GPL-3.0-only' 'GPL-2.0-or-later' 'LGPL-2.1-or-later' 'MIT' 'BSD-3-Clause' 'CC0-1.0' 'LicenseRef-KDE-Accepted-GPL')
+depends=('breeze-icons' 'hicolor-icon-theme' 'frameworkintegration'
+         'gcc-libs' 'glibc' 'kcmutils' 'kcolorscheme' 'kconfig' 'kcoreaddons'
+         'kdecoration>=6.8.3' 'kdecoration<6.9' 'kguiaddons' 'ki18n'
+         'kiconthemes' 'kwidgetsaddons' 'kwindowsystem'
+         'qt6-base>=6.12.0' 'qt6-base<6.13'
+         'qt6-declarative>=6.12.0' 'qt6-declarative<6.13' 'qt6-svg' 'xdg-utils')
+makedepends=('cmake' 'extra-cmake-modules' 'ninja')
+conflicts=('classik')
+replaces=('classik')
+options=('!lto')
+_commit=ab86a63360ec08cd020d23a183863444af29a363
+source=("klassy-${pkgver}-${_commit}.tar.gz::https://codeload.github.com/paulmcauley/klassy/tar.gz/${_commit}")
+sha256sums=('5362adfece7fc039045e3a01fc3cf59dd6ba785a37302de071181386fc896001')
+
+build() {
+    cmake -S "klassy-${_commit}" -B build -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBDIR=lib \
+        -DKDE_INSTALL_USE_QT_SYS_PATHS=ON \
+        -DBUILD_QT5=OFF \
+        -DBUILD_QT6=ON \
+        -DBUILD_WITH_QTQUICK=ON \
+        -DWITH_DECORATIONS=ON \
+        -DBUILD_TESTING=OFF
+    cmake --build build
+}
+
+package() {
+    DESTDIR="${pkgdir}" cmake --install build
+    install -d "${pkgdir}/usr/share/licenses/${pkgname}"
+    install -m644 "klassy-${_commit}/LICENSES/"*.txt \
+        "${pkgdir}/usr/share/licenses/${pkgname}/"
+}
