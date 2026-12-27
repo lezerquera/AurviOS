@@ -1,0 +1,7 @@
+member	sha256	origin_or_status
+aurvi-zen-official-bin-1.28b-2-x86_64.pkg.tar.zst	b98bc1cfe0d1eaa8fd2380aeeb3f866ba8097ff9d6f35f855b7c8a32e4525c49	Beta 1 exact ISO package; not included
+zen.linux-x86_64.tar.xz	40c8bf8ca5027dec36fdaaacf455b773d1957685e8b5c620f2f5c3e15c596da4	Release official vendor tar; not included
+PKGBUILD	c2da9e7d760a540536fe267d67ae961cc7d6b0e039338f2976d6983d2c131574	Private historical recipe; not included
+zen-browser	0974bfacbec7e0cc1e3c8e784f0c2c40b12e9b19bfceaf9ca4531faad2a24f79	Integration wrapper; not included
+zen-browser.desktop	946ff445aeba0cfaff3e0446d55e26a989234aefdd013b11f9652b2552d3f90e	Integration desktop entry; not included
+LICENSE-MPL-2.0.txt	c76f740d1521b9bed9ca7a04ad526c310493c62621b1341d623b431736533b30	Exact upstream f4bbcd200ad42bbb2fe2faf67e87e8619fafc17a blob at binary SourceStamp
