@@ -1,0 +1,9 @@
+# Zen Browser 1.28b: upstream source reference
+
+AurviOS Beta 1's ISO package aurvi-zen-official-bin-1.28b-2-x86_64 retains the official upstream vendor payload. The archived integrity check recorded 44 unchanged vendor files and 55 vendor members. The official release is https://github.com/zen-browser/desktop/releases/tag/1.28b. Build metadata in both application.ini and platform.ini records BuildID 20261222114315 and SourceStamp a9d7fd3da01c948c83b6d81608f12fdcc5198a72. The GitHub comparison confirms that the release tag resolves to 05e2b84a651c98e16c7e5d574d32bd69c0efd009, three commits after that stamp.
+
+Source reference: https://github.com/zen-browser/desktop/tree/a9d7fd3da01c948c83b6d81608f12fdcc5198a72 . Original license: https://github.com/zen-browser/desktop/blob/a9d7fd3da01c948c83b6d81608f12fdcc5198a72/LICENSE . Complete upstream build material and upstream-dependent Firefox sources must remain accessible. This record establishes the source stamp and a public source route; it does not claim a completed corresponding-source reconstruction or mirror of all required inputs.
+
+MPL-2.0 governs covered source, but does not grant trademark rights. Branding archive: https://github.com/zen-browser/branding-archive (CC BY-NC-SA 4.0, scope to covered artwork only). Zen browser code, official brand, logos, binary, and Aurora styling are separate. No binaries or art are included in this reference, and no commercial brand rights or blanket rights are asserted. Zen OSS Team and third-party contributors retain their respective notices. AurviOS is independent and does not imply affiliation.
+
+The exact local integration recipe, wrapper and desktop entry are listed by checksum for traceability, not included pending their distinct own-source authorization. The already separately published Aurora launcher is not this wrapper.
