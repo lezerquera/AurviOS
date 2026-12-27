@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # AurviOS — versioned source repository / repositorio de fuentes por versión
 
-**Browse the code directly / Explora el código:** [components](components/) · [configuration](configuration/) · [SHA-256 manifest of browsable files](BROWSABLE-SHA256SUMS). The 1,030 files in these folders are byte-identical to the reviewed public source archives; the newly generated manifest was verified from an unauthenticated clone. This is a progressive publication, not the complete corresponding source of the entire ISO.
+**Browse the code directly / Explora el código:** [components](components/) · [configuration](configuration/) · [SHA-256 manifest of browsable files](BROWSABLE-SHA256SUMS). The initial 1,030 files in these folders are byte-identical to the reviewed public source archives. A fifth publication adds 69 checked files; see [additional manifest](FIFTH-SOURCE-SHA256SUMS). This is a progressive publication, not the complete corresponding source of the entire ISO.
 
 **Beta 1 — progressive source release.** Browse the [complete download index, verification and scope](SOURCE-INDEX.md) for additional reviewed archives (Mind backend and UI, Native update, Actions, Vigía/Senses, visual components, installation/welcome/recovery and third-party notices/sources), plus [Mind data and permission details](MIND-DATA-PERMISSIONS.md).
 
