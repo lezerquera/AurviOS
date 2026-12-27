@@ -3,7 +3,7 @@
 
 [Español](#español) · [Website](https://aurvios.org/en/) · [Browse code](components/) · [Beta 1 source index](SOURCE-INDEX.md) · [Report a problem](https://github.com/lezerquera/AurviOS-Feedback/issues)
 
-AurviOS began as Luis Zerquera’s personal Linux project after years of trying different distributions. Built on Arch Linux and KDE Plasma, it explores whether a desktop notice a problem, explain what happened and let you decide what to do next.
+AurviOS began as Luis Zerquera’s personal Linux project after years of trying different distributions. Built on Arch Linux and KDE Plasma, it explores whether a desktop can notice a problem, explain what happened and let you decide what to do next.
 
 **Beta 1 sources are being published in stages.** You can inspect the components below today. The [source index](SOURCE-INDEX.md) lists downloads, checksums and remaining gaps, including Proxy V10 and parts of the ISO build process. The published files alone cannot reproduce the full ISO.
 
