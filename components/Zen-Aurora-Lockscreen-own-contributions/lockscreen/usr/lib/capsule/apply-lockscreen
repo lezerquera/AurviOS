@@ -1,0 +1,151 @@
+#!/usr/bin/python
+"""Capsule visual lockscreen deployer, serialized and recoverable."""
+import argparse, fcntl, hashlib, json, os, re, shutil, stat, sys, tempfile
+from pathlib import Path
+ROOTED = 'usr/share/plasma/shells/org.kde.plasma.desktop/contents/lockscreen'
+NAMES = ('CapsuleLockArtwork.qml','AurviMark.qml','aurvios-a-de-luz.svg','assets/wallpaper.jpg')
+HEX = re.compile(r'[0-9a-f]{64}\Z')
+sha = lambda b: hashlib.sha256(b).hexdigest()
+
+def regular(p):
+    if not stat.S_ISREG(p.lstat().st_mode):
+        raise OSError(f'archivo no regular: {p}')
+    return p.read_bytes()
+
+def checked(p, digest):
+    b=regular(p)
+    if sha(b)!=digest: raise OSError(f'huella incorrecta: {p.name}')
+    return b
+
+def syncdir(p):
+    fd=os.open(p,os.O_DIRECTORY|os.O_RDONLY|os.O_CLOEXEC)
+    try: os.fsync(fd)
+    finally: os.close(fd)
+
+def durable_file(p,b):
+    with p.open('xb') as f:
+        os.fchmod(f.fileno(),0o644); f.write(b); f.flush(); os.fsync(f.fileno())
+
+def atomic_entry(entry, data, expected):
+    fd,name=tempfile.mkstemp(prefix='.capsule-entry-',dir=entry.parent)
+    t=Path(name)
+    try:
+        with os.fdopen(fd,'wb') as f:
+            os.fchmod(f.fileno(),0o644); f.write(data); f.flush(); os.fsync(f.fileno())
+        if sha(regular(entry))!=expected: raise OSError('preimagen cambió; no se sobreescribe')
+        os.replace(t,entry)
+        syncdir(entry.parent)
+    finally:
+        t.unlink(missing_ok=True)
+
+def gen_ok(p, files):
+    try:
+        if any(q.is_symlink() or stat.S_IMODE(q.stat().st_mode)!=0o755 for q in (p.parent,p,p/'assets')): return False
+        if {str(x.relative_to(p)) for x in p.rglob('*')} != set(files)|{'assets'}: return False
+        return all(sha(regular(p/n))==digest and stat.S_IMODE((p/n).stat().st_mode)==0o644 for n,digest in files.items())
+    except OSError: return False
+
+def prepare(p,bundle,files):
+    if p.exists() or p.is_symlink():
+        if not gen_ok(p,files): raise OSError('generación existente dañada; se conserva la base')
+        return
+    content={n:checked(bundle/'payload'/n,h) for n,h in files.items()}
+    tmp=Path(tempfile.mkdtemp(prefix='.capsule-stage-',dir=p.parent))
+    try:
+        os.chmod(tmp,0o755); (tmp/'assets').mkdir(mode=0o755); (tmp/'assets').chmod(0o755)
+        for n in NAMES:
+            durable_file(tmp/n,content[n])
+        if not gen_ok(tmp,files): raise OSError('generación staged no coincide')
+        syncdir(tmp/'assets'); syncdir(tmp)
+        os.rename(tmp,p); syncdir(p.parent)
+    finally:
+        if tmp.is_dir(): shutil.rmtree(tmp)
+
+def load(bundle):
+    m=json.loads(regular(bundle/'manifiesto.json'))
+    files=m['archivos']; g=m['generacion']
+    if set(files)!=set(NAMES) or not all(isinstance(s,str) and HEX.fullmatch(s) for s in files.values()):
+        raise ValueError('inventario visual inválido')
+    if g!=sha(json.dumps(files,separators=(',',':'),sort_keys=True).encode()):
+        raise ValueError('identidad de generación inválida')
+    lookup={}
+    for v, hashes in m['bases'].items():
+        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+',v) or set(hashes)!={'nativo','compuesto','legado','preliminar'}:
+            raise ValueError('base inválida')
+        for kind,h in hashes.items():
+            if not isinstance(h,str) or not HEX.fullmatch(h) or h in lookup:
+                raise ValueError('huella de base ambigua o inválida')
+            lookup[h]=(v,kind)
+    prior=m['antecesores']
+    if set(prior)!=set(m['bases']): raise ValueError('versiones predecesoras no coinciden')
+    for v,h in prior.items():
+        if not isinstance(h,str) or not HEX.fullmatch(h) or h in lookup:
+            raise ValueError('huella predecesora ambigua o inválida')
+        lookup[h]=(v,'compuesto_predecesor')
+    return g,files,m['bases'],lookup
+
+def main():
+    a=argparse.ArgumentParser()
+    a.add_argument('accion',choices=('apply','restore'))
+    x=a.parse_args()
+    if os.geteuid()!=0:
+        raise SystemExit('requiere permisos de administrador')
+    bundle=Path('/usr/share/capsule/lockscreen/bundle')
+    g,files,bases,lookup=load(bundle)
+    directory=Path('/')/ROOTED; entry=directory/'LockScreenUi.qml'
+    if directory.resolve()!=directory: raise OSError('ruta de tema redirigida')
+    parent_gen=directory/'capsule-generations'; dest=parent_gen/g
+    initial=sha(regular(entry))
+    if initial not in lookup:
+        print('BASE_DESCONOCIDA: entrada intacta; no se afirma identidad nativa'); return 0
+    fd=os.open(directory/'.capsule-lock-flock',os.O_CREAT|os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,0o600)
+    try:
+        fcntl.flock(fd,fcntl.LOCK_EX)
+        current=sha(regular(entry)); found=lookup.get(current)
+        if not found:
+            print('BASE_CAMBIADA: entrada intacta'); return 0
+        v,kind=found; row=bases[v]
+        if x.accion=='apply' and kind=='compuesto' and gen_ok(dest,files):
+            print('SIN_CAMBIOS: generación acreditada '+g); return 0
+        if x.accion=='restore' and kind=='nativo':
+            print('SIN_CAMBIOS: bloqueo nativo '+v); return 0
+        native=checked(bundle/'bases'/f'nativo-{v}.qml',row['nativo'])
+        if kind!='nativo':
+            atomic_entry(entry,native,current)
+            print('NATIVO_RESTAURADO '+v,flush=True)
+        if x.accion=='restore': return 0
+        try:
+            composite=checked(bundle/'bases'/f'compuesto-{v}.qml',row['compuesto'])
+            insertion=regular(bundle/'bases'/f'delta-{v}.qml')
+            visibility=regular(bundle/'bases'/f'visibilidad-{v}.qml')
+            if (not insertion or not visibility or composite.count(insertion)!=1 or composite.count(visibility)!=1
+                    or composite.replace(insertion,b'',1).replace(visibility,b'',1)!=native):
+                raise OSError('composición no conserva los bytes nativos')
+            if not parent_gen.exists():
+                parent_gen.mkdir(mode=0o755); parent_gen.chmod(0o755); syncdir(directory)
+            if parent_gen.is_symlink() or not parent_gen.is_dir() or stat.S_IMODE(parent_gen.stat().st_mode)!=0o755:
+                raise OSError('ruta de generaciones redirigida o permisos no acreditados')
+            for old in parent_gen.glob('.capsule-stage-*'):
+                if old.is_dir() and not old.is_symlink(): shutil.rmtree(old)
+            for old in directory.glob('.capsule-entry-*'):
+                if old.is_file() and not old.is_symlink(): old.unlink()
+            prepare(dest,bundle,files)
+            if not gen_ok(dest,files): raise OSError('generación no verificable antes de activar')
+            atomic_entry(entry,composite,row['nativo'])
+            print(f'ACTIVA {v} {g}')
+            return 0
+        except OSError as err:
+            # Si rename ya ocurrió pero se detectó fallo después, revertir solo nuestra entrada.
+            observed=sha(regular(entry))
+            if observed==row['compuesto']:
+                atomic_entry(entry,native,observed)
+                observed=sha(regular(entry))
+            print(f'ERROR_APLICACION: {err}; nativo_verificado={observed==row["nativo"]}',file=sys.stderr)
+            return 1
+    finally: os.close(fd)
+
+try:
+    sys.exit(main())
+except (OSError,ValueError,AssertionError,KeyError) as e:
+    print(f'NO_OPERADO_O_REVERSION_NO_ACREDITADA: {e}',file=sys.stderr)
+    sys.exit(2)

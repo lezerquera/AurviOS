@@ -1,0 +1,9 @@
+module org.capsule.island.sni
+export 1.0
+linktarget islandsniplugin
+optional plugin islandsniplugin
+classname org_capsule_island_sniPlugin
+typeinfo islandsni.qmltypes
+prefer :/org/capsule/island/sni/
+depends QtQuick
+

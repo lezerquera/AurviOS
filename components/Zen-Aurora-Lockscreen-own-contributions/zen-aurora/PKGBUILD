@@ -1,0 +1,19 @@
+pkgname=aurvi-zen-aurora-preview
+pkgver=0.1.0
+pkgrel=3
+pkgdesc='AurviOS Aurora Viva appearance resources for Zen Browser'
+arch=('any')
+depends=('python')
+license=('LicenseRef-Capsule-Proprietary-1.0' 'MIT')
+conflicts=('capsule-zen-appearance')
+source=('userChrome.css' 'CAPSULE-PROPRIETARY-1.0.txt' 'LICENSE-RESOLUTION.txt' 'PROVENANCE.txt' 'LICENSE.super-sleek-ui' 'AVISO-AURVIOS.txt' 'launcher.py')
+package() {
+  install -Dm755 "$srcdir/launcher.py" "$pkgdir/usr/share/aurvi-zen-aurora/launcher.py"
+  install -Dm644 "$srcdir/userChrome.css" "$pkgdir/usr/share/aurvi-zen-aurora/userChrome.css"
+  for f in CAPSULE-PROPRIETARY-1.0.txt LICENSE-RESOLUTION.txt PROVENANCE.txt LICENSE.super-sleek-ui AVISO-AURVIOS.txt; do
+    install -Dm644 "$srcdir/$f" "$pkgdir/usr/share/licenses/$pkgname/$f"
+  done
+}
+sha256sums=('114fb0b4ec0df2b5a37cb205dcf93a636529afde572ae4489d087dacd263562a' '63f50f7d985a3997295805e0f88c3b9fd2d94ccdeace400e1cd44bf913b7efc7' '54440f816c71bc07478358deecae54f3041428a9e04372b2e8093fe7783e4d97' '4cfbd72d2558c5d8cdda0becf5df19ff237c5bb9f137f5ac9f882497d6196b33' '0c88a62a63dee7c912218fb463096d28fe3906f33bdfea5ea7354bc9eeb2bef8' '60409362b597b679dbbc591ac07b83ed68a93dad0d782f1fb29fca84b555992a' 'c1b6bee8639b76c1205509430c9d4c02864e15269ee0fdea04a23c6bfc0e3476')
+
+options=('!debug' '!strip')

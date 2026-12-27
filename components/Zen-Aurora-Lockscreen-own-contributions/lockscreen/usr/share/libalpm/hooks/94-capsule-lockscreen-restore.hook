@@ -1,0 +1,10 @@
+[Trigger]
+Operation = Remove
+Type = Package
+Target = capsule-lockscreen
+[Action]
+Description = Restore the verified native KDE lockscreen before removing Capsule artwork
+When = PreTransaction
+AbortOnFail
+Depends = python
+Exec = /usr/lib/capsule/apply-lockscreen restore

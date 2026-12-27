@@ -1,0 +1,134 @@
+{
+  "upstream_commit": "1337b3ed2bf01acf45ff6eef96393302dec77736",
+  "upstream_archive": "https://invent.kde.org/plasma/plasma-workspace/-/archive/1337b3ed2bf01acf45ff6eef96393302dec77736/plasma-workspace-1337b3ed2bf01acf45ff6eef96393302dec77736.tar.gz",
+  "archive_access": "HTTP200 HEAD; not downloaded or SHA verified in this review",
+  "project_license_api": "No project license/license URL; no file-level attribution inferred",
+  "files": [
+    {
+      "path": "CMakeLists.txt",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/CMakeLists.txt",
+      "upstream_sha256": "f20353b8e10b10c2822c09f4b9d6892f4202d13d12922eadc7e1b7ca44da9a4e",
+      "distributed_source_sha256": "16ea0fa5ce2d735bf7ce4835c1078a2fee1dc4150216f94fa8c94f7d91b97487",
+      "license": "NOASSERTION (no specific license evidence; official upstream retrieval only)",
+      "status": "not bundled; official upstream URL/hash, no license asserted",
+      "local_transform": "replace unique add_subdirectory(test) line with blank line"
+    },
+    {
+      "path": "README",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/README",
+      "upstream_sha256": "9d7a2641c5c5e0034c834b7f0c8b50473909a9b339b9f6fe09036d202aa739ae",
+      "distributed_source_sha256": "9d7a2641c5c5e0034c834b7f0c8b50473909a9b339b9f6fe09036d202aa739ae",
+      "license": "NOASSERTION (no specific license evidence; official upstream retrieval only)",
+      "status": "not bundled; official upstream URL/hash, no license asserted",
+      "local_transform": "none"
+    },
+    {
+      "path": "com.canonical.dbusmenu.xml",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/com.canonical.dbusmenu.xml",
+      "upstream_sha256": "534f7da504fda77b31f3464eadf2b37fee2ec26712f5ff5d7fcf3c775ea26f25",
+      "distributed_source_sha256": "534f7da504fda77b31f3464eadf2b37fee2ec26712f5ff5d7fcf3c775ea26f25",
+      "license": "NOASSERTION (no specific license evidence; official upstream retrieval only)",
+      "status": "not bundled; official upstream URL/hash, no license asserted",
+      "local_transform": "none"
+    },
+    {
+      "path": "dbusmenuimporter.cpp",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/dbusmenuimporter.cpp",
+      "upstream_sha256": "7d471dc499de775de7069f7f6f2c0d69d3e42e26d8dc4281cdd19c5e1d6ef547",
+      "distributed_source_sha256": "7d471dc499de775de7069f7f6f2c0d69d3e42e26d8dc4281cdd19c5e1d6ef547",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "dbusmenuimporter.h",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/dbusmenuimporter.h",
+      "upstream_sha256": "04eaf8f2e9c5709aa5c42a107a69489f12b0ce238a8a28565552525a882a506c",
+      "distributed_source_sha256": "04eaf8f2e9c5709aa5c42a107a69489f12b0ce238a8a28565552525a882a506c",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "dbusmenushortcut_p.cpp",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/dbusmenushortcut_p.cpp",
+      "upstream_sha256": "7b5c8eb52cc53dc666549a18bee8bfedd6a946d0f102b52631c4c8c79492b341",
+      "distributed_source_sha256": "7b5c8eb52cc53dc666549a18bee8bfedd6a946d0f102b52631c4c8c79492b341",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "dbusmenushortcut_p.h",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/dbusmenushortcut_p.h",
+      "upstream_sha256": "aa8cfab9c2e7676b8f3718c06a74e8c2b744f51948fd12e3effbf538c6759967",
+      "distributed_source_sha256": "aa8cfab9c2e7676b8f3718c06a74e8c2b744f51948fd12e3effbf538c6759967",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "dbusmenutypes_p.cpp",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/dbusmenutypes_p.cpp",
+      "upstream_sha256": "9c3303f8f7ac746ecc6841882bc2acdc8f12f6762ffd4c5ad37326a813ff69e4",
+      "distributed_source_sha256": "9c3303f8f7ac746ecc6841882bc2acdc8f12f6762ffd4c5ad37326a813ff69e4",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "dbusmenutypes_p.h",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/dbusmenutypes_p.h",
+      "upstream_sha256": "abc5f00f427df2ee3ce5346cd6896f69084a08cccf287f936cb91ccfaf14e511",
+      "distributed_source_sha256": "abc5f00f427df2ee3ce5346cd6896f69084a08cccf287f936cb91ccfaf14e511",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "test/CMakeLists.txt",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/test/CMakeLists.txt",
+      "upstream_sha256": "3e052a451371cba4ce9143d80d364bc692a492f743f0e79be64576851598da79",
+      "distributed_source_sha256": "3e052a451371cba4ce9143d80d364bc692a492f743f0e79be64576851598da79",
+      "license": "NOASSERTION (no specific license evidence; official upstream retrieval only)",
+      "status": "not bundled; official upstream URL/hash, no license asserted",
+      "local_transform": "none"
+    },
+    {
+      "path": "test/README",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/test/README",
+      "upstream_sha256": "16e0a17f832594c2cf302dc18d1f82c98f4303216aa3f358b362034ab1d0db5a",
+      "distributed_source_sha256": "16e0a17f832594c2cf302dc18d1f82c98f4303216aa3f358b362034ab1d0db5a",
+      "license": "NOASSERTION (no specific license evidence; official upstream retrieval only)",
+      "status": "not bundled; official upstream URL/hash, no license asserted",
+      "local_transform": "none"
+    },
+    {
+      "path": "test/main.cpp",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/test/main.cpp",
+      "upstream_sha256": "8d57a1a1e48c19fca10a01a3de93d2101e2b6364ddf5dd4c9ed2e95713cc5d7d",
+      "distributed_source_sha256": "8d57a1a1e48c19fca10a01a3de93d2101e2b6364ddf5dd4c9ed2e95713cc5d7d",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "utils.cpp",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/utils.cpp",
+      "upstream_sha256": "9dfb9c9d2ad66430691e1602746db492e8d238326289f59b63f72ca7ae03bc40",
+      "distributed_source_sha256": "9dfb9c9d2ad66430691e1602746db492e8d238326289f59b63f72ca7ae03bc40",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    },
+    {
+      "path": "utils_p.h",
+      "upstream_url": "https://invent.kde.org/plasma/plasma-workspace/-/raw/1337b3ed2bf01acf45ff6eef96393302dec77736/libdbusmenuqt/utils_p.h",
+      "upstream_sha256": "1bb9e3f4f88ab27c64e6385420e9a118e449c86e93e591c45393e48ec72346c5",
+      "distributed_source_sha256": "1bb9e3f4f88ab27c64e6385420e9a118e449c86e93e591c45393e48ec72346c5",
+      "license": "LGPL-2.0-or-later",
+      "status": "bundled exact upstream file with LGPL SPDX",
+      "local_transform": "none"
+    }
+  ]
+}

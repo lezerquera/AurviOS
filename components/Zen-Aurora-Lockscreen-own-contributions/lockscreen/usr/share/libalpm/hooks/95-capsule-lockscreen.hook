@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = plasma-desktop
+Target = capsule-lockscreen
+[Action]
+Description = Apply Capsule visual layer on an accredited KDE lockscreen
+When = PostTransaction
+Depends = python
+Exec = /usr/lib/capsule/apply-lockscreen apply

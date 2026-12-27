@@ -1,0 +1,11 @@
+fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0  ./LICENSES/GPL-3.0-only.txt
+fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0  ./LICENSES/GPL-3.0-or-later.txt
+236bd431d6bb0fdd82671e48e98ef0b9fe775f89e6c83ead9523e301ccc70536  ./README.md
+7a3ed15f254482e8bc13951a35a9c9371906f1f357d5233a5f5c65287b430164  ./aurvios-acerca-v2.patch
+aaf65ec09893e321463dc02614c0fe9dd27cdf95428c4c1cff9c1f6985c37d74  ./aurvios-acerca-v2.patch.license
+39a34097cbf778a40e568d45634ed07562200d8e1edf0e232f3f5af735cb6fff  ./neutral-resources/aurvios-glow.svg
+6ba377825ab136885bc41469b0d05c6feef23c00e4283ebcb0b232b6af78dd01  ./neutral-resources/aurvios-glow.svg.license
+7ca7a5b44897e2bcd45e2f17d8fcd1d171316a401174fdd65769c68b86a3b675  ./neutral-resources/aurvios-logo.svg
+6ba377825ab136885bc41469b0d05c6feef23c00e4283ebcb0b232b6af78dd01  ./neutral-resources/aurvios-logo.svg.license
+734415e40ac7d011264a58806f772be51d1574ec93bfd6069d750d87ca90edae  ./reempaquetar.py
+1c69c989d6d4e73f73a1696bcdc09b164e5144abaa41ff02b6ac15a703e9b122  ./reempaquetar.py.license

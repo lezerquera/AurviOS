@@ -1,0 +1,5 @@
+# Additional exact source files
+
+Copyright (c) 2026 Luis Ernesto Zerquera Arcis, for the portions he owns. Own contributions listed in SOURCE-MAP-confirmed.tsv are licensed GPL-3.0-or-later. Third-party rights and notices are preserved. KDE lockscreen underlying source remains GPL-2.0-or-later; GPLv3 is compatible for combined distribution with the newly granted own additions. The original MIT notice for Super Sleek UI is preserved. The Zen packaging recipe describes the historic package; it is not a recipe for an independently complete public build and its own GPL license does not extend to referenced CSS, graphics, Zen browser binaries or brand. No such files are included here. The lockscreen scripts refer to private visual assets not included; do not execute them on installed systems as provided. The original files are byte-for-byte retained, with their license recorded here rather than modifying code headers.
+
+Scope: authorization recorded 2026-12-27; no redistribution permission inferred for omitted inputs.
