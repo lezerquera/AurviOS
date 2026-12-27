@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # AurviOS — versioned source repository / repositorio de fuentes por versión
 
-**Beta 1 source release — initial scope.**
+**Beta 1 — progressive source release.** Browse the [complete download index, verification and scope](SOURCE-INDEX.md) for additional reviewed archives (Mind UI, Vigía/Senses, visual components, installer and third-party notices/sources).
 
 AurviOS is an independent Arch Linux + KDE Plasma desktop project directed by Luis Ernesto Zerquera Arcis. Its local-first assistant, Aurvi Mind, is designed to keep ordinary system operations on the machine without requiring an LLM. Connecting a model for advanced tasks is optional.
 
@@ -21,7 +21,7 @@ For information about AurviOS: https://aurvios.org/ . Feedback and bug reports: 
 
 ## Español
 
-**Publicación de fuentes de Beta 1 — alcance inicial.**
+**Beta 1 — apertura progresiva del código.** Consulta el [índice de descargas, comprobaciones y alcance](SOURCE-INDEX.md) con los lotes revisados adicionales.
 
 AurviOS es un proyecto independiente de escritorio sobre Arch Linux y KDE Plasma, dirigido por Luis Ernesto Zerquera Arcis. Aurvi Mind prioriza la asistencia local: las tareas ordinarias del sistema no requieren un LLM; la conexión a un modelo para funciones avanzadas es opcional.
 
