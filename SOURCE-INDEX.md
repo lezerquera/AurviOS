@@ -36,7 +36,20 @@ The following downloadable archives contain editable sources, original notices, 
 
 [Mind data and permissions by source path / Datos y permisos por ruta](MIND-DATA-PERMISSIONS.md) · [SNI upstream fetch verification](SNI-UPSTREAM-VERIFY.txt).
 
-**Still under review:** remaining Mind UI PulseCore exact formula provenance, HudPanel embedded SVG and open.wav, additional installer/Welcome visual templates, Proxy V10 exact source not recovered (not replaced by V14), remaining packaging/profile sources, official art, remaining upstream SNI coverage, Klassy source/output coverage, Codex remaining corresponding sources and dependency coverage. License scope is per file/component; avoid interpreting a technical identifier containing Capsule as the current product name. We will update the index with additional reviewed releases, not silently claim completeness.
+**Still under review:** remaining Mind UI PulseCore exact formula provenance, open.wav (the specific HudPanel attachment/paperclip SVG was cleared for the corrective source supplement below), additional installer/Welcome visual templates, Proxy V10 exact source not recovered (not replaced by V14), remaining packaging/profile sources, official art, remaining upstream SNI coverage, Klassy source/output coverage, Codex remaining corresponding sources and dependency coverage. License scope is per file/component; avoid interpreting a technical identifier containing Capsule as the current product name. We will update the index with additional reviewed releases, not silently claim completeness.
+
+## Corrective update 01 · sources for 13.67 / 77 / 11.86 / Proxy 1.7-4
+
+These versioned sources are available ahead of the signed package rollout. They do not replace the historical Beta 1 archives above.
+
+| Download | Browsable code and verification |
+|---|---|
+| [Mind corrective source delta](AurviOS-Mind-corrective-source-delta.tar.zst) | [Ten changed payload sources and catalogs](components/Mind-corrective-13.67-77-11.86/source/) · [manifest](components/Mind-corrective-13.67-77-11.86/MANIFEST.json) · [license and provenance](components/Mind-corrective-13.67-77-11.86/NOTICE.md). Both PO catalogs compile to the exact MOs. Archive includes the recipe/layout to reproduce the three exact candidate package archives from the original public Beta 1 packages; incremental reconstruction only. |
+| [Independent AurviOS Proxy 1.7-4](AurviOS-Proxy-1.7-4-source.tar.zst) | [Sources, configuration, build and packaging](components/Proxy-successor-1.7-4/) · [license](components/Proxy-successor-1.7-4/COPYING) · [provenance](components/Proxy-successor-1.7-4/NOTICE). GPL-3.0-or-later for project-owned contributions; Qt and Kvantum keep their own terms. The portable source rebuilt the exact ELF and package in an isolated test. Not the historical V10 source. |
+
+[Download SHA-256 sums for corrective 01](CORRECTIVE-01-DOWNLOADS.sha256).
+
+**Español:** los dos suplementos corresponden a las versiones correctivas. El de Mind incluye las diez diferencias de código y traducciones y reconstruye exactamente los tres paquetes desde la base pública. Proxy 1.7-4 conserva el binario y la configuración validados en 1.7-3, solo regulariza el empaquetado y la licencia; su fuente portable reconstruye ambos exactamente. El propietario confirmó la procedencia del clip SVG de adjuntos de HudPanel; los recursos históricos restantes siguen bajo revisión. No se afirma reconstrucción integral de la ISO.
 
 ## Español
 

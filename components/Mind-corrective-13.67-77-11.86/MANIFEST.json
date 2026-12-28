@@ -1,0 +1,36 @@
+[
+  {
+    "base": "capsule-ai-integration-v2-candidate-0.1.0-13.65-x86_64.pkg.tar.zst",
+    "base_sha256": "84a3ee36559bc79b10a41d6c8c3ae89be4cdd3f2da8a538feb676274f60d4625",
+    "output": "capsule-ai-integration-v2-candidate-0.1.0-13.67-x86_64.pkg.tar.zst",
+    "output_sha256": "7f97fc35c16a09bf56685ce4b6fdd7dd9cd219e045e8a98338db38a2d7daf271",
+    "changed_payload": [
+      "usr/lib/capsule/locale/en/LC_MESSAGES/aurvios-mind-backend.mo"
+    ]
+  },
+  {
+    "base": "capsule-local-update-native-0.1.0-73-x86_64.pkg.tar.zst",
+    "base_sha256": "bae5c3808b25ac20d5804dad43aea7b9b988f15195a287a22e783764453e35a7",
+    "output": "capsule-local-update-native-0.1.0-77-x86_64.pkg.tar.zst",
+    "output_sha256": "b128d5f65bb5444f7cc38186a8e193b8e56d2a8a170af15870b770e72a79a384",
+    "changed_payload": [
+      "usr/lib/capsule/update/pacman-session",
+      "usr/lib/capsule/update/native_case.py",
+      "usr/lib/capsule/update/session.py"
+    ]
+  },
+  {
+    "base": "capsule-plasmoides-activos-candidate-0.1.0-11.82-x86_64.pkg.tar.zst",
+    "base_sha256": "d5614df30daa1731a61051c43ee0b24da7501690887679250b35cd819cd620f7",
+    "output": "capsule-plasmoides-activos-candidate-0.1.0-11.86-x86_64.pkg.tar.zst",
+    "output_sha256": "7b19d6d69411efc67e7020d7fdcb076757b1f30a19bc8e23ee3614df1d70b021",
+    "changed_payload": [
+      "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/HudPanel.qml",
+      "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/locale/es/LC_MESSAGES/plasma_applet_com.leza.capsuleai.mo",
+      "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/LocalWorkspace.qml",
+      "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/MemoryPresentation.js",
+      "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/NativeActivity.qml",
+      "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/PacmanSessionPane.qml"
+    ]
+  }
+]

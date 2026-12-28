@@ -1,0 +1,13 @@
+AurviOS Proxy — independent successor, package release 1.7-4
+Copyright (C) 2026 Luis Ernesto Zerquera Arcis and AurviOS contributors, to the extent of their respective rights.
+SPDX-License-Identifier: GPL-3.0-or-later
+
+The independently developed source and its build/packaging scripts and configuration are distributed under GNU GPL version 3 or, at your option, any later version. See COPYING. The original source comment records the earlier private QA stage; this release notice documents the owner's subsequent permission. This is not the corresponding source of historical Proxy V10 / package 1.7-2.
+
+The compiled plugin uses public Qt Widgets APIs and delegates to the installed Kvantum style; neither Qt nor Kvantum is bundled in this package. Their respective copyrights, notices and licenses apply independently.
+Qt 6.12 licensing: https://doc.qt.io/qt-6/licensing.html
+Kvantum 1.1.9: https://github.com/tsujan/Kvantum/tree/V1.1.9
+Kvantum license: https://github.com/tsujan/Kvantum/blob/V1.1.9/Kvantum/COPYING
+
+The source, configuration and complete build and packaging instructions for this successor are provided with its versioned source delivery in the AurviOS source repository: https://github.com/lezerquera/AurviOS
+No permission over third-party marks/assets is granted by this notice.

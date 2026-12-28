@@ -1,0 +1,6 @@
+version = 1
+[[annotations]]
+path = ["source/**/*.qml", "source/**/*.js", "source/**/*.py", "source/**/*.po", "source/**/pacman-session", "rebuild.py"]
+precedence = "aggregate"
+SPDX-License-Identifier = "GPL-3.0-or-later"
+SPDX-FileCopyrightText = "NOASSERTION"
