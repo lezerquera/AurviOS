@@ -5,6 +5,8 @@
 
 AurviOS began as Luis Zerquera’s personal Linux project after years of trying different distributions. Built on Arch Linux and KDE Plasma, it explores whether a desktop can notice a problem, explain what happened and let you decide what to do next.
 
+[Why AurviOS? — a letter from the founder](https://aurvios.org/en/why-aurvios/)
+
 **Beta 1 sources are being published in stages.** You can inspect the components below today. The [source index](SOURCE-INDEX.md) lists downloads, checksums and remaining gaps, including Proxy V10 and parts of the ISO build process. The published files alone cannot reproduce the full ISO.
 
 ## Where to start
@@ -26,6 +28,8 @@ AI tools helped build AurviOS. Connecting a language model is optional. If you c
 [Web oficial](https://aurvios.org/?lang=es) · [Explorar el código](components/) · [Fuentes de Beta 1](SOURCE-INDEX.md) · [Informar de un problema](https://github.com/lezerquera/AurviOS-Feedback/issues)
 
 Después de años probando distribuciones de Linux, Luis Zerquera empezó AurviOS como un proyecto personal sobre Arch Linux y KDE Plasma. ¿Puede el escritorio detectar un problema, explicar qué ocurrió y dejar que tú decidas cómo actuar?
+
+[Por qué AurviOS — carta del fundador](https://aurvios.org/por-que-aurvios/)
 
 **Estamos publicando las fuentes de Beta 1 por etapas.** El [índice de fuentes](SOURCE-INDEX.md) reúne las descargas, las sumas de verificación y los pendientes, entre ellos Proxy V10 y parte del proceso de construcción de la ISO. Los archivos publicados aún no permiten reconstruir la ISO completa.
 
