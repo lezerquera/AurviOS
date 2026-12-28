@@ -40,7 +40,7 @@ The following downloadable archives contain editable sources, original notices, 
 
 ## Corrective update 01 · sources for 13.67 / 77 / 11.86 / Proxy 1.7-4
 
-These versioned sources are available ahead of the signed package rollout. They do not replace the historical Beta 1 archives above.
+These versioned sources correspond to the signed corrective packages published in the [AurviOS update repository](https://repo.aurvios.org/beta1/x86_64/capsule.db) on 27 December 2026 (EST). All four packages and both signed indices were verified through the public URL; the original Beta 1 ISO and historical source archives are unchanged. / Las fuentes corresponden a la actualización correctiva firmada publicada el 27 de diciembre de 2026 (EST); la ISO original permanece intacta.
 
 | Download | Browsable code and verification |
 |---|---|
