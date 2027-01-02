@@ -60,10 +60,10 @@ Mind Local usa las señales y hechos locales del equipo; el módulo HomeVoice so
 Documentación original: AurviOS project · CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/. Proyecto: https://aurvios.org/ · comentarios: https://github.com/lezerquera/AurviOS-Feedback/issues.
 
 
-## Corrective 02 — candidate source supplement (13.68 / 78 / 11.87)
+## Corrective 02 — released source supplement (13.68 / 78 / 11.87)
 
-These candidate sources are published for review before the corresponding signed R2 update is authorized. They do **not** describe a distributed update yet; the original ISO and prior corrective release are unchanged.
+The corresponding signed update was released through [the Beta 1 package repository](https://repo.aurvios.org/beta1/x86_64/capsule.db) on 2 January 2027 (03:01 UTC verification). The three package archives, their signatures and both signed repository indexes were verified through anonymous HTTPS. The original ISO remains unchanged. The source supplement was prepared before publication; its archive and hashes remain exactly as approved.
 
 - [Editable sources, recipe, notice and provenance](components/Mind-corrective-13.68-78-11.87/README.md) · [scope of GPL-3.0-or-later authorization](components/Mind-corrective-13.68-78-11.87/NOTICE.md) · [source map](components/Mind-corrective-13.68-78-11.87/SOURCE-MAP.tsv).
-- [Source delta archive](AurviOS-Mind-corrective-02-source-delta.tar.zst) · [SHA-256](CORRECTIVE-02-DOWNLOADS.sha256). The editable delta reconstructs three exact candidate package archives using the earlier signed binary baselines; it is not a complete independent reconstruction of Beta 1 or upstream dependencies.
-- ES: Fuentes de la candidata, todavía no distribuida por R2. Licencias y atribuciones previas preservadas; autorización limitada a los aportes enumerados. El diseño visual privado y Studio no forman parte de este lote.
+- [Source delta archive](AurviOS-Mind-corrective-02-source-delta.tar.zst) · [SHA-256](CORRECTIVE-02-DOWNLOADS.sha256). The editable delta reconstructs the three exact released package archives using the earlier signed binary baselines; it is not a complete independent reconstruction of Beta 1 or upstream dependencies.
+- ES: Fuentes correspondientes a la correctiva publicada en R2, verificada el 2 de enero de 2027 (03:01 UTC). Licencias y atribuciones previas preservadas; autorización limitada a los aportes enumerados. El diseño visual privado y Studio no forman parte de este lote.
