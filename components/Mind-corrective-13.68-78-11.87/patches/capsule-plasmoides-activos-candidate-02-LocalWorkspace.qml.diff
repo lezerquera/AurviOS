@@ -1,0 +1,20 @@
+--- a/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/LocalWorkspace.qml
++++ b/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/LocalWorkspace.qml
+@@ -953,7 +953,7 @@
+         Qt.callLater(() => viewport.contentItem.contentY = 0)
+     }
+ 
+-    function enterUpdate(nativeCaseId) {
++    function enterUpdate(nativeCaseId, refreshRecovery) {
+         page.detailReturn = page.section
+         page.allOpen = false
+         page.guideOpen = false
+@@ -961,7 +961,7 @@
+         page.repairReviewing = false
+         page.updateDetail = false
+         page.updateOpen = true
+-        nativePane.openLastNativeCase(nativeCaseId)
++        nativePane.openLastNativeCase(nativeCaseId, refreshRecovery===true)
+         Qt.callLater(() => {
+             viewport.contentItem.contentY = 0
+             updateBack.forceActiveFocus()

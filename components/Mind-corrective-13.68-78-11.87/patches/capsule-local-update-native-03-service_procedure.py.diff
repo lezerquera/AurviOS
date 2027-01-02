@@ -1,0 +1,13 @@
+--- a/usr/lib/capsule/update/service_procedure.py
++++ b/usr/lib/capsule/update/service_procedure.py
+@@ -375,6 +375,10 @@
+         reason=evidence_guard(profile,record,current,run=run,integrity=integrity,conflict=conflict,check_journal=True)
+         if reason:
+             note(profile.key,reason);result[profile.key]='pending';continue
++        # An update authorization is not a separate authorization to repair
++        # userdbd. Preserve the genuine root episode for the explicit local plan.
++        if profile.key=='userdb':
++            note(profile.key,'awaiting_user_confirmation');result[profile.key]='pending';continue
+         if not permitted():
+             note(profile.key,'authorization_context_changed');result[profile.key]='pending';continue
+         if post.states(profile,run)!=current:

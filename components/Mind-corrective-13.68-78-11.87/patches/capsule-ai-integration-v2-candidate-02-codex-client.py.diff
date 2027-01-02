@@ -1,0 +1,13 @@
+--- a/usr/lib/capsule/ai/codex-client.py
++++ b/usr/lib/capsule/ai/codex-client.py
+@@ -146,6 +146,10 @@
+     env.update(PATH='/usr/bin', LC_ALL='C', SYSTEMD_PAGER='cat')
+     argv = ['/usr/bin/python3', '-I', '-B', str(ROOT/'capsule_observe.py')]
+     if diagnosis:
++        # Preserve only the normalized human-facing language, not the caller's
++        # environment; machine-readable system commands retain LC_ALL=C.
++        from aurvios_messages import ui_language
++        env['LANGUAGE']=ui_language()
+         argv.append('--local-service-diagnosis')
+     elif proposal:
+         argv.append('--guide-publish')

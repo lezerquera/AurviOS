@@ -1,0 +1,47 @@
+--- a/public-corrective-01-es.po
++++ b/base-es.po
+@@ -2291,6 +2291,10 @@
+ msgid "No operational provider is selected."
+ msgstr "No hay un proveedor operativo seleccionado."
+ 
++msgid "No packages were changed. Check again without reinstalling."
++msgstr ""
++"No se modificó ningún paquete. Puedes volver a comprobar sin reinstalar."
++
+ msgid "No pending updates"
+ msgstr "Sin actualizaciones pendientes"
+ 
+@@ -2353,6 +2357,9 @@
+ 
+ msgid "Not now"
+ msgstr "Ahora no"
++
++msgid "Not started"
++msgstr "No iniciado"
+ 
+ msgid "Not verified"
+ msgstr "Sin verificar"
+@@ -3653,6 +3660,9 @@
+ "consulta efímera, separada del hilo habitual. El contexto local caduca a los "
+ "cinco minutos de detener la observación."
+ 
++msgid "The update did not start"
++msgstr "La actualización no llegó a iniciarse"
++
+ msgid "The update needs review"
+ msgstr "La actualización requiere revisión"
+ 
+@@ -4536,13 +4546,3 @@
+ 
+ msgid "⚠ VIGÍA NOTICE"
+ msgstr "⚠ AVISO DEL VIGÍA"
+-
+-
+-msgid "The update did not start"
+-msgstr "La actualización no llegó a iniciarse"
+-
+-msgid "No packages were changed. Check again without reinstalling."
+-msgstr "No se modificó ningún paquete. Puedes volver a comprobar sin reinstalar."
+-
+-msgid "Not started"
+-msgstr "No iniciado"

@@ -1,0 +1,307 @@
+#!/usr/bin/python -I
+"""QA candidate, fixed command; never call on this host."""
+import errno
+import json
+import os
+import pty
+import re
+import selectors
+import subprocess
+import sys
+import termios
+
+COMMAND=('/usr/bin/pacman','-Syu')
+ENV={'LC_ALL':'C','LANG':'C','PATH':'/usr/bin','HOME':'/root','TERM':'dumb'}
+PROMPT=re.compile(r'(?:\[[Yy]/[Nn]\]|Enter a selection(?: \(default=all\))?:|Enter a number(?: \(default=[0-9]+\))?:) $')
+REPLY=re.compile(r'(?:[yYnN]|\^?[0-9]{1,5}(?:-\d{1,5})?(?:[ ,]+\^?[0-9]{1,5}(?:-\d{1,5})?)*)',re.ASCII)
+
+class TerminalText:
+    """Streaming escape filter; do not turn ESC[?25h into visible query suffix."""
+    def __init__(self):
+        self.state='text'
+    def feed(self,data):
+        plain=[]
+        for c in data:
+            if self.state=='text':
+                if c=='\x1b': self.state='esc'
+                elif c in '\n\r\t' or c.isprintable(): plain.append(c)
+            elif self.state=='esc':
+                if c=='[': self.state='csi'
+                elif c in ']PX^_': self.state='string'
+                elif ' ' <= c <= '/': self.state='esc-tail'
+                else: self.state='text'
+            elif self.state=='esc-tail':
+                if '0' <= c <= '~': self.state='text'
+            elif self.state=='csi':
+                if '@' <= c <= '~': self.state='text'
+            elif self.state=='string':
+                if c=='\x07': self.state='text'
+                elif c=='\x1b': self.state='string-end'
+            elif self.state=='string-end':
+                self.state='text' if c=='\\' else 'string'
+        return ''.join(plain)
+
+def pump(argv, env, permitted, emit, input_fd):
+    """Internal test seam; the privileged entry point always supplies COMMAND."""
+    master, slave=pty.openpty()
+    termios.tcsetwinsize(slave,(24,240))
+    settings=termios.tcgetattr(slave)
+    settings[3]&=~(termios.ECHO|termios.ECHONL|termios.ISIG)
+    termios.tcsetattr(slave,termios.TCSANOW,settings)
+    with selectors.DefaultSelector() as ready:
+        try:
+            child=subprocess.Popen(argv,stdin=slave,stdout=slave,stderr=slave,env=env,
+                                   start_new_session=True,cwd='/',close_fds=True)
+        finally:
+            os.close(slave)
+        from codecs import getincrementaldecoder
+        decode=getincrementaldecoder('utf-8')('replace')
+        terminal=TerminalText()
+        ready.register(master,selectors.EVENT_READ,'native')
+        ready.register(input_fd,selectors.EVENT_READ,'client')
+        current,buff='',b''
+        waiting=None
+        serial=0
+        output_live=True
+        interactive=True
+        try:
+            while output_live:
+                for key,_ in sorted(ready.select(),key=lambda pair:pair[0].data!='native'):
+                    if key.data=='native':
+                        try: data=os.read(master,4096)
+                        except OSError as e:
+                            if e.errno!=errno.EIO: raise
+                            data=b''
+                        if not data:
+                            output_live=False;break
+                        plain=terminal.feed(decode.decode(data))
+                        if not plain: continue
+                        plain=plain.replace('\r\n','\n').replace('\r','\n')
+                        if waiting is not None:
+                            emit({'type':'waiting','id':None})
+                            waiting=None
+                        if plain: emit({'type':'output','text':plain})
+                        current=(current+plain).rsplit('\n',1)[-1][-256:]
+                        if interactive and PROMPT.search(current):
+                            serial+=1
+                            waiting=serial
+                            emit({'type':'waiting','id':serial,'question':current})
+                    else:
+                        blob=os.read(input_fd,1024)
+                        if not blob:
+                            ready.unregister(input_fd);interactive=False;waiting=None
+                            # Dropping the client must not auto-answer or send EOF to Pacman.
+                            continue
+                        buff+=blob
+                        if len(buff)>1024:
+                            ready.unregister(input_fd);interactive=False;waiting=None
+                            continue
+                        while b'\n' in buff:
+                            line,buff=buff.split(b'\n',1)
+                            try:
+                                obj=json.loads(line)
+                                value=obj['reply']
+                                if (set(obj)!={'id','reply'} or waiting is None or type(obj['id']) is not int or
+                                    obj['id']!=waiting or not isinstance(value,str) or len(value)>80 or
+                                    not REPLY.fullmatch(value) or not permitted()):
+                                    raise ValueError
+                            except (ValueError,KeyError,TypeError):
+                                emit({'type':'input_rejected'})
+                                continue
+                            if value.lower()=='n' and current.strip()==':: Proceed with installation? [Y/n]':
+                                emit({'type':'declined'})
+                            waiting=None
+                            current=''
+                            os.write(master,(value+'\n').encode('ascii'))
+                            emit({'type':'waiting','id':None})
+            return child.wait()
+        finally:
+            os.close(master)
+
+def running_kernel_pkgbase():
+    # Snapshot BEFORE pacman: a successful kernel update can remove the old modules tree.
+    from pathlib import Path
+    try:
+        base=(Path('/usr/lib/modules')/os.uname().release/'pkgbase').read_text().strip()
+        return base if base in ('linux','linux-lts','linux-zen','linux-hardened') else None
+    except (OSError,ValueError):
+        return None
+
+def main():
+    if os.geteuid()!=0 or sys.argv[1:]: return 64
+    sys.path.insert(0,'/usr/lib/capsule/update')
+    from contracts import boot,local_session,local_session_evidence
+    raw=os.environ.get('PKEXEC_UID','')
+    if not re.fullmatch(r'[1-9][0-9]{0,9}',raw): return 64
+    uid=int(raw)
+    try:
+        sid,active_uid=local_session()
+        initial_boot=boot()
+        if active_uid!=uid: return 64
+    except (ValueError,KeyError,OSError,subprocess.SubprocessError): return 64
+    session_condition={'reason':'condition_not_evaluated'}
+    def permitted():
+        try:
+            seat,reason=local_session_evidence()
+            if seat!=(sid,uid):
+                session_condition['reason']='session_identity_changed' if seat is not None else reason
+                return False
+            if boot()!=initial_boot:
+                session_condition['reason']='boot_changed';return False
+            session_condition['reason']='session_valid';return True
+        except (ValueError,KeyError,OSError,subprocess.SubprocessError):
+            session_condition['reason']='session_query_unavailable';return False
+    def emit(event):
+        # The root run must not die merely because HUD went away.
+        try: print(json.dumps(event,separators=(',',':')),flush=True)
+        except BrokenPipeError: pass
+    # Lock is root-private and scopes one frontend session. Pacman owns its DB lock.
+    import fcntl
+    os.umask(0o077)
+    fd=os.open('/run/capsule-native-update.lock',os.O_CREAT|os.O_RDWR|os.O_NOFOLLOW,0o600)
+    with os.fdopen(fd,'r+b') as handle:
+        try: fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        except BlockingIOError: return 75
+        if not permitted(): return 64
+        from native_root_state import Writer, Observer
+        from native_case import CaseStore,start_case,root_result,result as case_result,refresh_service_summary,root_pending_anchors,not_started_result
+        try:
+            projection=Writer(uid,initial_boot)
+            projection.update('starting')
+        except OSError:
+            return 74
+        emit({'type':'session','sessionId':projection.value['sessionId']})
+        obs=Observer()
+        store=CaseStore()
+        try:
+            case=start_case(projection,store)
+        except (OSError,ValueError,TypeError):
+            projection.update('unconfirmed')
+            projection.close()
+            emit({'type':'result','exit_code':74})
+            return 74
+        if case['stage']=='not_started':
+            case['result']=not_started_result(case)
+            try:store.write(case)
+            except OSError:pass
+            projection.update('finished',74,{'phase':'error'})
+            emit({'type':'projection', 'sessionId':projection.value['sessionId'],'seq':projection.value['seq'],'detail':projection.value.get('detail',{})})
+            emit({'type':'result','exit_code':74});projection.close();return 74
+        case['stage']='running'
+        case.setdefault('times',{})['started']=int(__import__('time').time())
+        try:store.write(case)
+        except OSError:
+            projection.update('unconfirmed');projection.close()
+            emit({'type':'result','exit_code':74});return 74
+        import post_userdb
+        import service_procedure as recovery
+        kernel_at_start=running_kernel_pkgbase()
+        baseline=post_userdb.before()
+        userdb_before=(*baseline,{p.key:recovery.unit_policy(p) for p in post_userdb.PROFILES})
+        def publish(state,code=None,detail=None):
+            previous=projection.value['seq']
+            try: projection.update(state,code,detail)
+            except OSError: return
+            v=projection.value
+            if v['seq']==previous: return
+            emit(dict(type='projection',sessionId=v['sessionId'],seq=v['seq'],detail=v.get('detail',{})))
+        def observed(event):
+            tag=event.get('type')
+            if tag=='declined':
+                obs.cancel=True
+                return
+            if tag=='output':
+                obs.feed(event['text'])
+                publish('running',detail=obs.detail)
+            if tag=='waiting':
+                obs.tail=''
+                obs.detail={'phase':'run'}
+                publish('waiting' if event.get('id') is not None else 'running')
+            emit(event)
+        try:
+            rc=pump(COMMAND,ENV,permitted,observed,sys.stdin.fileno())
+            obs.feed(chr(10))
+            publish('running',detail={'phase':'check'})
+            if 0<=rc<=255:
+                try:
+                    verification,changed,moments=root_result(case,store,obs,rc)
+                except (OSError,ValueError,TypeError,RuntimeError):
+                    verification=case_result(case,reason='unavailable')
+                    changed=moments=None
+                if verification['transaction']=='verified' and verification['versions']['state']=='verified':
+                    final={'phase':'done','count':verification['versions']['expected']}
+                    if kernel_at_start and (changed or {}).get(kernel_at_start):
+                        final['kernel']=True
+                elif verification['transaction']=='empty':final={'phase':'empty'}
+                elif verification['transaction']=='cancelled':final={'phase':'cancel'}
+                elif rc:final={'phase':'partial' if (verification.get('operations') or 0)>0 else 'error'}
+                else:final={'phase':'unknown'}
+                runtime={}
+                decisions={}
+                # The root verifier must prove the whole inventory and transaction before recovery.
+                if final.get('phase')=='done' and changed and changed.get('systemd') and moments and 'systemd' in moments:
+                    systemd_version=changed['systemd']
+                    systemd_window=(moments.get('systemd-libs',moments['systemd']),moments['systemd'])
+                    try:
+                        repair_store=recovery.Store()
+                        # Seal crossing evidence before evaluating recovery conditions.
+                        binding=recovery.trace.capture_binding(case)
+                        if binding is not None:store.write(case)
+                        records=recovery.capture_for_update(repair_store,userdb_before,systemd_version,
+                            systemd_window,uid,initial_boot,projection.value['sessionId'],binding=binding)
+                        case['recoveryLinks']={k:{'episode':r['episode'],'revision':r['revision']}
+                            for k,r in records.items() if r.get('trace')}
+                        store.write(case)
+                        def decision_checkpoint(key,code):
+                            decisions[key]=code
+                            case['recoveryDecisions']=dict(decisions)
+                            if code=='authorization_context_changed':
+                                case.setdefault('recoverySessionConditions',{})[key]=session_condition['reason']
+                            store.write(case)
+                        runtime=recovery.auto_recover(repair_store,records,systemd_version,
+                            systemd_window,uid,permitted,decisions=decisions,on_decision=decision_checkpoint)
+                    except (OSError,ValueError,TypeError,RuntimeError):
+                        # Preserve independently verified package results; never
+                        # mutate services when the durable ledger is unavailable.
+                        runtime={p.key:'unverified' for p in post_userdb.PROFILES}
+                        for p in post_userdb.PROFILES: decisions.setdefault(p.key,'ledger_or_runtime_unavailable')
+                    final.update(runtime)
+                    for key,label in (('userdb','User Database Manager'),('nsresource','Namespace Resource Manager')):
+                        status=runtime.get(key)
+                        message={'recovered':'Recuperado; consulta directa comprobada.',
+                                 'pending':'Sin intervención: faltan condiciones de recuperación segura.',
+                                 'failed':'Recuperación no confirmada.',
+                                 'unverified':'Estado sin comprobar.'}.get(status)
+                        if key=='userdb' and status=='pending' and decisions.get(key)=='awaiting_user_confirmation':
+                            message='Condiciones comprobadas; espera tu autorización específica desde el diagnóstico local.'
+                        if message:
+                            if key=='nsresource' and status=='recovered':
+                                message+=' Consulta al registro de rangos; no incluye asignación de espacios de nombres.'
+                            emit({'type':'output','text':'\nAurviOS · '+label+': '+message+'\n'})
+
+                # Seal the observer/exit result before publishing the coarse, compatible projection.
+                # A user-side recheck never promotes a service decision or starts another attempt.
+                case['recoveryDecisions']=decisions
+                case['services']=runtime
+                if final.get('phase')=='done' and changed and not changed.get('systemd'):
+                    case['services']={p.key:'not_applicable' for p in post_userdb.PROFILES}
+                case['result']={**verification,'services':{p.key:case['services'].get(p.key,'unknown') for p in post_userdb.PROFILES}}
+                case['result']['diagnosticAnchors']=root_pending_anchors(case)
+                refresh_service_summary(case['result'])
+                case['stage']='settled'
+                case.setdefault('times',{})['settled']=int(__import__('time').time())
+                try:store.write(case)
+                except (OSError,ValueError):pass
+                publish('finished',rc,final)
+            else: publish('unconfirmed')
+            emit({'type':'result','exit_code':rc})
+            return rc if rc>=0 else 128-rc
+        except BaseException:
+            try: projection.update('unconfirmed')
+            except OSError: pass
+            raise
+        finally:
+            projection.close()
+
+if __name__=='__main__':
+    sys.exit(main())

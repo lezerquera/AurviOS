@@ -1,0 +1,11 @@
+--- a/usr/lib/capsule/update/pacman-session
++++ b/usr/lib/capsule/update/pacman-session
+@@ -272,6 +272,8 @@
+                                  'pending':'Sin intervención: faltan condiciones de recuperación segura.',
+                                  'failed':'Recuperación no confirmada.',
+                                  'unverified':'Estado sin comprobar.'}.get(status)
++                        if key=='userdb' and status=='pending' and decisions.get(key)=='awaiting_user_confirmation':
++                            message='Condiciones comprobadas; espera tu autorización específica desde el diagnóstico local.'
+                         if message:
+                             if key=='nsresource' and status=='recovered':
+                                 message+=' Consulta al registro de rangos; no incluye asignación de espacios de nombres.'

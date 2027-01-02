@@ -1,0 +1,88 @@
+--- a/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/HudPanel.qml
++++ b/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/HudPanel.qml
+@@ -1220,6 +1220,21 @@
+                             root.recoveryFinding={incident:"services:system", directObservation:true,
+                                 unit:unit.unit,scope:unit.scope,checked_at:unit.checked_at,
+                                 target:typeof target==="string"?target:"",invocation:unit.invocation,historicalOnly:false}
++                        } else if (!processDiagnosis && !selection && unit && root.diagnosticCaseReference &&
++                                   unit.anchor && unit.anchor.caseId===root.diagnosticCaseReference.caseId &&
++                                   unit.scope==="system" && result.status==="SUCCESS" &&
++                                   result.data.same_invocation===true &&
++                                   /^[a-f0-9]{32}$/.test(result.data.episode_invocation||"") &&
++                                   (result.data.current||{}).InvocationID===result.data.episode_invocation &&
++                                   (result.data.current||{}).unit===unit.unit &&
++                                   (result.data.current||{}).ActiveState==="failed" &&
++                                   Number.isFinite(unit.checked_at) && Date.now()/1000-unit.checked_at>=-1 &&
++                                   Date.now()/1000-unit.checked_at<600) {
++                            const target=result.data.recovery_target || ""
++                            root.recoveryFinding={incident:"services:system",directObservation:true,
++                                caseId:unit.anchor.caseId,anchorId:unit.anchor.anchorId,
++                                unit:unit.unit,scope:unit.scope,checked_at:unit.checked_at,
++                                target:typeof target==="string"?target:"",invocation:result.data.episode_invocation,historicalOnly:false}
+                         } else if (!processDiagnosis && selection && unit) {
+                             const expected = (selection.check.invocations || ({}))[unit.unit]
+                             const observed = (result.data.current || ({})).InvocationID
+@@ -3244,8 +3259,11 @@
+                             const direct=root.recoveryFinding||{}
+                             const selected=root.vigiaLocalUnits[vigiaLocalUnit.currentIndex]
+                             if (direct.directObservation===true)
+-                                return !!selected && selected.source==="stability" && selected.scope===direct.scope &&
+-                                    selected.unit===direct.unit && selected.invocation===direct.invocation &&
++                                return !!selected && selected.scope===direct.scope && selected.unit===direct.unit &&
++                                    ((selected.source==="stability" && selected.invocation===direct.invocation) ||
++                                    (!!root.diagnosticCaseReference && !!selected.anchor &&
++                                     selected.anchor.caseId===direct.caseId && selected.anchor.anchorId===direct.anchorId &&
++                                     root.diagnosticCaseReference.caseId===direct.caseId)) &&
+                                     Number.isFinite(direct.checked_at) && Date.now()/1000-direct.checked_at>=-1 &&
+                                     Date.now()/1000-direct.checked_at<600
+                             if (!selection || !root.vigiaAge(selection) || root.serviceEpisodeClosed ||
+@@ -3268,7 +3286,10 @@
+                         }
+                         onRecheckDiagnosis: {
+                             if ((root.recoveryFinding||{}).directObservation===true) {
+-                                vigiaLocalPopup.close();root.runLocalAction("services-failed");return
++                                if (root.diagnosticCaseReference && root.vigiaLocalUnits.length)
++                                    root.readVigiaLocal(vigiaLocalUnit.currentIndex)
++                                else { vigiaLocalPopup.close();root.runLocalAction("services-failed") }
++                                return
+                             }
+                             if (root.vigiaLocalUnits.length) root.readVigiaLocal(vigiaLocalUnit.currentIndex)
+                             else { vigiaLocalPopup.close(); root.requestVigia("select",null) }
+@@ -3359,7 +3380,7 @@
+                         text: root.ioVerifyResult
+                         color: "#dfeafa"; wrapMode: Text.Wrap; textFormat: Text.PlainText
+                     }
+-                Text { Layout.fillWidth:true; visible:!!root.visibleServiceNotice; wrapMode:Text.Wrap; color:"#b5ccd5"; font.pixelSize:12; text:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Dismiss the notice and retain the case in Activity. This does not mean the problem has been resolved.") }
++
+             RowLayout {
+                 Layout.fillWidth: true
+                 Flow {
+@@ -3437,14 +3458,25 @@
+                     text:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Return to case")
+                     onClicked:{
+                         const ref=root.diagnosticCaseReference
++                        const refresh=recoveryCard.phase==="verified"
+                         vigiaLocalPopup.close()
+-                        if (ref) localWorkspace.enterUpdate(ref.caseId)
++                        if (ref) localWorkspace.enterUpdate(ref.caseId,refresh)
+                     }
+                 }
+                 ChatButton {
+-                    objectName:"localCloseDiagnosis";text:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Return to normal")
++                    objectName:"localCloseDiagnosis"
++                    text:root.vigiaLocalUnits.length ? KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Close") :
++                        KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Return to normal")
+                     enabled:!root.noticeControlSource
+-                    onClicked:{if(root.visibleServiceNotice)root.controlServiceNotice("normal");else vigiaLocalPopup.close()}
++                    onClicked:{
++                        if (!root.vigiaLocalUnits.length && root.visibleServiceNotice) root.controlServiceNotice("normal")
++                        else {
++                            const ref=root.diagnosticCaseReference
++                            const refresh=recoveryCard.phase==="verified"
++                            vigiaLocalPopup.close()
++                            if (ref && refresh) localWorkspace.enterUpdate(ref.caseId,true)
++                        }
++                    }
+                 }
+             }
+         }

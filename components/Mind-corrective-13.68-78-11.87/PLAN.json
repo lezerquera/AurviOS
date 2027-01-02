@@ -1,0 +1,260 @@
+{
+  "counts": {
+    "new_payload_paths": 0,
+    "payload_paths": 16,
+    "removed_payload_paths": 0
+  },
+  "official_subkey": "2A5F8A0F8707572492AB7F12E0F821DF4A5AA33E",
+  "packages": {
+    "capsule-ai-integration-v2-candidate": {
+      "base_dependencies": [
+        "fakeroot",
+        "reflector",
+        "konsole",
+        "polkit",
+        "python",
+        "systemd",
+        "networkmanager",
+        "pacman-contrib",
+        "libnotify",
+        "python-dbus",
+        "python-gobject",
+        "wayland",
+        "qt6-declarative",
+        "qt6-multimedia",
+        "plasma-workspace",
+        "libpulse"
+      ],
+      "base_name": "capsule-ai-integration-v2-candidate-0.1.0-13.67-x86_64.pkg.tar.zst",
+      "base_sha256": "7f97fc35c16a09bf56685ce4b6fdd7dd9cd219e045e8a98338db38a2d7daf271",
+      "base_signature_sha256": "f47b69e8cb2978c01f09f5c8e0f92dc0a00d20f0de1918f4d0c3f1e36b42b180",
+      "base_version": "0.1.0-13.67",
+      "changes": [
+        {
+          "diff": "patches/capsule-ai-integration-v2-candidate-00-capsule_service_repair.py.diff",
+          "diff_sha256": "9da9113d16a03ba6bec7a3931f140e7c90f3b36ce707ac3061c1c6a6cd350a9a",
+          "payload_path": "usr/lib/capsule/actions/capsule_service_repair.py",
+          "public_sha256": "f32b4485e401852ae818254e611d5553396783cce8df505d107236a0e27035ee",
+          "rebase_sha256": "b880499fa460ab0e40486afb77159c0a0f6608a4d422082d3f4744deac9c9c4b"
+        },
+        {
+          "diff": "patches/capsule-ai-integration-v2-candidate-01-capsule_observe.py.diff",
+          "diff_sha256": "5340cc2a48577e81447bbca96b33bfa97122e34680f2859882759def6c003d30",
+          "payload_path": "usr/lib/capsule/ai/capsule_observe.py",
+          "public_sha256": "752a5d492dd386e0ae26385fd007a70a5c9daabcc6a4888675fe34363b09760c",
+          "rebase_sha256": "c3b0b04b3834b67c7e1cb93dd4ba8e61b46fea00ef6bf13c5bb71338fb32bf22"
+        },
+        {
+          "diff": "patches/capsule-ai-integration-v2-candidate-02-codex-client.py.diff",
+          "diff_sha256": "f53fcd6c9d56c6d1453061552f236b7d760404faeae6354caf22894b983cc3f1",
+          "payload_path": "usr/lib/capsule/ai/codex-client.py",
+          "public_sha256": "c38a8fe86cf905a3c484cbcc72448e59d0c6740dd2080819dc835e997db39347",
+          "rebase_sha256": "adca647031a5a7f19596c9b2e52f69dfbd04fdc9d530a4a8987c2d334c522e68"
+        }
+      ],
+      "proposed_dependencies": [
+        "fakeroot",
+        "reflector",
+        "konsole",
+        "polkit",
+        "python",
+        "systemd",
+        "networkmanager",
+        "pacman-contrib",
+        "libnotify",
+        "python-dbus",
+        "python-gobject",
+        "wayland",
+        "qt6-declarative",
+        "qt6-multimedia",
+        "plasma-workspace",
+        "libpulse"
+      ]
+    },
+    "capsule-local-update-native": {
+      "base_dependencies": [
+        "pacman",
+        "polkit",
+        "openssl",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "systemd",
+        "capsule-ai-integration-v2-candidate=0.1.0-13.67",
+        "capsule-plasmoides-activos-candidate=0.1.0-11.86"
+      ],
+      "base_name": "capsule-local-update-native-0.1.0-77-x86_64.pkg.tar.zst",
+      "base_sha256": "b128d5f65bb5444f7cc38186a8e193b8e56d2a8a170af15870b770e72a79a384",
+      "base_signature_sha256": "36933a4f96bcf32066052e2c3a6976adc344ca576137b160635380f38550db0c",
+      "base_version": "0.1.0-77",
+      "changes": [
+        {
+          "diff": "patches/capsule-local-update-native-00-diagnostic_anchor.py.diff",
+          "diff_sha256": "414933341d86b26392c99de8c5a8fe20a544fe63c32e118c5930483c50bdaa23",
+          "payload_path": "usr/lib/capsule/update/diagnostic_anchor.py",
+          "public_sha256": "4a8d4668ff0e2f6d1d84bf497623742eeed039c984c4e62f45ce6f0702976392",
+          "rebase_sha256": "8f8c02a757bb883947870a43a6c34d55179b1e038a291a4379856a1ace6e40fb"
+        },
+        {
+          "diff": "patches/capsule-local-update-native-01-native_case.py.diff",
+          "diff_sha256": "c13171c9fdc6242bc153874138b0016a488347bb336216811d8d0863acf22c8d",
+          "payload_path": "usr/lib/capsule/update/native_case.py",
+          "public_sha256": "c34c6f320b47a621859505c59f857fb6877e4a6e927ccded9fb3ff44ec74796d",
+          "rebase_sha256": "9be0d90f9666b10abf080bcea2f6462bcbf3ebbd71b980551b750b2c23a2448c"
+        },
+        {
+          "diff": "patches/capsule-local-update-native-02-pacman-session.diff",
+          "diff_sha256": "a82ed3b8375ec444bcdb362b9a78ef1a0277ae3f370ed9b66bb47f59e7208458",
+          "payload_path": "usr/lib/capsule/update/pacman-session",
+          "public_sha256": "22905416f6ffaba5e0f39870e3a8a480418a06d42a0e047d2beae27a0885e42a",
+          "rebase_sha256": "19cd622ef0529da8527e3cd182ccab18e3f00984ce9dbe0949a91950c39907b4"
+        },
+        {
+          "diff": "patches/capsule-local-update-native-03-service_procedure.py.diff",
+          "diff_sha256": "43d8f913fc3b7b1c06d1587a5d7c2fe9d05b9ff871c427c34e199f15996b2e1c",
+          "payload_path": "usr/lib/capsule/update/service_procedure.py",
+          "public_sha256": "64aaa0edff68ee66b35b35238da946f3ec8dfeb59c2d24348bf81c4b7978fd80",
+          "rebase_sha256": "5c8781221af8a7233f6766623c992c7645604487db49681e493bb514f97970fc"
+        },
+        {
+          "diff": "patches/capsule-local-update-native-04-session.py.diff",
+          "diff_sha256": "45ff0e4fc7318fff3e0379bc44f239a90526976578889bb97ee3e9fb8710573f",
+          "payload_path": "usr/lib/capsule/update/session.py",
+          "public_sha256": "fa727372150aeda24f0e3e6fecf3e4256f491862b19f5f294f426419c12d1638",
+          "rebase_sha256": "62afc02c457510bdfb570960479eabb4b20fdc965e89673fa09171d8f844ee02"
+        },
+        {
+          "diff": "patches/capsule-local-update-native-05-org.capsule.local-update.policy.diff",
+          "diff_sha256": "a731b636dd3bfefda7e50c052d5c24823ed8c5a508b766bfe05cf5e807fa04dd",
+          "payload_path": "usr/share/polkit-1/actions/org.capsule.local-update.policy",
+          "public_sha256": "7c1db711a1de56f52b9bcdd3b2fa14aa19e06f41195ad90d544f307bd32381e0",
+          "rebase_sha256": "063c5bfdf552eeba4dcfe660d00f649d6e188e87966c32de21433e015d063725"
+        }
+      ],
+      "proposed_dependencies": [
+        "pacman",
+        "polkit",
+        "openssl",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "systemd",
+        "capsule-ai-integration-v2-candidate=0.1.0-13.68",
+        "capsule-plasmoides-activos-candidate=0.1.0-11.87"
+      ]
+    },
+    "capsule-plasmoides-activos-candidate": {
+      "base_dependencies": [
+        "bluedevil",
+        "plasma-desktop",
+        "plasma-nm",
+        "plasma-pa",
+        "plasma-workspace=6.8.4",
+        "qt6-declarative>=6.12.0",
+        "qt6-declarative<6.13",
+        "libplasma",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "qt6-base>=6.12.1",
+        "qt6-base<6.13",
+        "glibc",
+        "libstdc++",
+        "libgcc"
+      ],
+      "base_name": "capsule-plasmoides-activos-candidate-0.1.0-11.86-x86_64.pkg.tar.zst",
+      "base_sha256": "7b19d6d69411efc67e7020d7fdcb076757b1f30a19bc8e23ee3614df1d70b021",
+      "base_signature_sha256": "974503a80395b272109bfff470aa8fb98b9a069f1cd2e78ab550e8945d915921",
+      "base_version": "0.1.0-11.86",
+      "changes": [
+        {
+          "catalog_sources": [
+            {
+              "path": "catalogs/base-es.po",
+              "sha256": "93d78ed93a0683b6ba42dcdd732a8691c885eb1b366a0c4e143d9a8e7b660ad7"
+            },
+            {
+              "path": "catalogs/31.3-es.po",
+              "sha256": "8958c16c7494046ef9a41e3e38015b719190f0da3a5e9cfe2e01eef8a4a23805"
+            }
+          ],
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/locale/es/LC_MESSAGES/plasma_applet_com.leza.capsuleai.mo",
+          "po_diff": "patches/capsule-plasmoides-activos-candidate-00-es.po.diff",
+          "po_diff_sha256": "028873551438e18e57ab626526bdb179d7160d3bc20b5ab720a6d84ce098f316",
+          "public_sha256": "6fa8887196e8d4f2a19fa49bf6b276e61ed712bdbc76e0eb2cf318e0fc5a4011",
+          "rebase_sha256": "eea331ef7bc3f4c718e3442e6f03c597174d90a2fb519d68127fe565fc5005bd"
+        },
+        {
+          "diff": "patches/capsule-plasmoides-activos-candidate-01-HudPanel.qml.diff",
+          "diff_sha256": "00077ca419110e7e27ed95765ad4dd0f8723e91822b9ee7a3cdff24026c6a149",
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/HudPanel.qml",
+          "public_sha256": "8608d88f680148fac6d60421d11add4823930abf14d6aa5c02389d051f75cf03",
+          "rebase_sha256": "fff77e0f3a9e19384560d0a0a1bbae11c390fd6a26082e427b9aa024400b51b4"
+        },
+        {
+          "diff": "patches/capsule-plasmoides-activos-candidate-02-LocalWorkspace.qml.diff",
+          "diff_sha256": "1289d079aaff486d2d8f30aa4986b80fab31134afa7edb5c89dd88de674dad42",
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/LocalWorkspace.qml",
+          "public_sha256": "7ae5c8593cdbb350f6a0ac154a17885309ada70031bd3dcc90a36ef838addbaf",
+          "rebase_sha256": "a61170fb6c9d4fef2a6001d3a749e41639ef9db164d23960738eecdc31397f96"
+        },
+        {
+          "diff": "patches/capsule-plasmoides-activos-candidate-03-NativeActivity.qml.diff",
+          "diff_sha256": "6fe5e1e5d9f092d19b68863027ca02ef187e3c89b081de93df35d9100b777711",
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/NativeActivity.qml",
+          "public_sha256": "d36f87daaed3aabbcfb61b9cf54c0f537b7fcef5c18da8f8c2267264cc9676b8",
+          "rebase_sha256": "b9f533330e5da727f3dea07a93543c0a165e0e1f30489f9e53f7312097474997"
+        },
+        {
+          "diff": "patches/capsule-plasmoides-activos-candidate-04-NativeRecheckSummary.qml.diff",
+          "diff_sha256": "7b6d2392fd6c5b594c135ccc15686e1e8660eb6ca6dc25a685c70b0c60785e8f",
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/NativeRecheckSummary.qml",
+          "public_sha256": "74b66e63ccfc3936dd3a2e04a176e34e90adf032256f6ee1771ae6e7fda6f31a",
+          "rebase_sha256": "8937d2987ed5cf83adce5e6b0305edf9377b46c9b779e19da9883dfaf9d4ba3c"
+        },
+        {
+          "diff": "patches/capsule-plasmoides-activos-candidate-05-PacmanSessionPane.qml.diff",
+          "diff_sha256": "c6a788c909feec56bc6bd1fa58ff8ec6c564bfeb5cc6561891f34e9ac652f587",
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/PacmanSessionPane.qml",
+          "public_sha256": "2abe9990361bbf1af6e27d0f653c056403e8e851f347b69ad222c17857c68d34",
+          "rebase_sha256": "4c0b6c2be01fb60b18701b814313f7aaf302c511f00823f50f4a0ed324f358ca"
+        },
+        {
+          "diff": "patches/capsule-plasmoides-activos-candidate-06-RecoveryCard.qml.diff",
+          "diff_sha256": "19cf6825c5a5f2aaacad8a87f34dd1d551df66c0b09fd323a6ecdf215d95663e",
+          "payload_path": "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/RecoveryCard.qml",
+          "public_sha256": "bd94e530458dff4bec261669c06db5ab19e02aa7c79b93281b045058f0a67221",
+          "rebase_sha256": "e2cc080f745a8b74dfe7cca3e0fe01814dd4548300ef5d135a310f121c33b695"
+        }
+      ],
+      "proposed_dependencies": [
+        "bluedevil",
+        "plasma-desktop",
+        "plasma-nm",
+        "plasma-pa",
+        "plasma-workspace=6.8.4",
+        "qt6-declarative>=6.12.0",
+        "qt6-declarative<6.13",
+        "libplasma",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "qt6-base>=6.12.1",
+        "qt6-base<6.13",
+        "glibc",
+        "libstdc++",
+        "libgcc"
+      ]
+    }
+  },
+  "proposed_versions": {
+    "capsule-ai-integration-v2-candidate": "0.1.0-13.68",
+    "capsule-local-update-native": "0.1.0-78",
+    "capsule-plasmoides-activos-candidate": "0.1.0-11.87"
+  },
+  "public_base_index_sha256": "5a451e396b7be4f56137682b286ea3200862f59cf4a0a7540381f4fa910910c4",
+  "public_cut": "correctiva 01 2026-12-27",
+  "public_files_sha256": "e554a3190f9362fda13809a8e0b907ad0260c4ceccc66909b8e5019f9ef3398e",
+  "scope": "AurviOS R2 corrective 02 incremental source reconstruction, three packages.",
+  "timestamp": "2027-01-01"
+}

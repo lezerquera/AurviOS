@@ -1,0 +1,244 @@
+--- a/usr/lib/capsule/ai/capsule_observe.py
++++ b/usr/lib/capsule/ai/capsule_observe.py
+@@ -711,25 +711,30 @@
+     return list(links.items())[:2]
+ 
+ 
++def _service_text(es, en):
++    from aurvios_messages import ui_language
++    return es if ui_language() == 'es' else en
++
++
+ def unit_state(values):
+     if values is None:
+-        return 'estado no comprobado'
++        return _service_text('estado no comprobado', 'state not checked')
+     if values['LoadState'] == 'not-found':
+-        return 'unidad no disponible en systemd'
+-    states = {'active': 'activo', 'inactive': 'inactivo', 'failed': 'en estado de fallo',
+-              'activating': 'iniciándose', 'deactivating': 'deteniéndose',
+-              'reloading': 'recargando', 'maintenance': 'en mantenimiento'}
++        return _service_text('unidad no disponible en systemd', 'unit unavailable in systemd')
++    states = {'active': _service_text('activo', 'active'), 'inactive': _service_text('inactivo', 'inactive'), 'failed': _service_text('en estado de fallo', 'failed'),
++              'activating': _service_text('iniciándose', 'starting'), 'deactivating': _service_text('deteniéndose', 'stopping'),
++              'reloading': _service_text('recargando', 'reloading'), 'maintenance': _service_text('en mantenimiento', 'in maintenance')}
+     active = values['ActiveState']
+-    return states.get(active, active or 'estado desconocido')
++    return states.get(active, active or _service_text('estado desconocido', 'unknown state'))
+ 
+ 
+ def unit_result(values):
+     if not values:
+-        return 'sin lectura de systemd'
+-    result = values['Result'] or 'desconocido'
++        return _service_text('sin lectura de systemd', 'no systemd reading')
++    result = values['Result'] or _service_text('desconocido', 'unknown')
+     code, status = values['ExecMainCode'], values['ExecMainStatus']
+     exit_detail = f', ExecMainCode={code}, ExecMainStatus={status}' if code else ''
+-    return f'{values["ActiveState"] or "desconocido"}/{values["SubState"] or "desconocido"}, Result={result}{exit_detail}'
++    return f'{values["ActiveState"] or _service_text('desconocido', 'unknown')}/{values["SubState"] or _service_text('desconocido', 'unknown')}, Result={result}{exit_detail}'
+ 
+ 
+ def evidence_rows(rows, redact):
+@@ -740,11 +745,11 @@
+         if not isinstance(raw, str):
+             continue
+         when = journal_time(row)
+-        when = stamp(when) if when is not None else 'hora desconocida'
++        when = stamp(when) if when is not None else _service_text('hora desconocida', 'unknown time')
+         message = f'{when}  {plain_text(redact(raw[:4096]), 300)}'
+         size += len(json.dumps(message, ensure_ascii=True))
+         if size > 3000:
+-            messages.append('Extractos adicionales omitidos por tamaño.')
++            messages.append(_service_text('Extractos adicionales omitidos por tamaño.', 'Additional excerpts omitted due to size.'))
+             break
+         messages.append(message)
+     return messages
+@@ -985,108 +990,112 @@
+     elif expected:
+         rows=[]
+ 
+-    scope_label = 'sistema' if scope == 'system' else 'usuario'
+-    anchor_source = {'mind-case':'observación directa del caso de Mind','stability':'observación directa de Estabilidad','activity':'observación conservada en Actividad','vigia':'hora del informe seleccionado'}[origin]
++    scope_label = _service_text('sistema', 'system') if scope == 'system' else _service_text('usuario', 'user')
++    anchor_source = {'mind-case':_service_text('observación directa del caso de Mind', 'direct observation from the Mind case'),'stability':_service_text('observación directa de Estabilidad', 'direct observation from Stability'),'activity':_service_text('observación conservada en Actividad', 'observation retained in Activity'),'vigia':_service_text('hora del informe seleccionado', 'time of selected report')}[origin]
+     coverage_text = {
+-        'unavailable': 'journal no disponible', 'empty': 'sin entradas legibles en esta ventana',
+-        'limited': f'{len(rows)} entradas legibles (muestra limitada)', 'entries': f'{len(rows)} entradas legibles',
++        'unavailable': _service_text('journal no disponible', 'journal unavailable'), 'empty': _service_text('sin entradas legibles en esta ventana', 'no readable entries in this window'),
++        'limited': _service_text(f'{len(rows)} entradas legibles (muestra limitada)', f'{len(rows)} readable entries (limited sample)'), 'entries': _service_text(f'{len(rows)} entradas legibles', f'{len(rows)} readable entries'),
+     }
+-    origin_label = {"mind-case":"Caso de Mind","stability":"Estabilidad","activity":"Actividad","vigia":"Informe de Vigía"}[origin]
++    origin_label = {"mind-case":_service_text('Caso de Mind', 'Mind case'),"stability":_service_text('Estabilidad', 'Stability'),"activity":_service_text('Actividad', 'Activity'),"vigia":_service_text('Informe de Vigía', 'Vigía report')}[origin]
+     evidence = [
+         f'{unit} · {scope_label}',
+-        f'{origin_label}: {stamp(checked_at)}. Ancla: {stamp(anchor)} ({anchor_source}).',
++        _service_text(f'{origin_label}: {stamp(checked_at)}. Ancla: {stamp(anchor)} ({anchor_source}).', f'{origin_label}: {stamp(checked_at)}. Anchor: {stamp(anchor)} ({anchor_source}).'),
+         f'systemd: {unit_result(current)}.',
+-        f'Journal del arranque actual · {stamp(start)} a {stamp(end)} · {coverage_text[coverage]}.',
++        _service_text(f'Journal del arranque actual · {stamp(start)} a {stamp(end)} · {coverage_text[coverage]}.', f'Current boot journal · {stamp(start)} to {stamp(end)} · {coverage_text[coverage]}.'),
+     ]
+     if episode_invocation:
+-        evidence.append('Invocación observada: '+episode_invocation+'.')
++        evidence.append(_service_text('Invocación observada: ', 'Observed invocation: ')+episode_invocation+'.')
+     elif expected:
+-        evidence.append('No se encontró evidencia del journal que corresponda a la invocación seleccionada. No se atribuye otra ejecución.')
++        evidence.append(_service_text('No se encontró evidencia del journal que corresponda a la invocación seleccionada. No se atribuye otra ejecución.', 'No journal evidence for the selected invocation was found. No other execution is attributed.'))
+     if invocation and episode_invocation and invocation!=episode_invocation:
+-        evidence.append('Invocación actual distinta: '+invocation+'. El estado actual no acredita una reparación de esta incidencia.')
++        evidence.append(_service_text('Invocación actual distinta: ', 'Different current invocation: ')+invocation+_service_text('. El estado actual no acredita una reparación de esta incidencia.', '. The current state does not establish repair of this incident.'))
+     related = []
+     auth_failure = False
+     all_rows = list(rows)
+     for target, (relation, when) in related_units(scope, unit, current, rows, failure_at):
+         other = read_unit(scope, target)
+         related.append((target, other))
+-        evidence.append(f'Relación verificada ({relation}): {target} · {unit_result(other)}.')
++        evidence.append(_service_text(f'Relación verificada ({relation}): {target} · {unit_result(other)}.', f'Verified relationship ({relation}): {target} · {unit_result(other)}.'))
+         if when is not None:
+             extra, other_coverage = read_episode(scope, target, max(0, math.floor(when) - 2), math.ceil(when) + 2, limit=3)
+             if relation.startswith('D-Bus '):
+                 auth_failure |= any(AUTH_FAILURE.search(attributed_message(scope, target, row)) for row in extra)
+-            label = 'no disponible' if other_coverage == 'unavailable' else f'{len(extra)} registros legibles'
++            label = _service_text('no disponible', 'unavailable') if other_coverage == 'unavailable' else _service_text(f'{len(extra)} registros legibles', f'{len(extra)} readable records')
+             if other_coverage == 'limited':
+-                label += ' (muestra limitada)'
+-            evidence.append(f'Journal cercano de {target}: {label}.')
++                label += _service_text(' (muestra limitada)', ' (limited sample)')
++            evidence.append(_service_text(f'Journal cercano de {target}: {label}.', f'Nearby journal for {target}: {label}.'))
+             all_rows.extend(extra)
+     evidence.extend(evidence_rows(all_rows, redact))
+     consumers = declared_consumers(current)
+     for consumer in consumers:
+-        evidence.append(f"Consumidor declarado en systemd ({consumer['relation']}): {consumer['unit']}. "
+-                        'No acredita uso ni fallo de una operación.')
+-
+-    title = 'Incidencia en ' + ((current or {}).get('Description') or unit)
++        evidence.append(_service_text(f"Consumidor declarado en systemd ({consumer['relation']}): {consumer['unit']}. "
++                        'No acredita uso ni fallo de una operación.', f"Declared systemd consumer ({consumer['relation']}): {consumer['unit']}. "
++                        'This does not establish use or failure of an operation.'))
++
++    title = _service_text('Incidencia en ', 'Issue in ') + ((current or {}).get('Description') or unit)
+     current_failed = bool(current and current['ActiveState'] == 'failed')
+     execution_failed = current_failed and (
+         current['Result'] == 'exit-code' and current['ExecMainCode'] == 1
+         and current['ExecMainStatus'] is not None and current['ExecMainStatus'] != 0
+     )
+     if execution_failed:
+-        summary = f"systemd confirma que el proceso principal terminó con código {current['ExecMainStatus']}."
++        summary = _service_text(f"systemd confirma que el proceso principal terminó con código {current['ExecMainStatus']}.", f"systemd confirms the main process exited with code {current['ExecMainStatus']}.")
+     elif current_failed:
+-        summary = 'systemd confirma que la unidad está en estado de fallo.'
++        summary = _service_text('systemd confirma que la unidad está en estado de fallo.', 'systemd confirms the unit is in a failed state.')
+     else:
+-        summary = ('La observación anterior del caso registró un fallo; la lectura actual no confirma que siga activo.' if direct else 'Vigía registró una alerta; la lectura disponible no confirma el fallo.')
++        summary = (_service_text('La observación anterior del caso registró un fallo; la lectura actual no confirma que siga activo.', 'The earlier case observation recorded a failure; the current reading does not establish that it is still active.') if direct else _service_text('Vigía registró una alerta; la lectura disponible no confirma el fallo.', 'Vigía recorded an alert; the available reading does not confirm the failure.'))
+     if failures:
+         moment = f' ({stamp(failure_at)})' if failure_at is not None else ''
+-        historical = f'systemd registró un fallo en una ejecución anterior{moment}.'
++        historical = _service_text(f'systemd registró un fallo en una ejecución anterior{moment}.', f'systemd recorded a failure in a previous execution{moment}.')
+         if same_invocation and current_failed:
+-            summary += f' El journal confirma esa misma ejecución anterior{moment}.'
++            summary += _service_text(f' El journal confirma esa misma ejecución anterior{moment}.', f' The journal confirms that same previous execution{moment}.')
+         else:
+             summary = f'{summary} {historical}' if current_failed else historical
+-    summary += ' La causa de fondo no está corroborada.'
++    summary += _service_text(' La causa de fondo no está corroborada.', ' The underlying cause is not established.')
+     missing_session = any('no session for cookie' in attributed_message(scope, unit, row).casefold()
+                           for row in rows)
+     if missing_session:
+-        summary += ' El auxiliar informó que faltaba la sesión asociada a la solicitud.'
+-    state_text = f'Unidad afectada: {unit_state(current)}.'
++        summary += _service_text(' El auxiliar informó que faltaba la sesión asociada a la solicitud.', ' The helper reported that the session associated with the request was missing.')
++    state_text = _service_text(f'Unidad afectada: {unit_state(current)}.', f'Affected unit: {unit_state(current)}.')
+     if same_invocation and current['ActiveState'] == 'failed':
+-        state_text += ' systemd conserva el estado fallido de esa misma ejecución.'
++        state_text += _service_text(' systemd conserva el estado fallido de esa misma ejecución.', ' systemd retains the failed state for that same execution.')
+         if current.get('Type') == 'oneshot':
+-            state_text += ' Era una tarea puntual; la operación actual queda sin comprobar.'
++            state_text += _service_text(' Era una tarea puntual; la operación actual queda sin comprobar.', ' It was a one-shot task; the current operation remains unverified.')
+     elif failures and current and current['ActiveState'] == 'active':
+-        state_text += ' El estado activo se comprobó después del fallo histórico.'
++        state_text += _service_text(' El estado activo se comprobó después del fallo histórico.', ' The active state was observed after the historical failure.')
+     for target, values in related:
+-        state_text += f' Servicio relacionado {target}: {unit_state(values)}.'
+-    impact = 'El alcance operativo no queda determinado con estas lecturas.'
++        state_text += _service_text(f' Servicio relacionado {target}: {unit_state(values)}.', f' Related service {target}: {unit_state(values)}.')
++    impact = _service_text('El alcance operativo no queda determinado con estas lecturas.', 'These readings do not establish the operational impact.')
+     if failures or execution_failed:
+-        impact = 'Se confirmó el fallo de una ejecución de la unidad. No se ha verificado impacto en otras funciones.'
++        impact = _service_text('Se confirmó el fallo de una ejecución de la unidad. No se ha verificado impacto en otras funciones.', 'A failed execution of the unit is confirmed. Impact on other functions has not been verified.')
+     elif current_failed:
+-        impact = 'Se confirmó el estado fallido de la unidad, no su efecto sobre la operación ni sobre otras funciones.'
++        impact = _service_text('Se confirmó el estado fallido de la unidad, no su efecto sobre la operación ni sobre otras funciones.', 'The failed state of the unit is confirmed, not its effect on the operation or other functions.')
+     if auth_failure:
+-        impact += ' En la misma ventana, el servicio relacionado registró una autenticación fallida; no se ha establecido causalidad.'
++        impact += _service_text(' En la misma ventana, el servicio relacionado registró una autenticación fallida; no se ha establecido causalidad.', ' In the same window, the related service recorded a failed authentication; causality is not established.')
+     recommendation = ''
+     if current is None:
+-        recommendation = 'Vuelve a consultar desde la sesión gráfica para comprobar el estado actual.'
++        recommendation = _service_text('Vuelve a consultar desde la sesión gráfica para comprobar el estado actual.', 'Check again from the graphical session to establish the current state.')
+     elif same_invocation and current.get('Type') == 'oneshot':
+         if related and all(values and values['ActiveState'] == 'active' for _, values in related):
+-            recommendation = 'Si la operación vuelve a fallar, vuelve a consultar para comparar ambos momentos.'
++            recommendation = _service_text('Si la operación vuelve a fallar, vuelve a consultar para comparar ambos momentos.', 'If the operation fails again, check again to compare both moments.')
+     elif current_failed:
+-        recommendation = 'Comprueba si la función de la unidad está afectada antes de intervenir.'
++        recommendation = _service_text('Comprueba si la función de la unidad está afectada antes de intervenir.', 'Check whether the function of the unit is affected before intervening.')
+         if coverage == 'unavailable':
+-            recommendation += ' Para investigar la causa, consulta solo los registros de esta unidad desde una sesión que ya tenga acceso.'
++            recommendation += _service_text(' Para investigar la causa, consulta solo los registros de esta unidad desde una sesión que ya tenga acceso.', ' To investigate the cause, read only this unit’s records from a session that already has access.')
+ 
+     if unit.endswith('.socket'):
+         if related:
+-            recommendation = ('Compara el estado del socket y del servicio que systemd declara asociado. '
++            recommendation = (_service_text('Compara el estado del socket y del servicio que systemd declara asociado. '
+                               'La lectura no abre el socket ni inicia el servicio. '
+-                              'Si notas un problema en una aplicación, identifica cuál y conserva esta evidencia.')
++                              'Si notas un problema en una aplicación, identifica cuál y conserva esta evidencia.', 'Compare the socket and the service that systemd declares associated. '
++                              'This read does not open the socket or start the service. '
++                              'If an application has a problem, identify it and preserve this evidence.'))
+         elif current:
+-            recommendation = ('No se confirmó qué servicio usa este socket. Revisa el apartado de evidencias '
+-                              'o vuelve a consultar esta unidad si notas un problema; no reinicies unidades por este aviso.')
+-        impact = ('No se comprobó una conexión al socket ni una operación de una aplicación. '
+-                  'El impacto no está confirmado.')
++            recommendation = (_service_text('No se confirmó qué servicio usa este socket. Revisa el apartado de evidencias '
++                              'o vuelve a consultar esta unidad si notas un problema; no reinicies unidades por este aviso.', 'The service using this socket was not confirmed. Review the evidence or check this unit again if you notice a problem; do not restart units because of this notice.'))
++        impact = (_service_text('No se comprobó una conexión al socket ni una operación de una aplicación. '
++                  'El impacto no está confirmado.', 'Neither a socket connection nor an application operation was checked. '
++                  'The impact is not confirmed.'))
+     capability, observations, functional_impact, implication, next_step = service_function(scope, unit, current)
+     evidence.extend(observations)
+     if implication:
+@@ -1105,17 +1114,23 @@
+     except (ImportError,OSError,ValueError):
+         pass
+     direct_current=origin=='stability' and expected is not None and invocation==expected
++    # A fresh Mind case may ask the read-only catalog to resolve the exact
++    # observed invocation; never treat a case or a historical timestamp as permission.
++    case_current=(origin=='mind-case' and same_invocation and -1 <= now-anchor < 600)
+     recovery_target=update_profiles.get(unit,('', ''))[0] if (
+-        scope=='system' and current_failed and (direct_current or not direct and same_invocation)) else ''
++        scope=='system' and current_failed and (direct_current or case_current or not direct and same_invocation)) else ''
+     if recovery_target:
+-        recommendation=('Puedo buscar el expediente protegido de este fallo sin cambiar servicios. '
+-                        'No se repetirá la actualización ni se autoriza ninguna reparación al consultar.')
++        recommendation=(_service_text('Puedo buscar el expediente protegido de este fallo sin cambiar servicios. '
++                        'No se repetirá la actualización ni se autoriza ninguna reparación al consultar.', 'I can look for the protected evidence of this failure without changing services. '
++                        'The update will not be repeated and checking does not authorize a repair.'))
+     elif direct:
+-        recommendation = ((next_step+' ') if next_step else '')+('El caso permite consultar esta unidad, no autoriza una reparación. '
+-                          'Puedes contrastar la evidencia actual sin cambiar servicios.')
++        recommendation = ((next_step+' ') if next_step else '')+(_service_text('El caso permite consultar esta unidad, no autoriza una reparación. '
++                          'Puedes contrastar la evidencia actual sin cambiar servicios.', 'The case permits checking this unit, not authorizing a repair. '
++                          'You can compare current evidence without changing services.'))
+     elif current_failed:
+-        recommendation = (next_step+' ' if next_step else '')+('No hay una intervención Local registrada para esta unidad. '
+-                          'Puedes volver a consultar el estado y revisar las evidencias sin cambiar servicios.')
++        recommendation = (next_step+' ' if next_step else '')+(_service_text('No hay una intervención Local registrada para esta unidad. '
++                          'Puedes volver a consultar el estado y revisar las evidencias sin cambiar servicios.', 'No local intervention is registered for this unit. '
++                          'You can check the state and evidence again without changing services.'))
+     presentation = {
+         'title': title, 'summary': summary, 'current': state_text, 'impact': impact,
+         'recommendation': recommendation, 'evidence': '\n'.join(evidence),

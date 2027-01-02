@@ -1,0 +1,115 @@
+--- a/usr/lib/capsule/update/session.py
++++ b/usr/lib/capsule/update/session.py
+@@ -12,7 +12,7 @@
+ import time
+ sys.path.insert(0, '/usr/lib/capsule/update')
+ from native_root_state import private_dir, receipts, LEAF as NATIVE_LEAF, read as read_native
+-from native_case import CaseStore,result as case_result,compose_receipt
++from native_case import CaseStore,result as case_result,compose_receipt,localize_case_presentation
+ from diagnostic_anchor import merge_history,with_history,HistoryStore
+ 
+ import dbus
+@@ -101,6 +101,23 @@
+                 'time':r.get('time',c.get('times',{}).get('settled',c['created'])),'startedAt':c['created'],
+                 'finishedAt':c.get('times',{}).get('settled',r.get('time')),'receipt':e.get('receipt','unknown'),'notStarted':e.get('notStarted') is True and e.get('transaction')=='failed' and e.get('exitCode') is None and e.get('operations')==0 and e.get('versions',{}).get('state')=='not_applicable',
+                 **{k:v for k,v in e.get('services',{}).items() if v in ('recovered','pending','failed','unverified')}}
++        # A standalone recovery may be newer than the terse transaction receipt.
++        # Display a prior-boot recovery only as historical, linked to the exact
++        # retained root case. Never promote it to a live plan or current health.
++        try:
++            import service_procedure as svc
++            p=svc.PROFILE_MAP['userdb']
++            for record in svc.Store(PUBLIC).rows(p):
++                if (record['uid']!=os.getuid() or record['boot']==BOOT or record['status']!='recovered'
++                        or not svc.verification_passed(record['observations'])):continue
++                key=record['update_id'];row=by_id.get(key)
++                if row is None:continue
++                c=CaseStore().read(os.getuid(),record['boot'],key)
++                link=(c or {}).get('recoveryLinks',{}).get('userdb',{})
++                if (c and c['stage']=='settled' and c.get('exitCode')==0 and record.get('trace')
++                        and link=={'episode':record['episode'],'revision':record['revision']}):
++                    row['userdb']='recovered';row['historicalUserdbRecovery']=True
++        except (OSError,ValueError,TypeError,KeyError,AttributeError):pass
+         return json.dumps(sorted(by_id.values(),key=lambda r:r['time'],reverse=True)[:12])
+ 
+     def native_case(self,key=None):
+@@ -122,30 +139,66 @@
+             why='running' if c['stage'] in ('starting','running') else c.get('reason') or 'unknown'
+             value=case_result(c,transaction='running' if why=='running' else 'unknown',reason=why)
+         # Keep trusted receipt separate from the transaction and inventory verdict.
+-        value=compose_receipt(c,value)
++        value=localize_case_presentation(c,compose_receipt(c,value))
+         original=(root_result or {}).get('diagnosticAnchors') if isinstance(root_result,dict) else []
+         history=merge_history(ident,self.diagnosticHistory.read(ident),original)
+         history=merge_history(ident,history,(cached or {}).get('diagnosticHistory'))
+         return with_history(value,merge_history(ident,history,value.get('diagnosticAnchors')))
+ 
++    def historical_userdb_case(self,key):
++        # Closed recovered userdb evidence from a prior boot, read only.
++        # Current-boot selection and every Actions authorization remain unchanged.
++        if not re.fullmatch(r'[a-f0-9]{32}',str(key)):return {}
++        try:
++            import service_procedure as svc
++            from aurvios_messages import ui_language
++            profile=svc.PROFILE_MAP['userdb']
++            for r in svc.Store(PUBLIC).rows(profile):
++                if (r['uid']!=os.getuid() or r['boot']==BOOT or r['status']!='recovered'
++                        or r['update_id']!=key or not svc.verification_passed(r['observations'])):continue
++                c=CaseStore().read(os.getuid(),r['boot'],key)
++                original=(c or {}).get('result') or {}
++                link=(c or {}).get('recoveryLinks',{}).get('userdb',{})
++                if not (c and c['stage']=='settled' and c.get('exitCode')==0 and r.get('trace')
++                        and link=={'episode':r['episode'],'revision':r['revision']}
++                        and original.get('transaction')=='verified'
++                        and original.get('versions',{}).get('state')=='verified'):continue
++                v=dict(original);v['services']={**original['services'],'userdb':'recovered'}
++                v=localize_case_presentation(c,compose_receipt(c,v))
++                es=ui_language()=='es'
++                v['next']=('Recuperación comprobada en un arranque anterior. Este expediente no verifica el estado actual.'
++                           if es else 'Recovery verified in an earlier boot. This record does not verify the current state.')
++                parts=v['summary'].split('\n')
++                if len(parts)>=3:parts[2]=v['next'];v['summary']='\n'.join(parts)
++                v['summary']+=('\nDos consultas funcionales comprobadas y sin errores nuevos en ese arranque.'
++                               if es else '\nTwo functional queries were verified with no new errors during that boot.')
++                v['historicalRecovery']=True
++                v['diagnosticAnchors']=[];v['diagnosticHistory']=[]
++                return v
++        except (OSError,ValueError,TypeError,KeyError,AttributeError):pass
++        return {}
++
+     @dbus.service.method(NAME,out_signature='s')
+     def NativeLatestCase(self):
+         return json.dumps(self.latest_case_value(self.native_case()),ensure_ascii=False)
+ 
+     @dbus.service.method(NAME,in_signature='s',out_signature='s')
+     def NativeCase(self,key):
+-        return json.dumps(self.latest_case_value(self.native_case(key)),ensure_ascii=False)
++        live=self.native_case(key)
++        return json.dumps(self.latest_case_value(live) if live else self.historical_userdb_case(key),ensure_ascii=False)
+ 
+     @dbus.service.method(NAME,in_signature='s',out_signature='s',async_callbacks=('reply_handler','error_handler'))
+     def NativeRecheck(self,key,reply_handler,error_handler):
+         # No root call, no installation. One bounded child at a time.
+         c=self.native_case(key)
+         if not c:
+-            reply_handler('{}');return
++            reply_handler(json.dumps(self.historical_userdb_case(key),ensure_ascii=False));return
+         if self.nativeCaseBusy:
+             # Do not spawn a second read or erase the previous evidence.
+             fallback=self.latest_case_value(c)
+-            fallback['next']='Hay una comprobación en curso. Espera su resultado.'
++            from aurvios_messages import ui_language
++            fallback['next']=('Hay una comprobación en curso. Espera su resultado.' if ui_language()=='es'
++                              else 'A check is already in progress. Wait for its result.')
+             reply_handler(json.dumps(fallback,ensure_ascii=False));return
+         self.nativeCaseBusy=True
+         ident=c['sessionId']
+@@ -160,6 +213,8 @@
+                 self.nativeCaseCache[ident]=value
+                 while len(self.nativeCaseCache)>4:del self.nativeCaseCache[next(iter(self.nativeCaseCache))]
+                 reply_handler(json.dumps(value,ensure_ascii=False))
++                # The bounded read refreshed this exact case; refresh Activity.
++                self.NativeHistoryChanged()
+             else:reply_handler('{}')
+             return False
+         def read_again():

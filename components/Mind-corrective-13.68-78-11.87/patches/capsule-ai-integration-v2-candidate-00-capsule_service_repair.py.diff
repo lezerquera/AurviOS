@@ -1,0 +1,38 @@
+--- a/usr/lib/capsule/actions/capsule_service_repair.py
++++ b/usr/lib/capsule/actions/capsule_service_repair.py
+@@ -1,5 +1,5 @@
+ """Typed Local frontend over the fixed native supervisor. No privileged mutation here."""
+-from aurvios_messages import _ as _aurvi_tr
++from aurvios_messages import _ as _aurvi_tr, ui_language
+ import hmac
+ import json
+ import os
+@@ -72,7 +72,9 @@
+ 
+ def view(profile,rid,phase,reason,record=None,plan=None):
+     label=core.LABELS[profile.key]
+-    scope=core.SCOPES[profile.key]
++    scope=(core.SCOPES[profile.key] if ui_language() == 'es' else
++           {'userdb':'Direct local account lookup through the Varlink multiplexer',
++            'nsresource':'Negative range registry lookup; no namespaces are allocated'}[profile.key])
+     answer=REASONS.get(reason,_aurvi_tr('No pude comprobar todas las condiciones. No hice cambios.'))
+     if phase=='prepared':
+         answer=_aurvi_tr('Intentar recuperar ')+label+_aurvi_tr(' exclusivamente: restablecer el límite de arranque de este par fallido e iniciar su socket y servicio. Después comprobaré dos veces su consulta directa, con al menos dos segundos entre ambas. No se repetirán actualizaciones.')
+@@ -86,9 +88,14 @@
+         if record.get('correlated'):proof.append(_aurvi_tr('Error de ejecución del trabajador en la ventana de la transacción ALPM.'))
+         if record.get('observations'):
+             for i,o in enumerate(record['observations'],1):
+-                proof.append(_aurvi_tr('Observación ')+str(i)+': unidades '+('activas' if o['state'] else 'no confirmadas')+
+-                             ', consulta '+('comprobada' if o['query'] else 'no confirmada')+
+-                             ', diario '+(_aurvi_tr('sin nuevos errores') if o['journal'] else 'no confirmado')+'.')
++                if ui_language()=='es':
++                    proof.append('Observación '+str(i)+': unidades '+('activas' if o['state'] else 'no confirmadas')+
++                                 ', consulta '+('comprobada' if o['query'] else 'no confirmada')+
++                                 ', diario '+('sin nuevos errores' if o['journal'] else 'no confirmado')+'.')
++                else:
++                    proof.append('Observation '+str(i)+': units '+('active' if o['state'] else 'unconfirmed')+
++                                 ', query '+('verified' if o['query'] else 'unconfirmed')+
++                                 ', journal '+('no new errors' if o['journal'] else 'unconfirmed')+'.')
+     if phase in ('available','prepared'):
+         proof.extend([_aurvi_tr('Solo las unidades ')+', '.join(profile.units())+'.',
+                       _aurvi_tr('La consulta puede activar el servicio; queda dentro de la autorización.')])

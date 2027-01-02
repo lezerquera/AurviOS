@@ -1,0 +1,18 @@
+--- a/usr/lib/capsule/update/diagnostic_anchor.py
++++ b/usr/lib/capsule/update/diagnostic_anchor.py
+@@ -36,10 +36,12 @@
+     value=dict(value)
+     clean=merge_history(value.get('sessionId'),[],rows)
+     value['diagnosticHistory']=clean
+-    text=value.get('summary','').split('\nObservaciones conservadas:',1)[0]
++    from aurvios_messages import ui_language
++    es=ui_language()=='es'
++    text=value.get('summary','').split('\nObservaciones conservadas:',1)[0].split('\nRetained observations:',1)[0]
+     if clean:
+-        text+='\nObservaciones conservadas: '+ '; '.join(
+-            f"{a['target']} · fallo observado {time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(a['observedAt']))}"
++        text+=('\nObservaciones conservadas: ' if es else '\nRetained observations: ')+ '; '.join(
++            f"{a['target']} · "+('fallo observado ' if es else 'observed failure ')+time.strftime('%Y-%m-%d %H:%M:%S',time.localtime(a['observedAt']))
+             for a in clean)
+     value['summary']=text
+     return value

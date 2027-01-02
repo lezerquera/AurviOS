@@ -1,0 +1,42 @@
+--- a/base-es.po
++++ b/31.3-es.po
+@@ -4546,3 +4546,39 @@
+ 
+ msgid "⚠ VIGÍA NOTICE"
+ msgstr "⚠ AVISO DEL VIGÍA"
++
++msgid "View local summary"
++msgstr "Ver resumen local"
++
++msgid "Checked: "
++msgstr "Comprobado: "
++
++msgid "Local copy: "
++msgstr "Copia local: "
++
++msgid " · End: "
++msgstr " · Fin: "
++
++msgid " package"
++msgstr " paquete"
++
++msgid " · Receipt unavailable"
++msgstr " · Comprobante no disponible"
++
++msgid " · Receipt mismatch"
++msgstr " · Comprobante no coincide"
++
++msgid "pending services"
++msgstr "pendientes"
++
++msgid " operations completed"
++msgstr " operaciones completadas"
++
++msgid " match"
++msgstr " coinciden"
++
++msgid " · User Database Manager recovery verified in an earlier boot"
++msgstr " · Recuperación de User Database Manager comprobada en un arranque anterior"
++
++msgid "%1 of %2 verified"
++msgstr "%1 de %2 verificadas"

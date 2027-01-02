@@ -58,3 +58,12 @@ Estos archivos descargables ofrecen código editable, avisos, manifiestos de ver
 Mind Local usa las señales y hechos locales del equipo; el módulo HomeVoice solo presenta el estado que recibe. Senses/Vigía usan señales de la máquina, no un LLM. La conexión a un modelo es opcional. Consulta [datos y permisos por ruta del paquete](MIND-DATA-PERMISSIONS.md), que distingue lo publicado de lo pendiente.
 
 Documentación original: AurviOS project · CC-BY-4.0, https://creativecommons.org/licenses/by/4.0/. Proyecto: https://aurvios.org/ · comentarios: https://github.com/lezerquera/AurviOS-Feedback/issues.
+
+
+## Corrective 02 — candidate source supplement (13.68 / 78 / 11.87)
+
+These candidate sources are published for review before the corresponding signed R2 update is authorized. They do **not** describe a distributed update yet; the original ISO and prior corrective release are unchanged.
+
+- [Editable sources, recipe, notice and provenance](components/Mind-corrective-13.68-78-11.87/README.md) · [scope of GPL-3.0-or-later authorization](components/Mind-corrective-13.68-78-11.87/NOTICE.md) · [source map](components/Mind-corrective-13.68-78-11.87/SOURCE-MAP.tsv).
+- [Source delta archive](AurviOS-Mind-corrective-02-source-delta.tar.zst) · [SHA-256](CORRECTIVE-02-DOWNLOADS.sha256). The editable delta reconstructs three exact candidate package archives using the earlier signed binary baselines; it is not a complete independent reconstruction of Beta 1 or upstream dependencies.
+- ES: Fuentes de la candidata, todavía no distribuida por R2. Licencias y atribuciones previas preservadas; autorización limitada a los aportes enumerados. El diseño visual privado y Studio no forman parte de este lote.

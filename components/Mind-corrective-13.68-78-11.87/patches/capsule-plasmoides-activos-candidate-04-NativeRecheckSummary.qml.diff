@@ -1,0 +1,29 @@
+--- a/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/NativeRecheckSummary.qml
++++ b/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/NativeRecheckSummary.qml
+@@ -29,7 +29,7 @@
+         }
+         Button {
+             objectName:"previewNativeSummary"
+-            text:card.expanded?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Hide summary"):"Ver resumen local"
++            text:card.expanded?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Hide summary"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "View local summary")
+             enabled:!!card.safeSummary
+             onClicked:card.expanded=!card.expanded
+         }
+@@ -46,7 +46,7 @@
+         objectName:"nativeRecheckFreshness"
+         visible:!!card.evidence.checkedAt
+         Layout.fillWidth:true; wrapMode:Text.Wrap
+-        text:visible?"Comprobado: "+Qt.formatDateTime(new Date(card.evidence.checkedAt*1000),"dd/MM/yyyy hh:mm:ss"):""
++        text:visible?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Checked: ")+Qt.formatDateTime(new Date(card.evidence.checkedAt*1000),"dd/MM/yyyy hh:mm:ss"):""
+         color:"#9cb6c9";font.pixelSize:11
+     }
+     ColumnLayout {
+@@ -70,7 +70,7 @@
+         Label {
+             objectName:"nativeSummarySavedPath"
+             Layout.fillWidth:true;visible:!!card.savedPath
+-            text:visible?"Copia local: "+card.savedPath:""
++            text:visible?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Local copy: ")+card.savedPath:""
+             textFormat:Text.PlainText;wrapMode:Text.WrapAnywhere;color:"#7be9ca"
+         }
+     }

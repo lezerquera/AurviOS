@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+"http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>AurviOS</vendor>
+  <action id="org.capsule.local-update.confirm">
+    <description>Authorize a system update session</description>
+    <description xml:lang="es">Autorizar una sesión de actualización del sistema</description>
+    <message>Pacman will show the full update. Verified Namespace Resource Manager recovery may be included, with two verification checks. User Database Manager recovery requires separate approval. No service enabling or policy changes.</message>
+    <message xml:lang="es">Pacman mostrará la actualización completa. Puede incluir una recuperación comprobada de Namespace Resource Manager, con dos verificaciones. User Database Manager requiere autorización separada. No se habilitan servicios ni se cambia su política.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/capsule/update/pacman-session</annotate>
+  </action>
+  <action id="org.capsule.local-update.service-recovery-userdb">
+    <description>Authorize local recovery of User Database Manager</description>
+    <description xml:lang="es">Autorizar la recuperación local de User Database Manager</description>
+    <message>Authorize one attempt to start the two User Database Manager units after clearing their start limit, then confirm two functional queries. No packages will be updated and no units will be enabled.</message>
+    <message xml:lang="es">Autoriza un único intento de iniciar las dos unidades de User Database Manager tras restablecer su límite de arranque, y dos consultas funcionales. No se actualizarán paquetes ni se habilitarán unidades.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/capsule/update/service-recovery</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">userdb</annotate>
+  </action>
+  <action id="org.capsule.local-update.service-recovery-nsresource">
+    <description>Authorize local recovery of Namespace Resource Manager</description>
+    <description xml:lang="es">Autorizar la recuperación local de Namespace Resource Manager</description>
+    <message>Authorize one attempt for the Namespace Resource Manager pair and verify its queries. No packages will be updated and no units will be enabled.</message>
+    <message xml:lang="es">Autorizar un único intento del par de Namespace Resource Manager y comprobar sus consultas. No se actualizarán paquetes ni se habilitarán unidades.</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>no</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/lib/capsule/update/service-recovery</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">nsresource</annotate>
+  </action>
+</policyconfig>

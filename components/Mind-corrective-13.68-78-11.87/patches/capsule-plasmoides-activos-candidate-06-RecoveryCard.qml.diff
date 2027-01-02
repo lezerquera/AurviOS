@@ -1,0 +1,12 @@
+--- a/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/RecoveryCard.qml
++++ b/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/RecoveryCard.qml
+@@ -47,7 +47,8 @@
+         if (value.directObservation===true && value.incident==="services:system" && value.scope==="system" &&
+                 /^[a-f0-9]{32}$/.test(value.invocation||"") && Number.isFinite(value.checked_at) &&
+                 typeof value.unit==="string" && /^[A-Za-z0-9_:.@\-]{1,185}$/.test(value.unit) && !value.unit.startsWith("-"))
+-            return JSON.stringify(["stability",value.unit,value.invocation,value.checked_at,String(value.target||"")])
++            return JSON.stringify([value.caseId ? "mind-case" : "stability", String(value.caseId||""),
++                String(value.anchorId||""),value.unit,value.invocation,value.checked_at,String(value.target||"")])
+         const technical=value.incident==="services:system" && value.scope==="system" &&
+             /^[a-f0-9]{64}$/.test(value.subjectEpisode||"") && /^[a-f0-9]{32}$/.test(value.invocation||"") &&
+             typeof value.unit==="string" && /^[A-Za-z0-9_:.@\-]{1,185}$/.test(value.unit) && !value.unit.startsWith("-")

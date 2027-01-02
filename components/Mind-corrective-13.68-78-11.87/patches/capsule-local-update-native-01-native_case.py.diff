@@ -1,0 +1,69 @@
+--- a/usr/lib/capsule/update/native_case.py
++++ b/usr/lib/capsule/update/native_case.py
+@@ -216,6 +216,12 @@
+         if x in ('[ALPM] transaction started','[ALPM] transaction completed'):
+             tx.append(x);inside=x.endswith('started');continue
+         if not x.startswith('[ALPM] ') or x.startswith('[ALPM] running '):continue
++        # A package-manager notice is not a package operation. Accept only the two
++        # exact notice forms observed here, within the transaction. All other
++        # unexpected ALPM lines still fail closed. The original log remains intact.
++        if inside and (x == '[ALPM] warning: /etc/locale.gen installed as /etc/locale.gen.pacnew'
++                       or re.fullmatch(r'\[ALPM\] warning: directory permissions differ on /boot/, filesystem: [0-7]{3,4}  package: [0-7]{3,4}', x)):
++            continue
+         m=re.fullmatch(r'\[ALPM\] (installed|upgraded|downgraded|removed|reinstalled) ('+NAME+r') \(([^()]+)\)',x)
+         if not m or not inside or m[2] in changed:fail('log_invalid')
+         action,name,rawver=m.groups();parts=rawver.split(' -> ')
+@@ -376,8 +382,13 @@
+                 continue
+             if post.stock(state) and post.active(state):v['serviceDetails'][key]='active_no_failure'
+             record=next((r for r in svc.Store(root).rows(profile) if r['boot']==c['boot'] and r['uid']==c['uid'] and r['update_id']==c['sessionId']),None)
+-            if record and record['status']=='recovered' and post.stock(state) and post.active(state):
++            if (record and record['status']=='recovered' and post.stock(state) and post.active(state)
++                    and record['observations'] and record['observations'][-1].get('state_token')==svc.digest(state)):
+                 v['services'][key]='recovered'
++            elif post.stock(state) and post.active(state) and v['services'][key] in ('pending','failed','recovered'):
++                # An active but different invocation is not the verified repair.
++                # Keep historical evidence distinct; the current function remains unverified.
++                v['services'][key]='unknown'
+             elif any(row['ActiveState']=='failed' for row in state.values()):
+                 v['services'][key]='failed' if record and record['attempt'] else 'pending'
+                 v['diagnosticAnchors'].extend(observed_failed_anchors(c['sessionId'],state))
+@@ -392,6 +403,38 @@
+             v['next']=', '.join(active_unproven)+_aurvi_tr(' está activo; no se observó un fallo, falta la prueba funcional. No hay reparación que autorizar.')
+             parts=v['summary'].split('\n')
+             if len(parts)>=3:parts[2]=v['next'];v['summary']='\n'.join(parts)
++    return localize_case_presentation(c,v)
++
++def localize_case_presentation(c,v):
++    # Presentation only: regenerate from existing structured fields in the
++    # reader's locale. Never change checkedAt, operation status or evidence.
++    if not isinstance(v,dict) or v.get('kind')!='native-recheck-v1':
++        return v
++    v=dict(v)
++    versions=v.get('versions') or {}
++    if v.get('notStarted') is True:
++        fresh=not_started_result(c)
++    else:
++        fresh=result(c,transaction=v['transaction'],reason=v.get('reason','unknown'),
++                     operations=v.get('operations'),expected=versions.get('expected'),
++                     confirmed=versions.get('confirmed'),version_state=versions.get('state','unknown'),
++                     mismatches=versions.get('mismatches'),foreign=versions.get('foreignChanged'),
++                     receipt=v.get('receipt','unknown'),services=v.get('services'))
++    v['summary']=fresh['summary'];v['next']=fresh['next']
++    if v['transaction']=='verified' and versions.get('state')=='verified':
++        services=v.get('services',{})
++        if ('recovered' in services.values() and
++                all(status in ('recovered','not_applicable') for status in services.values())):
++            from aurvios_messages import ui_language
++            v['next']=('La recuperación registrada está comprobada. No hace falta repetir la intervención.'
++                       if ui_language()=='es' else 'The recorded recovery is verified. There is no need to repeat the intervention.')
++        else:
++            active_unproven=[SERVICE_LABELS[k] for k,status in services.items()
++                             if status=='unknown' and v.get('serviceDetails',{}).get(k)=='active_no_failure']
++            if active_unproven and not any(status in ('pending','failed') for status in services.values()):
++                v['next']=', '.join(active_unproven)+_aurvi_tr(' está activo; no se observó un fallo, falta la prueba funcional. No hay reparación que autorizar.')
++        parts=v['summary'].split('\n')
++        if len(parts)>=3:parts[2]=v['next'];v['summary']='\n'.join(parts)
+     return refresh_service_summary(v)
+ 
+ def root_result(c,store,obs,rc):

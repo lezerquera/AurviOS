@@ -1,0 +1,96 @@
+--- a/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/PacmanSessionPane.qml
++++ b/usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/PacmanSessionPane.qml
+@@ -24,10 +24,10 @@
+     readonly property int pendingServices: [serviceEvidence.userdb,serviceEvidence.nsresource].filter(x=>["pending","failed","unverified"].includes(x) || (hasCase && x==="unknown")).length
+     readonly property int failedServices: [serviceEvidence.userdb,serviceEvidence.nsresource].filter(x=>["pending","failed"].includes(x)).length
+     readonly property int unconfirmedServices: [serviceEvidence.userdb,serviceEvidence.nsresource].filter(x=>x==="unverified" || (hasCase && x==="unknown")).length
+-    readonly property string serviceCountText: (failedServices?failedServices+" "+(failedServices===1?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "pending"):"pendientes"):"")+
++    readonly property string serviceCountText: (failedServices?failedServices+" "+(failedServices===1?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "pending"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "pending services")):"")+
+         (failedServices&&unconfirmedServices?" · ":"")+(unconfirmedServices?unconfirmedServices+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " unverified"):"")
+ 
+-    readonly property bool cleanResult: (verified || caseConfirmed) && (!hasCase || caseEvidence.versions.state==="verified")
++    readonly property bool cleanResult: !historicalRecovery && (verified || caseConfirmed) && (!hasCase || caseEvidence.versions.state==="verified")
+     readonly property bool checkedPackages: verified || (hasCase && caseEvidence.versions.state==="verified")
+     readonly property bool hasInstallEvidence: installTotal>0 && knownInstallProgress && (!requestedCase || sampledSession===requestedCase)
+     readonly property real phasePercent: phase==="download" ? downloadTotal :
+@@ -51,14 +51,14 @@
+         if(phase==="install") b={state:"active",value:hasInstallEvidence?installDone/installTotal:-1}
+         else if(verified || (hasInstallEvidence && installDone===installTotal)) b={state:"done",value:1}
+         else if(afterInstall && hasInstallEvidence) b={state:"idle",value:installDone/installTotal}
+-        if(checkStage || (phase==="done" && !verified))
++        if(checkStage || (phase==="done" && !verified && !caseConfirmed))
+             c={state:"active",value:-1}
+         else if(verified || caseConfirmed) c={state:"done",value:1}
+         else if(["partial","error","unknown"].includes(phase)) c={state:"attention",value:-1}
+-        return {phase:phase,parts:[a,b,c],verified:verified||caseConfirmed,clean:cleanResult,pending:pendingServices}
++        return {phase:phase,parts:[a,b,c],verified:verified||caseConfirmed,clean:!historicalRecovery&&cleanResult,pending:historicalRecovery?0:pendingServices}
+     }
+     readonly property string progressSubtitle: phase==="install" ?
+-        (hasInstallEvidence ? installDone+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " of ")+installTotal+" operaciones completadas" : KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Reliable total unavailable")) :
++        (hasInstallEvidence ? installDone+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " of ")+installTotal+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " operations completed") : KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Reliable total unavailable")) :
+         phase==="download" ? (downloadAmount ? downloadAmount+(downloadSize?KI18n.i18nd("plasma_applet_com.leza.capsuleai", " of ")+downloadSize:"") : KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Batch bytes unavailable"))
+           +(downloadSpeed ? "  ·  "+downloadSpeed : "") : ""
+     readonly property string activeDescription: {
+@@ -272,17 +272,24 @@
+     readonly property var caseEvidence: hasCase ? recheckClient.result : ({})
+     // Independently checked evidence is for presentation only; it never grants a repair or restart.
+     readonly property var serviceEvidence: hasCase ? caseEvidence.services : d
++    readonly property bool historicalRecovery: hasCase && caseEvidence.historicalRecovery===true
+     readonly property bool caseConfirmed: hasCase && caseEvidence.transaction==="verified" &&
+         caseEvidence.exitCode===0 && caseEvidence.versions.state==="verified"
+     readonly property string casePhase: !hasCase?(requestedCase&&requestedCase!==NativePacman.sessionId?"unknown":""):caseConfirmed?"done":
+         ({failed:"error",cancelled:"cancel",empty:"empty",running:"run"})[caseEvidence.transaction]||"unknown"
+-    function openLastNativeCase(id) {
++    function openLastNativeCase(id, refreshRecovery) {
+         if (NativePacman.active || observing || recheckClient.busy) return
+         if (id && !recheckClient.usable(id)) return
+         id=id||requestedCase
+         requestedCase=id||""
+         detailsExpanded=false
+-        if (id) { if(recheckClient.result.sessionId!==id) recheckClient.clear(); dismissed=false; recheckClient.invoke("NativeCase",id) }
++        if (id) {
++            if(recheckClient.result.sessionId!==id) recheckClient.clear()
++            dismissed=false
++            // The same case is read again after a verified repair, never reinstalled.
++            if (refreshRecovery===true) pendingDiagnosisId=""
++            recheckClient.invoke(refreshRecovery===true?"NativeRecheck":"NativeCase",id)
++        }
+         else {
+             const key=NativePacman.sessionId || remote.sessionId || ""
+             if (recheckClient.usable(key) && ["unknown","partial","error"].includes(d.phase)) {
+@@ -302,8 +309,8 @@
+         if (!hasCase) return verified?d.count+(d.count===1?KI18n.i18nd("plasma_applet_com.leza.capsuleai", " verified"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", " verified")):["check","hooks","done"].includes(phase)?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Awaiting verification"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed")
+         const v=caseEvidence.versions
+         const counts=Number.isSafeInteger(v.confirmed)&&Number.isSafeInteger(v.expected)?v.confirmed+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " of ")+v.expected:""
+-        return v.state==="verified"?(counts?counts+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " verified"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Verified")):
+-            v.state==="mismatch"?(counts?counts+" coinciden":KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Differences found")):
++        return v.state==="verified"?(counts?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "%1 of %2 verified",v.confirmed,v.expected):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Verified")):
++            v.state==="mismatch"?(counts?counts+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " match"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Differences found")):
+             ({blocked:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Blocked"),timeout:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Timed out"),unavailable:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unavailable"),invalid:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Invalid evidence"),unknown:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed"),not_applicable:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Not applicable")})[v.state]||KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed")
+     }
+     function serviceValue(s) {
+@@ -609,12 +616,12 @@
+                 model:[
+                     {name:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Batch operations"),value:pane.hasCase&&Number.isSafeInteger(pane.caseEvidence.operations)?pane.caseEvidence.operations+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " observed"):pane.verified?pane.d.count+(pane.d.count===1?KI18n.i18nd("plasma_applet_com.leza.capsuleai", " checked"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", " checked")):pane.hasInstallEvidence?pane.installDone+KI18n.i18nd("plasma_applet_com.leza.capsuleai", " of ")+pane.installTotal:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed"),good:pane.verified||(pane.hasInstallEvidence&&pane.installDone===pane.installTotal),pending:false},
+                     {name:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Installed versions"),value:pane.versionValue(),good:pane.checkedPackages,pending:false},
+-                    {name:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "System services"),value:pane.pendingServices?pane.serviceCountText:[pane.serviceEvidence.userdb,pane.serviceEvidence.nsresource].includes("recovered")?([pane.serviceEvidence.userdb,pane.serviceEvidence.nsresource].filter(x=>x==="recovered").length===1?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "1 recovered and verified"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "2 recovered and verified")):pane.hasCase?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Check the services below"):pane.verified?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "No established issues in the batch"):pane.phase==="hooks"||pane.phase==="check"||pane.phase==="done"?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Pending check"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed"),good:pane.verified&&[pane.serviceEvidence.userdb,pane.serviceEvidence.nsresource].includes("recovered")&&!pane.pendingServices,pending:false},
++                    {name:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "System services"),value:recheckClient.busy?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Checking…"):pane.pendingServices?pane.serviceCountText:[pane.serviceEvidence.userdb,pane.serviceEvidence.nsresource].includes("recovered")?([pane.serviceEvidence.userdb,pane.serviceEvidence.nsresource].filter(x=>x==="recovered").length===1?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "1 recovered and verified"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "2 recovered and verified")):pane.hasCase?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Check the services below"):pane.verified?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "No established issues in the batch"):pane.phase==="hooks"||pane.phase==="check"||pane.phase==="done"?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Pending check"):KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed"),good:pane.verified&&[pane.serviceEvidence.userdb,pane.serviceEvidence.nsresource].includes("recovered")&&!pane.pendingServices,pending:false},
+                     ...(pane.hasCase?[
+                         {name:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Session receipt"),value:({valid:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Valid"),missing:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unavailable"),mismatch:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Mismatch"),unknown:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed")})[pane.caseEvidence.receipt],good:pane.caseEvidence.receipt==="valid",pending:false},
+                         {name:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Original Pacman result"),value:pane.confirmedPrelaunchFailure ? KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Not started") : ({verified:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Checked"),failed:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Confirmed error"),unknown:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Unconfirmed"),running:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "In progress"),cancelled:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Canceled"),empty:KI18n.i18nd("plasma_applet_com.leza.capsuleai", "No changes")})[pane.caseEvidence.transaction],good:pane.caseEvidence.transaction==="verified" && pane.caseEvidence.exitCode===0,pending:false},
+-                        {name:"User Database Manager",value:pane.serviceValue(pane.serviceEvidence.userdb),good:pane.serviceEvidence.userdb==="recovered",pending:["pending","failed","unverified"].includes(pane.serviceEvidence.userdb)},
+-                        {name:"Namespace Resource Manager",value:pane.serviceValue(pane.serviceEvidence.nsresource),good:pane.serviceEvidence.nsresource==="recovered",pending:["pending","failed","unverified"].includes(pane.serviceEvidence.nsresource)}
++                        {name:"User Database Manager",value:recheckClient.busy?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Checking…"):pane.serviceValue(pane.serviceEvidence.userdb),good:!recheckClient.busy&&pane.serviceEvidence.userdb==="recovered",pending:["pending","failed","unverified"].includes(pane.serviceEvidence.userdb)},
++                        {name:"Namespace Resource Manager",value:recheckClient.busy?KI18n.i18nd("plasma_applet_com.leza.capsuleai", "Checking…"):pane.serviceValue(pane.serviceEvidence.nsresource),good:!recheckClient.busy&&pane.serviceEvidence.nsresource==="recovered",pending:["pending","failed","unverified"].includes(pane.serviceEvidence.nsresource)}
+                     ]:[])
+                 ]
+                 delegate:RowLayout {
+@@ -635,7 +642,7 @@
+         problem:recheckClient.problem
+         savedPath:recheckClient.savedPath
+         busy:recheckClient.busy
+-        canRecheck:recheckClient.usable(pane.terminalId)
++        canRecheck:recheckClient.usable(pane.terminalId) && !pane.historicalRecovery
+         onRecheck:pane.checkSameCase()
+         onSave:if(pane.hasCase) recheckClient.invoke("NativeSaveSummary",pane.terminalId)
+         onVisibleChanged:if(!visible) expanded=false
