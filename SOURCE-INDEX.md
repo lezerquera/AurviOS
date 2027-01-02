@@ -1,6 +1,17 @@
 <!-- SPDX-License-Identifier: CC-BY-4.0 -->
 # AurviOS Beta 1 · versioned code and source materials
 
+**Current source status / Estado vigente de fuentes:** this is the authoritative, versioned source and release record. / Este es el registro de referencia de fuentes y entregas por versión.
+
+- [Aurora 36.3, latest signed update / última actualización firmada](#aurora-363-integrated--published-source-supplement) (2 Jan / ene 2027).
+- [Corrective 02 / Correctiva 02](#corrective-02--released-source-supplement-1368--78--1187).
+- [Corrective 01 / Correctiva 01](#corrective-update-01--sources-for-1367--77--1186--proxy-17-4).
+- [Source downloads and navigation / Descargas y navegación](sources/). Historical archive URLs and checksum paths remain unchanged.
+
+The original Beta 1 ISO remains unchanged. Standard installed Beta 1 systems receive the current signed packages through the normal full system update. New ISO timing has not been announced. / La ISO original permanece intacta. Los sistemas Beta 1 estándar reciben los paquetes firmados actuales por la actualización integral normal. No se ha anunciado fecha de nueva ISO.
+
+Keep the short release summary in [README](README.md) synchronized with this index in the same release documentation commit. The earlier [SOURCE-STATUS](SOURCE-STATUS.md) URL is retained as a pointer to this record. / Mantener el resumen de README sincronizado con este índice en cada publicación; SOURCE-STATUS conserva su enlace anterior como referencia a este registro.
+
 **Browsable source tree / Árbol navegable:** [components](components/) · [configuration](configuration/) · [manifest](BROWSABLE-SHA256SUMS). The original 1,030 included files were checked against the published archives and an unauthenticated clone; the fifth publication adds 69 checked files ([manifest](FIFTH-SOURCE-SHA256SUMS)); the sixth adds eight exact packaging/integration originals ([manifest](SIXTH-SOURCE-SHA256SUMS)). Large corresponding-source supplements remain available as the versioned downloads below; no new or unreviewed source is implied.
 
 The following downloadable archives contain editable sources, original notices, version-specific manifests and instructions. This is a **progressive source publication**, not a promise that the entire ISO can be rebuilt. The first ISO is `AurviOS-Beta-1-x86_64.iso` SHA-256 `542a6e27562ac5e07a6c329be8f5570536c5cf9dcfb0b3352e235ec2305d65dd`.
@@ -36,7 +47,7 @@ The following downloadable archives contain editable sources, original notices, 
 
 [Mind data and permissions by source path / Datos y permisos por ruta](MIND-DATA-PERMISSIONS.md) · [SNI upstream fetch verification](SNI-UPSTREAM-VERIFY.txt).
 
-**Still under review:** remaining Mind UI PulseCore exact formula provenance, open.wav (the specific HudPanel attachment/paperclip SVG was cleared for the corrective source supplement below), additional installer/Welcome visual templates, Proxy V10 exact source not recovered (not replaced by V14), remaining packaging/profile sources, official art, remaining upstream SNI coverage, Klassy source/output coverage, Codex remaining corresponding sources and dependency coverage. License scope is per file/component; avoid interpreting a technical identifier containing Capsule as the current product name. We will update the index with additional reviewed releases, not silently claim completeness.
+**Historical Beta 1 gaps and remaining review:** the original Mind UI archive held back PulseCore and open.wav. For the later Aurora 36.3 release, the project confirmed its own PulseCore formulas and a newly created sound (the previous unaccredited WAV is not redistributed); this does not retroactively expand the historical archive. The specific HudPanel attachment/paperclip SVG was cleared for corrective 01. Additional installer/Welcome visual templates, the exact historical Proxy V10 source (not recovered; Proxy 1.7-4 is an independent successor), remaining packaging/profile sources, official art, remaining upstream SNI coverage, Klassy source/output coverage, Codex remaining corresponding sources and dependency coverage remain under review. License scope is per file/component; avoid interpreting a technical identifier containing Capsule as the current product name. We will update the index with additional reviewed releases, not silently claim completeness.
 
 ## Corrective update 01 · sources for 13.67 / 77 / 11.86 / Proxy 1.7-4
 
