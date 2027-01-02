@@ -1,0 +1,5 @@
+PCM mono / signed 16-bit little endian / 44100 Hz / 48510 frames / 1.100 s
+Peak 7000 / -13.41 dBFS; RMS 767.00 / -32.61 dBFS
+Existing SoundEffect volume 0.45 -> peak -20.34 dBFS relative digital full scale
+First 50 samples <= 8 LSB (< -72 dBFS), fade endpoints zero; 680 ms silent tail; no clip; reproducibility 2/2 PASS
+SHA256 2fc1f391faa5e12f030f1b8ced3e2ebbdb84088d4b413fe4a73066803403dc1c

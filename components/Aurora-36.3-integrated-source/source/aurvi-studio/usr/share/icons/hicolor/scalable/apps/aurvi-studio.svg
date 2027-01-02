@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <title>Aurvi Studio — Aurora regulable</title>
+  <desc>Tres conductores verticales con controles unidos por un flujo ascendente de Aurora.</desc>
+  <metadata>Diseño vectorial original creado para AurviOS bajo la dirección de Luis Ernesto Zerquera Arcis, con asistencia de Dots, 30 de diciembre de 2026. Sin recursos externos. Propuesta privada, no licencia de distribución implícita.</metadata>
+  <defs>
+    <linearGradient id="shell" x1="15" y1="7" x2="116" y2="126" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#273A52"/>
+      <stop offset=".54" stop-color="#101B2B"/>
+      <stop offset="1" stop-color="#1D1733"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="17" y1="16" x2="109" y2="111" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8DE1DF"/>
+      <stop offset=".45" stop-color="#788AAF"/>
+      <stop offset="1" stop-color="#B77BD9"/>
+    </linearGradient>
+    <linearGradient id="aurora" x1="20" y1="75" x2="109" y2="80" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6FEDDF"/>
+      <stop offset=".52" stop-color="#9BC6FF"/>
+      <stop offset="1" stop-color="#F18ADA"/>
+    </linearGradient>
+  </defs>
+  <rect x="7" y="7" width="114" height="114" rx="29" fill="url(#shell)" stroke="url(#edge)" stroke-width="3"/>
+  <path d="M34 30V99 M64 23V99 M94 30V99" fill="none" stroke="#61758D" stroke-width="5" stroke-linecap="round"/>
+  <path d="M21 89 C27 89 30 80 34 72 C45 50 52 37 64 37 C78 37 83 76 94 76 C100 76 104 69 108 61" fill="none" stroke="#0C1624" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M21 89 C27 89 30 80 34 72 C45 50 52 37 64 37 C78 37 83 76 94 76 C100 76 104 69 108 61" fill="none" stroke="url(#aurora)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="34" cy="72" r="9.3" fill="#172639" stroke="#76F0E1" stroke-width="4.4"/>
+  <circle cx="64" cy="37" r="9.3" fill="#172639" stroke="#ABD3FF" stroke-width="4.4"/>
+  <circle cx="94" cy="76" r="9.3" fill="#231A35" stroke="#F393DD" stroke-width="4.4"/>
+</svg>

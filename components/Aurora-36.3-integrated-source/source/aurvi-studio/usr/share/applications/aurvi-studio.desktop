@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Aurvi Studio
+Exec=/opt/aurvi-studio/bin/launch
+Icon=aurvi-studio
+Categories=Settings;DesktopSettings;

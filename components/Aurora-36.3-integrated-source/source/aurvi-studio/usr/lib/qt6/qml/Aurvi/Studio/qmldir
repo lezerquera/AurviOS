@@ -1,0 +1,9 @@
+module Aurvi.Studio
+plugin aurvistudiobridge
+InteractionResolver 1.0 InteractionResolver.qml
+InteractionRim 1.0 InteractionRim.qml
+singleton Motion 1.0 Motion.qml
+MotionValue 1.0 MotionValue.qml
+PopupStyle 1.0 PopupStyle.qml
+PopupFrame 1.0 PopupFrame.qml
+PopupNativeFrame 1.0 PopupNativeFrame.qml

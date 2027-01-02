@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "consumers": [
+    {
+      "id": "mind",
+      "delivery": "local"
+    },
+    {
+      "id": "mind.ia",
+      "delivery": "local"
+    },
+    {
+      "id": "orbe",
+      "delivery": "local"
+    },
+    {
+      "id": "island",
+      "delivery": "local"
+    },
+    {
+      "id": "quick",
+      "delivery": "local"
+    },
+    {
+      "id": "pager",
+      "delivery": "local"
+    },
+    {
+      "id": "taskhover",
+      "delivery": "local"
+    },
+    {
+      "id": "welcome",
+      "delivery": "external"
+    },
+    {
+      "id": "vigia",
+      "delivery": "external"
+    }
+  ]
+}

@@ -1,0 +1,328 @@
+{
+  "build_epoch": 1798861542,
+  "candidate_manifest_sha256": "16738c6136e2b33328060865ab4f88f1ba933d8d40aa056afb1852c3c064f2e9",
+  "packages": {
+    "aurvi-studio": {
+      "base_file": null,
+      "base_sha": null,
+      "changed_payload_sha256": {
+        "opt/aurvi-studio/bin/Studio.qml": "c6cc49d2fe14f7e2fd2556460a2dc1dc97bdb27c0b4ea9fb659a378e85ca1a54",
+        "opt/aurvi-studio/bin/aurvi-studio": "25af1fe3ac717e5e5f03a131d09ea8d65059ed645c01282daeb2fc4d7e1804b6",
+        "opt/aurvi-studio/bin/aurvi-studio_en.qm": "97d675aa3a78f81153862cf092620f0fd5a426e69cf712d191efa9fcd372b126",
+        "opt/aurvi-studio/bin/launch": "d495e6e88b50fc46ae6f9755aff8f007374ea694f50acf185301676bd5e04b44",
+        "opt/aurvi-studio/bin/windows05.py": "68f93c230d3e01f16a9171f613183769a82368f01bd7702cf4f888b7b8aec8b4",
+        "usr/lib/qt6/qml/Aurvi/Studio/libaurvistudiobridge.so": "612c5f155bc06f82320cbddd4a667faf86bfc3bee592e0608f4f8612da103a51",
+        "usr/share/applications/aurvi-studio.desktop": "ae624d3361264d110a9e053db23349389b6f8ddb8b3d2bbedfa98169800d32dd",
+        "usr/share/doc/aurvi-studio/ORIGEN-ICONO.md": "0a90aba8e2bd16d09f51402384f626447475aaf1b408fdfdc4d63c47628bed9d",
+        "usr/share/licenses/aurvi-studio/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/aurvi-studio/AURVIOS-36.3-LAUNCHER-NOTICE.md": "11689a20ca07fa5b15f200f82c23bbb1c3c894e1f636b4eab3467610e9ffd7da",
+        "usr/share/licenses/aurvi-studio/AURVIOS-36.3-NOTICE.md": "1679cd110f537096235bff0c054618529e9e45f1d710e3cff7d10a46079c4aef"
+      },
+      "dependencies": [
+        "plasma-workspace=6.8.4",
+        "qt6-base>=6.12.1",
+        "qt6-base<6.13",
+        "qt6-declarative>=6.12.1",
+        "qt6-declarative<6.13",
+        "qt6-tools>=6.12.1",
+        "qt6-tools<6.13",
+        "qt6-wayland",
+        "kwindowsystem>=6.32",
+        "kwin=6.8.4",
+        "klassy=6.7.3",
+        "python",
+        "dbus",
+        "systemd",
+        "glibc",
+        "libstdc++",
+        "libgcc",
+        "kirigami"
+      ],
+      "file": "aurvi-studio-0.6.0-6-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "GPL-3.0-or-later"
+      ],
+      "links": {},
+      "sha256": "9ebbacee9e864a489ab5d0de194148bcb2d9e774188140eb2ec5a442eb084516",
+      "version": "0.6.0-6"
+    },
+    "aurvi-studio-cohort": {
+      "base_file": null,
+      "base_sha": null,
+      "changed_payload_sha256": {
+        "usr/share/licenses/aurvi-studio-cohort/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/aurvi-studio-cohort/AURVIOS-36.3-NOTICE.md": "c9287584796d340eeb56ea9d39f7c9546dcd6a0e0eb04a0d1816acfe4ccfb259"
+      },
+      "dependencies": [
+        "aurvi-studio=0.6.0-6",
+        "capsule-visual-engine=0.1.0-9",
+        "capsule-audio-visualizer=0.1.0-10",
+        "capsule-plasmoides-activos-candidate=0.1.0-11.88",
+        "capsule-local-update-native=0.1.0-79",
+        "capsule-ai-integration-v2-candidate=0.1.0-13.69",
+        "capsule-vigia-ui=0.16.13-17"
+      ],
+      "file": "aurvi-studio-cohort-0.6.0-6-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "GPL-3.0-or-later"
+      ],
+      "links": {},
+      "sha256": "a1aae10b19d471cb35018363613408480c52c9a93d68e9bc5b5a7a88edc4c872",
+      "version": "0.6.0-6"
+    },
+    "capsule-ai-integration-v2-candidate": {
+      "base_file": "capsule-ai-integration-v2-candidate-0.1.0-13.68-x86_64.pkg.tar.zst",
+      "base_sha": "7644fa8d1e807c31afe052decc973d52c89024b14f172e118cfd55175ec22798",
+      "changed_payload_sha256": {
+        "usr/lib/capsule/welcome/CapsuleButton.qml": "c6e641078a925e13a3f85d39330a0e7f1d06d7e780feae729728aa4a5ea1165b",
+        "usr/lib/capsule/welcome/PulseCore.qml": "a0469a6a254725604377e88938f72a3a7e0118b80f518ac18b98ba5d183f0361",
+        "usr/lib/capsule/welcome/WelcomeCard.qml": "cd460ae71fe3333260375e9e9a073150162e0f6799d8ddd0e8ab1355364e1884",
+        "usr/lib/capsule/welcome/main.qml": "4b06a1f0149187f4bc2ec3eedb056ea80a6064a586dacf295c02f6c7944a2362",
+        "usr/share/aurvi-studio/consumers/welcome.v1": "df38b02a6bfbece994143498e9a3f935754e535dc86b5ed251d3747b99c2a91f",
+        "usr/share/licenses/capsule-ai-integration-v2-candidate/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/capsule-ai-integration-v2-candidate/AURVIOS-36.3-NOTICE.md": "ad39f5f4586155557f9896757bfbeb78f400dd76f1bf922398b4312140a0cf50"
+      },
+      "dependencies": [
+        "fakeroot",
+        "reflector",
+        "konsole",
+        "polkit",
+        "python",
+        "systemd",
+        "networkmanager",
+        "pacman-contrib",
+        "libnotify",
+        "python-dbus",
+        "python-gobject",
+        "wayland",
+        "qt6-declarative",
+        "qt6-multimedia",
+        "plasma-workspace",
+        "libpulse",
+        "aurvi-studio=0.6.0-6"
+      ],
+      "file": "capsule-ai-integration-v2-candidate-0.1.0-13.69-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "custom",
+        "GPL-3.0-or-later"
+      ],
+      "links": {
+        "usr/lib/systemd/user/graphical-session.target.wants/capsule-core.service": "../capsule-core.service",
+        "usr/lib/systemd/user/graphical-session.target.wants/capsule-senses.service": "../capsule-senses.service",
+        "usr/lib/systemd/user/graphical-session.target.wants/capsule-vigia.timer": "../capsule-vigia.timer"
+      },
+      "sha256": "56d61639cf06106fe38f6933994bc5fe3e17591b2bdc740e4fbe7643f7b838f3",
+      "version": "0.1.0-13.69"
+    },
+    "capsule-audio-visualizer": {
+      "base_file": "capsule-audio-visualizer-0.1.0-9-any.pkg.tar.zst",
+      "base_sha": "3b99e308983fd6d1e0ba1bf43201d2848eec00896abe7f9014b99d4406abfb17",
+      "changed_payload_sha256": {
+        "usr/share/licenses/capsule-audio-visualizer/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/capsule-audio-visualizer/AURVIOS-36.3-NOTICE.md": "af7117ba44f75148d9051aae3675acf7082046a59406d0eab3128690281fa105",
+        "usr/share/licenses/capsule-audio-visualizer/UPSTREAM-AUDIO-NOTICE-BETA1.md": "9e881a704c8195b0430432fe9cc28d4d370c6b5b1e71b3f3425a6a68e5de8eab",
+        "usr/share/licenses/capsule-audio-visualizer/UPSTREAM-DOUBLESPINBOX-GPL-2.0-or-later.txt": "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3",
+        "usr/share/plasma/plasmoids/org.capsule.audio.visualizer/contents/ui/CompactRepresentation.qml": "38b233245cc1621f4ecb06af680895e01fc63fa1ad82052521c6163f46c4f95e",
+        "usr/share/plasma/plasmoids/org.capsule.audio.visualizer/contents/ui/main.qml": "7e957dc01fdceb5f2a7b6f0fbd59e31b1f01d5189db57f69a3afd3178b201a6d"
+      },
+      "dependencies": [
+        "plasma-workspace",
+        "qt6-declarative",
+        "kirigami",
+        "cava",
+        "qt6-multimedia",
+        "python",
+        "python-websockets",
+        "qt6-websockets",
+        "aurvi-studio=0.6.0-6"
+      ],
+      "file": "capsule-audio-visualizer-0.1.0-10-any.pkg.tar.zst",
+      "license_labels": [
+        "GPL-3.0-only",
+        "GPL-2.0-or-later"
+      ],
+      "links": {},
+      "sha256": "d9a05fd440ca506eb3d4f5bb095c32c00f60546330b2baa25e5d0b9ba8378c28",
+      "version": "0.1.0-10"
+    },
+    "capsule-local-update-native": {
+      "base_file": "capsule-local-update-native-0.1.0-78-x86_64.pkg.tar.zst",
+      "base_sha": "4514270330262db87462c2430ba415dc6dddfe96fa8595ce95efd1b4ba03bae6",
+      "changed_payload_sha256": {
+        "usr/share/licenses/capsule-local-update-native/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/capsule-local-update-native/AURVIOS-36.3-NOTICE.md": "0631a46ef19ab02a992e2bdbf303139443d3a05ae0457e0e60827f483a40ade5"
+      },
+      "dependencies": [
+        "pacman",
+        "polkit",
+        "openssl",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "systemd",
+        "capsule-ai-integration-v2-candidate=0.1.0-13.69",
+        "capsule-plasmoides-activos-candidate=0.1.0-11.88"
+      ],
+      "file": "capsule-local-update-native-0.1.0-79-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "LicenseRef-Capsule-Proprietary-1.0",
+        "GPL-3.0-or-later"
+      ],
+      "links": {
+        "usr/lib/systemd/system/multi-user.target.wants/capsule-local-update-receipt.service": "../capsule-local-update-receipt.service",
+        "usr/lib/systemd/user/graphical-session.target.wants/capsule-local-update-session.service": "../capsule-local-update-session.service"
+      },
+      "sha256": "fdc9a62d80170ff81d64080a851f7cb44abaa147984be4f41bc8a4944b605885",
+      "version": "0.1.0-79"
+    },
+    "capsule-plasmoides-activos-candidate": {
+      "base_file": "capsule-plasmoides-activos-candidate-0.1.0-11.87-x86_64.pkg.tar.zst",
+      "base_sha": "02da78ec48ba6aebff9adf8b0cb27f23cf6de21c51d78e1cfdb4ba7521fc49fb",
+      "changed_payload_sha256": {
+        "usr/share/aurvi-studio/consumers/island.v1": "c4a40acd4b7c30a29a643b2c2862067ec7d18743808de968faf6f4b030518028",
+        "usr/share/aurvi-studio/consumers/mind.ia.v1": "31c2f237f0acb32ff3344a51512bf9d80d6cfe7d229c2ea097f9a8820a389309",
+        "usr/share/aurvi-studio/consumers/mind.v1": "3e37f547bbc2adf284b3ce24f83dbbcc328bea5040f957b7b836a6f05cd78ec6",
+        "usr/share/aurvi-studio/consumers/orbe.v1": "c51a65fcd3ec72a7ea873d915ec13ea0f9e173ae4e6857e862753719a894f146",
+        "usr/share/aurvi-studio/consumers/pager.v1": "503d796d6505e1b0526a8b95742f3213577bf5b6aa49ece594116c603dde23d0",
+        "usr/share/aurvi-studio/consumers/quick.v1": "c88cec8f1236c3a80311adb9d44df51413fb97c3bc509e84cd09754e310f3c6c",
+        "usr/share/licenses/capsule-plasmoides-activos-candidate/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/capsule-plasmoides-activos-candidate/AURVIOS-36.3-NOTICE.md": "10fc1225fe987165eb9ea826fa415a88cd5961ec362eaa871e82b625bad3b4c7",
+        "usr/share/licenses/capsule-plasmoides-activos-candidate/UPSTREAM-VIGIA-REUSED-SHADERS-MPL-2.0.txt": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/locale/es/LC_MESSAGES/plasma_applet_com.leza.capsuleai.mo": "1d4074e0b6385b1a6ae2cd03f84c7c4f43564044f4c345f9635797fde310eccf",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/sounds/open.wav": "2fc1f391faa5e12f030f1b8ced3e2ebbdb84088d4b413fe4a73066803403dc1c",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/AuroraAction.qml": "afc807dacb73cb34f5765ccf351b74dcd5417e8e963c17af4631a3953e2f201d",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/AuroraAmbientProfile.png": "09dfc8332d255b5b82aed1bee2f68bd8956a51736eea8e60a45085172f919323",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/AuroraAmbientRibbon.qml": "09a37c3879c002301468d20fa06426f0a4366869ca6043190a4023ff528e3639",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/AuroraDesignTokens.js": "270818098e9b6714436720542ccca5274bf8d16f8990954ab8d9f3aeb8e9f8f6",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/AuroraHomeUpdateCard.qml": "b1e87332da1139050f566d6731c6cf64d4616181e8f96a60b363248a1404cd27",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/AuroraUpdateState.js": "37a220a3bbb064d55f34b9068816c51fa1ac962ae18d4d20b24586eaad6d717e",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/CapsuleOrb.qml": "490ca0fd4ebb589dee645b9169a164ad767c8cd39fb39965a6aac4a03be7a523",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/ChatButton.qml": "17b41cf6a32be69783e9edc4e5d80376054c1de436b018d3e3a90597083881cf",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/HudPanel.qml": "16e8ca2fd703b0f95a3f7ee86862857275d648f7862facd6a522218855f70092",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/IaChatButton.qml": "0bdf7baf08e52ab5993c4e5a74ad04e1c30d6859c41b95b17acff24eb464d3c5",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/IaChatToolButton.qml": "2d8bdff81b8e58c6146653b19db482b7c2a4fbceb778cfff51d630d7b687fd79",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/InteractionReader.qml": "6d7358636202ec9565288638049d60a23395120b72fafac9a6f75cfbb10c3081",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/LocalWorkspace.qml": "018d15d86d88c84e58107d11053b9e5a32febd02121b934c468210f46c4289df",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/OrbeRim.qml": "0739d562a6d041d473cb23224e197b798ae01199a24da2d2791f3a9f74d59504",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/Presence.qml": "7970927930866e52134e7547c986ba73c0d9b9fa1938eca54a67bf2417b66231",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/PulseCore.qml": "b570dc41933556263714ec32c9c022a687eca5903356dda55da45af12d4e00eb",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/ReferenceVigiaGlass.qml": "ab0c39bfcc72ffac9d7b0cd4007756fa52a97b83f22f725b72a4603d54760146",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/main.qml": "3a6909ea9154fec598a79f04b0af326fc712c86d3162b2ce1c809620f72e8215",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/reference-vigia-ambient.frag.qsb": "a732873a2918237cd8a038308257ea60858c8dc2ee95d0c424d2f291b11b2669",
+        "usr/share/plasma/plasmoids/com.leza.capsuleai/contents/ui/reference-vigia-glass.frag.qsb": "f807bd6aed87313840fd0427501767425982fccd7e0f2d2f1ed464a8c460bbca",
+        "usr/share/plasma/plasmoids/com.leza.capsulehub.next/contents/ui/main.qml": "a1ac4ef6b04a0deb71252f95613f16ca9211eb3be34abcac3f5fd093db549296",
+        "usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/ActivitySphere.qml": "5fc952ecaae378329308c0f018279e890f0d010e62bfacaa7aa002ca311c4dd3",
+        "usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/AuroraCapsule.qml": "b10e33607284d6f911c87abeed08901ae87a9989cd8b6942738c8eb434f1f951",
+        "usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/IslandButton.qml": "37f8fcb85107100fe936fa1c05fc4a40151f9ddf14e73267abaf706fae210970",
+        "usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/IslandSurface.qml": "c707fc0c0c2ae0a0cce18d0d286072985c63194aa6f991e7a2be68b1631bcc1c",
+        "usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/SatelliteNotification.qml": "8ba1dddd785a34ae46bc2049cece4e9a9492f4677d8e38d8a5bb59d3dc00cb19",
+        "usr/share/plasma/plasmoids/com.leza.capsuleisland/contents/ui/main.qml": "3965ecac139b27ac1caaa9daf72e8639e62de13929d9ac88857cf630770f2a9d",
+        "usr/share/plasma/plasmoids/com.leza.capsuleorbecreciente/contents/ui/main.qml": "62e902ef2245a61358a478ea621a3966b8659bc903ddef8c57434fffeb02cfb2",
+        "usr/share/plasma/plasmoids/com.leza.capsulepager/contents/ui/main.qml": "ea5b8d73e4195dd8d0967871f900c60612766363d140c16ce55b0dc4fcac9dfd",
+        "usr/share/plasma/plasmoids/com.leza.capsulequick/contents/ui/QuickButton.qml": "411f5d8c3ec00ece23353abaeaf64c0b1fe0ac6e9d9933c2204b66a0abb3780a",
+        "usr/share/plasma/plasmoids/com.leza.capsulequick/contents/ui/main.qml": "7e17b2e11b80a40bf3699eaf950f9c575d4d4ea40927e247d2b4165367d80440"
+      },
+      "dependencies": [
+        "bluedevil",
+        "plasma-desktop",
+        "plasma-nm",
+        "plasma-pa",
+        "plasma-workspace=6.8.4",
+        "qt6-declarative>=6.12.0",
+        "qt6-declarative<6.13",
+        "libplasma",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "qt6-base>=6.12.1",
+        "qt6-base<6.13",
+        "glibc",
+        "libstdc++",
+        "libgcc",
+        "aurvi-studio=0.6.0-6"
+      ],
+      "file": "capsule-plasmoides-activos-candidate-0.1.0-11.88-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "custom",
+        "GPL-3.0-or-later",
+        "LGPL-2.0-or-later",
+        "MPL-2.0"
+      ],
+      "links": {},
+      "sha256": "64ae5bdb2586b21b95d4ade0d956351a18e5e65711f8aa3e743e8470ba0f1b4a",
+      "version": "0.1.0-11.88"
+    },
+    "capsule-vigia-ui": {
+      "base_file": "capsule-vigia-ui-0.16.13-16-x86_64.pkg.tar.zst",
+      "base_sha": "50632c244b515758736b3b35f0eae36cfdc993a755c7962909ee9afef085c41d",
+      "changed_payload_sha256": {
+        "usr/bin/capsule-vigia-ui": "6c9f1a0f1eadd8e9b4b5177c5a73715968f0c64d7b559c7c5ebdd72c806e818c",
+        "usr/share/aurvi-studio/consumers/vigia.v1": "f80414722ab81a0a51aa9ea5f1234436b3bc9e90770cd6268071c07a899be0f4",
+        "usr/share/licenses/capsule-vigia-ui/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/capsule-vigia-ui/AURVIOS-36.3-NOTICE.md": "60df5966ecb557196ed9a938e68710fe47ddcd072f5210f74b314ab118bec98e"
+      },
+      "dependencies": [
+        "glibc",
+        "gcc-libs",
+        "qt6-base",
+        "qt6-declarative",
+        "qt6-svg",
+        "kwindowsystem",
+        "ksystemstats",
+        "python",
+        "aurvi-studio=0.6.0-6"
+      ],
+      "file": "capsule-vigia-ui-0.16.13-17-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "MPL-2.0",
+        "LicenseRef-Capsule-Orbita-Atenta",
+        "GPL-3.0-or-later"
+      ],
+      "links": {},
+      "sha256": "ad450ca3d552901d0028024b80105dd6f97ff9f0002b35a33189c5a184ef4939",
+      "version": "0.16.13-17"
+    },
+    "capsule-visual-engine": {
+      "base_file": "capsule-visual-engine-0.1.0-8-x86_64.pkg.tar.zst",
+      "base_sha": "1152794c1f388d25096dfead3485e236a5f8cb0e42681b72a010e1bb4429ba11",
+      "changed_payload_sha256": {
+        "usr/share/aurvi-studio/consumers/taskhover.v1": "adc347c2a7b2cf7ee1f8d81ee781305cc68bc86df96eb919e5fa7e7a257fc5ad",
+        "usr/share/licenses/capsule-visual-engine/AURVIOS-36.3-GPL-3.0-or-later.txt": "f741101a09eaf70823b49c6e353f81967953c842289530e18f3eb6934655c2a7",
+        "usr/share/licenses/capsule-visual-engine/AURVIOS-36.3-NOTICE.md": "d8618e0930d08d9ede6c99f926a7c0f7ce224300c6ac1462bee038bfb7ad8f0c",
+        "usr/share/licenses/capsule-visual-engine/UPSTREAM-DOUBLESPINBOX-GPL-2.0-or-later.txt": "aaf135472f81c5b4a0dca9367e5bb5e9750032b5bebe5442b36e4c0a47430df3",
+        "usr/share/licenses/capsule-visual-engine/UPSTREAM-PANEL-COLORIZER-GPL-3.0-only.txt": "fb981668c18a279e285fc4d83fba1e836cc84dd4daa73c9697d3cfd2d8aca6e0",
+        "usr/share/licenses/capsule-visual-engine/UPSTREAM-PANEL-COLORIZER-LGPL-2.1-or-later.txt": "5749785c8bdefafcb5d798270ed0a967036fe2ca63dcedade1627565dfef81d2",
+        "usr/share/licenses/capsule-visual-engine/UPSTREAM-PANEL-COLORIZER-NOTICE-BETA1.md": "a0f47223087f79d5e703ed504d12d5739d78edc2a2c56c00ebf8c8a6e073ed03",
+        "usr/share/plasma/plasmoids/org.capsule.panel.engine/contents/ui/components/CapsuleAurora.qml": "0147c8c102666cd94d72356299ee0fff9f6329bda3a2719064ef0a5b47a7597e",
+        "usr/share/plasma/plasmoids/org.capsule.panel.engine/contents/ui/components/CapsuleTaskHover.qml": "56aee71546e0369d99f11ff7c3c41877618a4e3ce28071720f9c894adde02f5d",
+        "usr/share/plasma/plasmoids/org.capsule.panel.engine/contents/ui/components/CustomBackground.qml": "c76558583243b03ffc4e629eead8acf5aec26aa3f4853ecbe81de70b90561476",
+        "usr/share/plasma/plasmoids/org.capsule.panel.engine/contents/ui/components/CustomBorder.qml": "e9883c983d155aaa51127e3ba530035b80a93c2e3368d4d3bbeadefd9e53d069",
+        "usr/share/plasma/plasmoids/org.capsule.panel.engine/contents/ui/components/TaskOverflow.qml": "7adab2aac6bc59086847d5d03bec8d07b33ee85fc9b9285f576ac43f4c47e5c5",
+        "usr/share/plasma/plasmoids/org.capsule.panel.engine/contents/ui/main.qml": "43b1f121f6326020ec35b4624c231d063500aaef9e4515da6fdc6a9ceb0bbb08"
+      },
+      "dependencies": [
+        "plasma-workspace",
+        "qt6-declarative",
+        "qt6-5compat",
+        "kirigami",
+        "python",
+        "python-dbus",
+        "python-gobject",
+        "aurvi-studio=0.6.0-6"
+      ],
+      "file": "capsule-visual-engine-0.1.0-9-x86_64.pkg.tar.zst",
+      "license_labels": [
+        "custom",
+        "GPL-3.0-only",
+        "GPL-2.0-or-later",
+        "LGPL-2.1-or-later",
+        "GPL-3.0-or-later"
+      ],
+      "links": {},
+      "sha256": "5f8baeca9ce53d528c10b8eafb7189ec1555fa9290a45345f364f4f2e35ed118",
+      "version": "0.1.0-9"
+    }
+  },
+  "release_candidate_sha256_manifest": "40034ecfe22f8dba7babd669480a9338644aba07391e56c2289b5bcfab6733d4",
+  "release_metadata_recipe_sha256": "c73b7c59325fcf548311e4bfc9d0720d1c4c7b0e8e33599d2c2b5a60ba3f5985"
+}
